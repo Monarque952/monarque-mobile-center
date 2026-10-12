@@ -1,6 +1,10 @@
 # Feuille de route du développement — de zéro à V1
 
-**Statut actuel : phase 0, documentation initiale.** Aucune fonctionnalité n'est développée ou testée.
+**Statut au 12 octobre 2026 : phase 0, conception documentée en profondeur, clôture encore conditionnelle.** Aucun code applicatif ni test technique exécuté. Les PoC sont prêts à lancer dès que l'environnement de développement est initialisé.
+
+**Décisions techniques retenues** : BFF MMC public et Medusa privé ; confirmation MMC par défaut ; prix USD/CDF indépendants ; identité canonique MMC liée au client Medusa ; messagerie unique avec ACL serveur. Voir [Registre des décisions](../00-cadrage/decisions-ouvertes.md).
+
+**Blocages de déploiement déjà identifiés** : PSP RDC réellement qualifié ; fiscalité/facturation ; protection et conservation des données personnelles ; modalités légales de déverrouillage, garanties/retours. Aucune hypothèse ne peut les transformer en preuves.
 
 Ce projet **n'est pas livré en « V1 réduite »** : toutes les familles de fonctionnalités validées restent des objectifs V1. Les sous-phases permettent de livrer et vérifier progressivement sans supprimer ce périmètre.
 
@@ -14,7 +18,9 @@ Livrables :
 - découpage des parcours, acteurs et permissions ;
 - spécification des statuts et transitions pour commande, réparation, devis, SAV, reprise et livraison.
 
-**Porte de sortie P0 :** aucune contradiction majeure ; rôles, flux métier et règles de paiements/identité assez clairs pour programmer les PoC ; décisions bloquantes affectées à un responsable et une échéance. Validation explicite du périmètre.
+**Porte de sortie P0 :** parcours, matrice des droits, data model et PoC documentés ; décisions techniquement retenues ; blocages externes suivis dans [Issue #4](https://github.com/jupi-z/monarque-mobile-center/issues/4). La phase 0 ne doit être déclarée close qu'après revue de cohérence finale, attribution des responsabilités pour les validations externes et validation des risques.
+
+**Réalisé dans la phase 0 :** périmètre, exigences, états métier, messagerie, interfaces inventoriées, matrice RBAC, modèle de données, ADR-001–004, PoC planifiés et stratégie de test. **Non réalisé :** build, migration, tests automatisés, maquettes, qualification PSP.
 
 ## Phase 1 — Prototypes techniques et socle
 
