@@ -2,7 +2,7 @@
 
 Plateforme unifiée de vente d'appareils électroniques et de services techniques, conçue pour Kolwezi et Lubumbashi (RDC).
 
-> **État du projet : phase 0 — cadrage et architecture.** Aucun code applicatif n'est encore livré.
+> **État du projet : phase 0 — conception documentaire approfondie.** Aucun code applicatif n'est encore livré. Les PoC techniques sont spécifiés mais non implémentés.
 
 ## Principes non négociables
 
@@ -25,16 +25,35 @@ Plateforme unifiée de vente d'appareils électroniques et de services technique
 
 ## Documentation du projet
 
-- [Cadrage fonctionnel V1](docs/00-cadrage/perimetre-v1.md)
+### Cadrage fonctionnel
+
+- [Périmètre V1](docs/00-cadrage/perimetre-v1.md)
 - [Exigences et critères d'acceptation](docs/00-cadrage/exigences-v1.md)
-- [Décisions ouvertes](docs/00-cadrage/decisions-ouvertes.md)
+- [Décisions validées / blocages réels](docs/00-cadrage/decisions-ouvertes.md)
+- [Parcours et états métier](docs/00-cadrage/parcours-et-etats-metier-v1.md)
+- [Matrice d'autorisations](docs/00-cadrage/matrice-permissions-v1.md)
+- [Messagerie client–MMC](docs/00-cadrage/messagerie-v1.md)
+- [Inventaire des interfaces V1](docs/00-cadrage/inventaire-interfaces-v1.md)
+
+### Architecture
+
 - [ADR-001 — Medusa v2 + MMC Core](docs/01-architecture/ADR-001-medusa-mmc-core.md)
+- [ADR-002 — API privée, identité et sécurité](docs/01-architecture/ADR-002-bff-securite-et-identite.md)
+- [ADR-003 — Disponibilité et absence de stock](docs/01-architecture/ADR-003-disponibilite-commandes.md)
+- [ADR-004 — USD/CDF et paiements](docs/01-architecture/ADR-004-prix-paiement-et-monnaies.md)
+- [Modèle conceptuel des données](docs/01-architecture/modele-de-donnees-mmc-core-v1.md)
 - [Structure cible du monorepo](docs/01-architecture/structure-cible.md)
-- [Feuille de route et portes de validation](docs/02-execution/roadmap.md)
+
+### Exécution
+
+- [Roadmap / gates de livraison](docs/02-execution/roadmap.md)
+- [PoC du socle technique](docs/02-execution/poc-socle-technique-v1.md)
+- [Stratégie de tests et de sécurité](docs/02-execution/strategie-tests-et-securite-v1.md)
+- [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation
 
-Ce dépôt commence **sans application, sans backend, sans maquettes et sans tests**. Le seul objectif de l'initialisation documentaire est de sécuriser les décisions avant que Codex n'installe des dépendances ou écrive du code.
+Ce dépôt commence **sans application, sans backend, sans maquettes et sans tests**. La conception documentaire détaillée définit désormais les règles métiers et les PoC. Aucun test ni code applicatif n'a été exécuté ; les décisions externes relatives aux paiements, à la conformité et à l'exploitation demeurent ouvertes.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 
