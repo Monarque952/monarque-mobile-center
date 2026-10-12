@@ -1,32 +1,56 @@
-# Décisions à arbitrer avant l'implémentation
+# Registre des décisions — V1
 
-**Statut : ouvert — les recommandations ci-dessous NE sont PAS des validations.**
+**Mise à jour : 12 octobre 2026.** Le responsable du projet a confié le cadrage détaillé à l'architecture. Ce document distingue décisions techniques prises, décisions **conditionnelles** et vérifications externes obligatoires.
 
-| ID | Sujet | Décision nécessaire | Orientation proposée |
+Statuts : **RETENU** = règle de conception ; **À ÉPROUVER** = le principe est retenu, preuve de faisabilité attendue ; **BLOQUANT** = impossible à certifier sans élément externe ; **À PARAMÉTRER** = valeurs d'exploitation à fournir par MMC avant ouverture des fonctions concernées.
+
+| ID | Sujet | Statut | Décision ou condition |
 |---|---|---|---|
-| D-01 | Paiements RDC | Prestataire(s) avec contrat et prise en charge effective RDC, USD/CDF, remboursements et webhooks | Vérifier juridiquement et techniquement avant intégration |
-| D-02 | Contrôle fournisseur | À quel moment MMC confirme-t-elle une demande, délai et expiration d'une offre ? | Confirmation obligatoire par défaut sauf produit explicitement autorisé en achat direct |
-| D-03 | Devis | Durée de validité, acomptes et acceptation | Devis horodaté, accepté explicitement avant passage en commande |
-| D-04 | Prix | Deux tarifs saisis ou conversion, taux de référence et arrondi | Afficher et enregistrer prix exact par devise |
-| D-05 | Taxation/facturation | Taxes applicables, mentions légales, reçu/facture | Validation comptable et juridique locale |
-| D-06 | Livraison | Communes/quartiers couverts, tarification, prestataires, preuve de remise | Paramétrage par zone, méthodes distinctes |
-| D-07 | Authentification | OTP email/SMS, mot de passe, récupération, vérification téléphone | Prioriser simplicité et sécurité, tester coût SMS |
-| D-08 | Suppression des comptes | Conservation légale des transactions, effacement et anonymisation | Politique de suppression documentée pour toutes les plateformes |
-| D-09 | Avis | Qui peut publier ? Publication automatique ou modération ? | Privilégier avis vérifiés et modération |
-| D-10 | Réparations | États détaillés, photos avant/après, acomptes, refus, abandon | Machine à états avec historique |
-| D-11 | Déverrouillage | Justificatifs d'autorisation/possession et limites des prestations | Procédure légale et anti-abus |
-| D-12 | Reprise | Évaluation, remise, propriété et conservation physique | Dossier de transaction sans stock |
-| D-13 | Chat | Attribution des agents, horaires, escalade, modération et durée d'archivage | Boîte MMC partagée avec attribution et journal d'audit |
-| D-14 | Notifications | Prestataires push, consentements et templates | Paramètres par événement et plateforme |
-| D-15 | Données personnelles | Politique, accès, conservation, hébergement, sauvegarde | Analyse de conformité avant collecte réelle |
-| D-16 | Expédition | Zones hors Kolwezi/Lubumbashi et politique des frais | Lancement commercial local, extension paramétrable |
-| D-17 | Garanties/retours | Durées, pièces couvertes, exclusions et remboursements | Politique écrite visible avant achat |
-| D-18 | Intégration Medusa | Plugins/extension locale versus services externes selon les modules | PoC de disponibilité bloquante, sans patch du cœur |
-| D-19 | Applications natives | Comptes développeurs, distribution, processus de publication et budget | Préparer les comptes et les règles de publication tôt |
-| D-20 | Hébergement | Infra, région, coûts, sauvegardes, gestion secrets et monitoring | Environnement distinct dev/staging/production |
+| D-01 | PSP paiement en ligne RDC | **BLOQUANT** | Aucun prestataire déclaré validé ; audit contractuel/KYC, frais, devises, webhooks, sandbox et vrai encaissement indispensables. Simulateur autorisé hors prod. |
+| D-02 | Confirmation disponibilité partenaire | **RETENU** | Mode `CONFIRMATION` par défaut ; `DIRECT` ou `QUOTE_ONLY` seulement par paramétrage habilité. |
+| D-03 | Devis/offre | **RETENU** | Offre versionnée, expirant au bout de **24 h** par défaut, accepté explicitement ; durée administrable. |
+| D-04 | USD/CDF | **RETENU** | Deux prix explicites saisis ; aucune conversion invisible ; montant/devise de règlement figés par transaction. |
+| D-05 | Taxes, factures, mentions légales | **BLOQUANT** | Validation juridique/fiscale RDC indispensable avant émission de factures réelles ; aucun taux inventé. |
+| D-06 | Livraison et retrait | **À PARAMÉTRER** | Méthodes distinctes, zones et frais administrables ; commencer Kolwezi/Lubumbashi ; preuve de remise. |
+| D-07 | Authentification | **À ÉPROUVER** | Email + mot de passe/récupération, téléphone vérifié + OTP SMS via service vérifié ; MFA renforcé pour agents. SMS traité comme facteur à risque : alternative maintenue. |
+| D-08 | Suppression des comptes et rétention | **BLOQUANT** | Chemin de suppression app + web retenu ; conservation effective à fixer avec conformité locale et politiques Apple/Google. |
+| D-09 | Avis/évaluations | **RETENU** | Avis attachés aux commandes/services vérifiés, modération avant publication, anti-abus. |
+| D-10 | Réparations | **RETENU** | Machine à états formalisée, preuve de dépôt et restitution, devis accepté avant travail payant. |
+| D-11 | Déverrouillage | **BLOQUANT** | Obligatoire : procédure d'autorisation/propriété validée et périmètre légal avant toute prestation. |
+| D-12 | Reprise/échange | **RETENU** | Dossier d'évaluation individuel, justification de propriété et preuve de transfert ; jamais de stock MMC. |
+| D-13 | Messagerie | **RETENU** | Une conversation persistante par client, boîte MMC, attribution, médias privés, ACL serveur, aucun échange client-client. |
+| D-14 | Notifications | **À ÉPROUVER** | Centre interne + push avec consentement et solution de repli ; prestataires et comptes APNs/FCM/web push à connecter/tester. |
+| D-15 | Données personnelles | **BLOQUANT** | Politique de collecte, consentements, conservation, sécurité et hébergement à faire valider avant production réelle. |
+| D-16 | Extension géographique | **RETENU** | Commercialisation initiale Kolwezi et Lubumbashi ; autres zones désactivées par défaut et extensibles avec règles logistiques. |
+| D-17 | Garanties/retours | **BLOQUANT** | Flux SAV conçu ; durées et politiques légales/commerciales à établir et publier avant mise en ligne. |
+| D-18 | Intégration Medusa | **À ÉPROUVER** | Medusa v2 officiel, source intouchable, BFF privé, hooks validation et mapping identité : PoC d'intégration. |
+| D-19 | Comptes développeurs iOS/Android | **À PARAMÉTRER** | Publier sous identité organisationnelle quand comptes vérifiés ; comptes Apple/Google, branding, confidentialité et processus d'examen restent à préparer. |
+| D-20 | Hébergement et exploitation | **À PARAMÉTRER** | PostgreSQL + stockage média privé ; secrets externes, sauvegarde/restauration, environnements dev/staging/prod ; coûts/hébergeur selon budget confirmé. |
 
-## Règle de décision
+## Arbitrages architecturaux transversaux
 
-Pour chaque arbitrage : documenter le décideur, la date, la décision, ses conséquences, les critères de test et les éventuelles modifications au périmètre. Une proposition ou une hypothèse ne vaut pas validation.
+- **Un seul point d'entrée API MMC public**. Medusa Store/Admin sont isolés sur réseau privé. Tout client mobile/web passe par des contrats MMC.
+- **Monolithe modulaire** pour MMC Core au lancement, pas de microservices avant justification.
+- **Codes sources séparés** : Medusa v2 comme dépendance et extension officielle ; logique métier spécifique propriété MMC.
+- **Politique de visibilité par variante** ; une ancienne commande conserve ses références historiques.
+- **Rejet par défaut si disponibilité ou autorisations non vérifiables**.
+- **Pas de données de stock ni de registre fournisseur**.
+- **Prix déclarés en USD + CDF** ; opérations monétaires idempotentes et vérifiables.
+- **Une conversation client ↔ MMC** avec notes internes strictement filtrées.
+- **Ordre de développement** : PoC sécurité/commerce/identité avant multiplication des interfaces.
 
-La phase d'implémentation des paiements ne peut pas commencer avant D-01, D-04 et D-05. La collecte de données personnelles réelles est conditionnée à D-07, D-08 et D-15.
+## Vérifications encore nécessaires pour l'activité réelle
+
+La carte blanche permet de définir une architecture et des règles d'expérience ; elle ne permet **pas** d'affirmer qu'un PSP accepte contractuellement MMC, ni de certifier des règles fiscales, délais de livraison réels, conditions de garanties ou stockage de données conforme. Ces sujets restent explicitement BLOQUANTS et seront vérifiés avec des parties compétentes.
+
+## Registre des preuves
+
+Chaque décision `À ÉPROUVER` doit être associée à un test reproductible et une PR. Chaque décision `BLOQUANT` doit recevoir une pièce justificative (contrat, validation de conformité, démonstration de paiement, politique officielle ou document commercial approuvé). Changer le statut sans preuve n'est pas autorisé.
+
+Documents associés :
+- [Parcours et états](parcours-et-etats-metier-v1.md)
+- [Matrice des droits](matrice-permissions-v1.md)
+- [Messagerie](messagerie-v1.md)
+- [ADR-002 — API et identité](../01-architecture/ADR-002-bff-securite-et-identite.md)
+- [ADR-003 — Disponibilité](../01-architecture/ADR-003-disponibilite-commandes.md)
+- [ADR-004 — Prix et paiements](../01-architecture/ADR-004-prix-paiement-et-monnaies.md)
