@@ -1,91 +1,124 @@
-# Feuille de route du développement — de zéro à V1
+# Feuille de route du développement — Mobile Center Services
 
-**Statut au 12 octobre 2026 : phase 0, conception documentée en profondeur, clôture encore conditionnelle.** Aucun code applicatif ni test technique exécuté. Les PoC sont prêts à lancer dès que l'environnement de développement est initialisé.
+**Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
-**Décisions techniques retenues** : BFF MMC public et Medusa privé ; confirmation MMC par défaut ; prix USD/CDF indépendants ; identité canonique MMC liée au client Medusa ; messagerie unique avec ACL serveur. Voir [Registre des décisions](../00-cadrage/decisions-ouvertes.md).
+**État du projet : phase 0, conception documentée en profondeur, clôture encore conditionnelle.** Aucun code applicatif ni test technique exécuté.
 
-**Blocages de déploiement déjà identifiés** : PSP RDC réellement qualifié ; fiscalité/facturation ; protection et conservation des données personnelles ; modalités légales de déverrouillage, garanties/retours. Aucune hypothèse ne peut les transformer en preuves.
+## Ordre de livraison validé
 
-Ce projet **n'est pas livré en « V1 réduite »** : toutes les familles de fonctionnalités validées restent des objectifs V1. Les sous-phases permettent de livrer et vérifier progressivement sans supprimer ce périmètre.
+1. Socle MMC Core et sécurité.
+2. Services techniques et gestion des interventions.
+3. Interfaces et administration nécessaires au lancement.
+4. Préproduction et lancement des services à Lubumbashi.
+5. Commerce de produits, paiements de vente et logistique, dans une phase ultérieure.
+
+Cette réorganisation ne supprime pas les fonctions de vente du périmètre global ; elle empêche simplement la vente de bloquer le premier lancement.
 
 ## Phase 0 — Fondation fonctionnelle (en cours)
 
 Livrables :
-- périmètre V1 et exclusions ;
-- exigences identifiées et scénarios d'acceptation ;
-- ADR architecture Medusa + MMC Core ;
-- registres des décisions ouvertes ;
-- découpage des parcours, acteurs et permissions ;
-- spécification des statuts et transitions pour commande, réparation, devis, SAV, reprise et livraison.
 
-**Porte de sortie P0 :** parcours, matrice des droits, data model et PoC documentés ; décisions techniquement retenues ; blocages externes suivis dans [Issue #4](https://github.com/jupi-z/monarque-mobile-center/issues/4). La phase 0 ne doit être déclarée close qu'après revue de cohérence finale, attribution des responsabilités pour les validations externes et validation des risques.
+- orientation stratégique services documentée ;
+- périmètre de lancement distingué du périmètre futur ;
+- exigences et scénarios d'acceptation ;
+- architecture Medusa + MMC Core ;
+- registre des décisions ouvertes ;
+- parcours, acteurs et permissions ;
+- statuts et transitions pour réparation, devis, SAV, réclamation et reprise.
 
-**Réalisé dans la phase 0 :** périmètre, exigences, états métier, messagerie, interfaces inventoriées, matrice RBAC, modèle de données, ADR-001–004, PoC planifiés et stratégie de test. **Non réalisé :** build, migration, tests automatisés, maquettes, qualification PSP.
+**Porte de sortie P0 :** revue de cohérence finale, attribution des responsabilités pour les validations externes et validation des risques.
 
-## Phase 1 — Prototypes techniques et socle
+**Réalisé dans la phase 0 :** périmètre, exigences, états métier, messagerie, interfaces inventoriées, matrice RBAC, modèle de données, ADR-001–004, PoC planifiés et stratégie de test. **Non réalisé :** build, migration, tests automatisés, maquettes, qualification des paiements.
 
-- outillage monorepo et contrôles qualité ;
-- Medusa v2 déployé localement depuis dépendance officielle, sans modification source ;
-- extension MMC disponibilité et contrôle du checkout démontrés en tests ;
-- PoC d'identité commune Medusa/MMC Core ;
-- démonstration du parcours confirmation → paiement (en mode simulation si prestataire non validé) ;
-- schémas API, versionnement, migrations et politique d'autorisation ;
-- socle de logs, tests et environnements.
+## Phase 1 — Socle MMC Core et sécurité
 
-**Porte de sortie P1 :** essais exécutables + tests verts ; interdiction de contournement de la disponibilité sur les chemins publics ; séparation Medusa/source propriétaire prouvée ; identité cohérente. Les paiements réels restent bloqués jusqu'à sélection du prestataire.
+- initialiser le monorepo et les contrôles qualité ;
+- définir les contrats API MMC ;
+- mettre en place l'identité et les comptes clients ;
+- définir les rôles et permissions serveur ;
+- préparer la base des dossiers d'intervention ;
+- préparer le stockage privé des documents et médias ;
+- mettre en place les logs, l'audit et les environnements ;
+- prouver les contrôles d'accès par des tests positifs et négatifs.
 
-## Phase 2 — Commerce, comptes et administration
+**Porte de sortie P1 :** séparation des données entre clients démontrée ; permissions des techniciens et agents vérifiées ; fichiers privés protégés ; aucun secret ni accès interne exposé.
 
-- catalogue, catégories, variantes, visibilité, recherche, prix USD/CDF ;
-- modes d'achat direct / confirmation / devis ;
-- paniers, commandes, promotions, avis, paiements (intégration selon vérifications), historiques ;
-- comptes, rôles, permissions, journal d'audit, console admin ;
-- retrait, livraison, expédition selon zones validées.
+## Phase 2 — Services techniques
 
-**Porte de sortie P2 :** scénarios de commerce et cas d'abus couverts, double encaissement interdit, tests de prix/devise, commandes visibles seulement par les ayants droit.
+- demande d'intervention ;
+- fiche de l'appareil et symptômes déclarés ;
+- dépôt et restitution avec preuve ;
+- diagnostic ;
+- devis et acceptation ;
+- attribution à un technicien ;
+- états de réparation ;
+- réparation matérielle et logicielle ;
+- notifications ;
+- historique client ;
+- réclamations, garanties et SAV ;
+- messagerie privée client–MMC.
 
-## Phase 3 — MMC Core métier
+**Porte de sortie P2 :** parcours complet d'une intervention démontré, depuis la demande jusqu'à la restitution, avec contrôle des autorisations et historique vérifiable.
 
-- dossiers de réparation, diagnostic, devis, intervention, notifications ;
-- garanties, service après-vente, réclamations, reprise/échange ;
-- boîte de réception privée, messages texte, médias, vocaux et attribution des agents ;
-- droits d'accès à granularité client/agent et protection des fichiers.
+## Phase 3 — Interfaces et administration de lancement
 
-**Porte de sortie P3 :** client A isolé de client B sur tous les chemins (API, WebSocket, fichiers), états de dossiers vérifiés, procédures déverrouillage et reprises validées.
+- interface web responsive ;
+- PWA si elle apporte une valeur immédiate ;
+- console d'administration ;
+- espace technicien ;
+- espace support ;
+- notifications et états d'erreur ;
+- design system MMC ;
+- accessibilité et tests sur les appareils ciblés.
 
-## Phase 4 — Interfaces complètes
+Les applications iOS et Android natives pourront suivre lorsque le parcours web/PWA sera stabilisé et que leur priorité sera confirmée par l'usage réel.
 
-- Web responsive et PWA ;
-- iOS natif ;
-- Android natif ;
-- administration web et design system MMC (blanc/violet/magenta) ;
-- notifications, navigation de tous les parcours, accessibilité, états d'erreurs.
+**Porte de sortie P3 :** équipe capable de gérer les dossiers réels ; expérience client compréhensible ; parité fonctionnelle sur les interfaces retenues.
 
-**Porte de sortie P4 :** parité fonctionnelle requise entre plateformes, tests manuels et automatisés sur appareils pris en charge, expérience native conforme.
+## Phase 4 — Préproduction et lancement à Lubumbashi
 
-## Phase 5 — Préproduction et lancement
+- tests de bout en bout ;
+- tests de sécurité, permissions et fichiers ;
+- sauvegarde et restauration ;
+- monitoring et alertes ;
+- procédures de support et d'incident ;
+- validation des politiques de déverrouillage, garanties et données personnelles ;
+- préparation de l'offre commerciale de services ;
+- lancement contrôlé à Lubumbashi.
 
-- tests de bout en bout, charge et fiabilité ;
-- contrôles de sécurité (auth, permissions, fichiers, données personnelles, secrets) ;
-- sauvegarde et restauration, monitoring, alertes et support ;
-- vérification légale/commerciale des garanties, facturation, paiement, confidentialité ;
-- publication PWA et soumissions aux stores ; conduite des opérations réelles de Kolwezi/Lubumbashi.
+**Porte de sortie P4 :** aucun défaut bloquant connu sur les services lancés ; procédures opérationnelles documentées ; équipe prête à traiter les demandes.
 
-**Porte de sortie P5 :** zéro défaut bloquant connu ; scénarios critiques prouvés ; procédures de rollback et incident testées ; validations de publication et prestataires obtenues.
+## Phase 5 — Réactivation progressive de la vente
+
+Cette phase sera ouverte après stabilisation des services techniques.
+
+Elle couvrira notamment :
+
+- catalogue et variantes ;
+- visibilité commerciale ;
+- paniers et commandes ;
+- paiements liés aux produits ;
+- prix USD/CDF ;
+- avis et promotions ;
+- retrait, livraison et expédition ;
+- validation des fournisseurs, garanties, retours et conformité commerciale.
+
+**Porte de sortie P5 :** validation technique, opérationnelle, juridique et financière avant toute vente réelle.
 
 ## Règles de travail avec Codex
 
 1. Un objectif à la fois : expliquer périmètre, fichiers autorisés, livrables et critères d'arrêt.
 2. Tests avant fermeture de phase ; présenter commandes exécutées, résultats et limites.
 3. Ne pas déclarer « terminé » tant qu'une exigence bloquante n'est pas démontrée.
-4. Pas de code dupliquant inutilement les fonctions commerciales natives Medusa.
-5. Aucun fork/patch du code source Medusa ; tout ajout est identifié comme code MMC.
-6. Ne pas implémenter silencieusement une règle encore ouverte : demander arbitrage ou utiliser une simulation strictement marquée comme telle.
-7. Commits et PR lisibles, vérifiables ; CI requise avant intégration sur la branche principale après configuration.
-8. Ne jamais mettre des secrets, données personnelles réelles ou identifiants de paiement de production dans les tests.
+4. Aucun fork/patch du code source Medusa ; tout ajout est identifié comme code MMC.
+5. Ne pas implémenter silencieusement une règle encore ouverte : demander arbitrage ou utiliser une simulation strictement marquée comme telle.
+6. Commits et PR lisibles, vérifiables ; CI requise avant intégration sur la branche principale après configuration.
+7. Ne jamais mettre des secrets, données personnelles réelles ou identifiants de paiement de production dans les tests.
 
 ## État de suivi
 
 - Phase 0 : **en cours**.
-- Phases 1–5 : **non démarrées**.
+- Phase 1 : **prochaine étape**.
+- Phases 2–4 : **non démarrées**.
+- Phase 5 vente : **reportée**.
 - Aucun environnement exécutable et aucun test produit à ce stade.
