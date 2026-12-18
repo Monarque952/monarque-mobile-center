@@ -1,56 +1,56 @@
 # Registre des décisions — V1
 
-**Mise à jour : 12 octobre 2026.** Le responsable du projet a confié le cadrage détaillé à l'architecture. Ce document distingue décisions techniques prises, décisions **conditionnelles** et vérifications externes obligatoires.
+**Mise à jour : 18 décembre 2026.** Le registre distingue les décisions techniques prises, les décisions conditionnelles et les vérifications externes obligatoires.
 
-Statuts : **RETENU** = règle de conception ; **À ÉPROUVER** = le principe est retenu, preuve de faisabilité attendue ; **BLOQUANT** = impossible à certifier sans élément externe ; **À PARAMÉTRER** = valeurs d'exploitation à fournir par MMC avant ouverture des fonctions concernées.
+## Décision stratégique validée
 
-| ID | Sujet | Statut | Décision ou condition |
+| ID | Sujet | Statut | Décision |
 |---|---|---|---|
-| D-01 | PSP paiement en ligne RDC | **BLOQUANT** | Aucun prestataire déclaré validé ; audit contractuel/KYC, frais, devises, webhooks, sandbox et vrai encaissement indispensables. Simulateur autorisé hors prod. |
-| D-02 | Confirmation disponibilité partenaire | **RETENU** | Mode `CONFIRMATION` par défaut ; `DIRECT` ou `QUOTE_ONLY` seulement par paramétrage habilité. |
-| D-03 | Devis/offre | **RETENU** | Offre versionnée, expirant au bout de **24 h** par défaut, accepté explicitement ; durée administrable. |
-| D-04 | USD/CDF | **RETENU** | Deux prix explicites saisis ; aucune conversion invisible ; montant/devise de règlement figés par transaction. |
-| D-05 | Taxes, factures, mentions légales | **BLOQUANT** | Validation juridique/fiscale RDC indispensable avant émission de factures réelles ; aucun taux inventé. |
-| D-06 | Livraison et retrait | **À PARAMÉTRER** | Méthodes distinctes, zones et frais administrables ; commencer Kolwezi/Lubumbashi ; preuve de remise. |
-| D-07 | Authentification | **À ÉPROUVER** | Email + mot de passe/récupération, téléphone vérifié + OTP SMS via service vérifié ; MFA renforcé pour agents. SMS traité comme facteur à risque : alternative maintenue. |
-| D-08 | Suppression des comptes et rétention | **BLOQUANT** | Chemin de suppression app + web retenu ; conservation effective à fixer avec conformité locale et politiques Apple/Google. |
-| D-09 | Avis/évaluations | **RETENU** | Avis attachés aux commandes/services vérifiés, modération avant publication, anti-abus. |
-| D-10 | Réparations | **RETENU** | Machine à états formalisée, preuve de dépôt et restitution, devis accepté avant travail payant. |
-| D-11 | Déverrouillage | **BLOQUANT** | Obligatoire : procédure d'autorisation/propriété validée et périmètre légal avant toute prestation. |
-| D-12 | Reprise/échange | **RETENU** | Dossier d'évaluation individuel, justification de propriété et preuve de transfert ; jamais de stock MMC. |
-| D-13 | Messagerie | **RETENU** | Une conversation persistante par client, boîte MMC, attribution, médias privés, ACL serveur, aucun échange client-client. |
-| D-14 | Notifications | **À ÉPROUVER** | Centre interne + push avec consentement et solution de repli ; prestataires et comptes APNs/FCM/web push à connecter/tester. |
-| D-15 | Données personnelles | **BLOQUANT** | Politique de collecte, consentements, conservation, sécurité et hébergement à faire valider avant production réelle. |
-| D-16 | Extension géographique | **RETENU** | Commercialisation initiale Kolwezi et Lubumbashi ; autres zones désactivées par défaut et extensibles avec règles logistiques. |
-| D-17 | Garanties/retours | **BLOQUANT** | Flux SAV conçu ; durées et politiques légales/commerciales à établir et publier avant mise en ligne. |
-| D-18 | Intégration Medusa | **À ÉPROUVER** | Medusa v2 officiel, source intouchable, BFF privé, hooks validation et mapping identité : PoC d'intégration. |
-| D-19 | Comptes développeurs iOS/Android | **À PARAMÉTRER** | Publier sous identité organisationnelle quand comptes vérifiés ; comptes Apple/Google, branding, confidentialité et processus d'examen restent à préparer. |
-| D-20 | Hébergement et exploitation | **À PARAMÉTRER** | PostgreSQL + stockage média privé ; secrets externes, sauvegarde/restauration, environnements dev/staging/prod ; coûts/hébergeur selon budget confirmé. |
+| D-21 | Ordre de lancement Mobile Center | **RETENU** | Lancement initial centré sur les services techniques à Lubumbashi. La vente d'appareils est reportée à une phase ultérieure, sans être supprimée du périmètre global. |
+| D-22 | Priorité fonctionnelle | **RETENU** | Prioriser MMC Core, dossiers d'intervention, diagnostics, devis, réparations, déverrouillage légalement autorisé, maintenance, systèmes de surveillance, messagerie, notifications, garanties et SAV. |
+| D-23 | Présentation commerciale initiale | **RETENU** | Avant réactivation de la vente, Mobile Center est présenté comme un service technique et de réparation, non comme une boutique d'appareils opérationnelle. |
+| D-24 | Zone prioritaire de lancement | **RETENU** | Lubumbashi est la priorité commerciale initiale. Kolwezi reste dans la trajectoire du projet et pourra être activée selon la capacité opérationnelle. |
 
-## Arbitrages architecturaux transversaux
+## Conséquences sur les décisions existantes
 
-- **Un seul point d'entrée API MMC public**. Medusa Store/Admin sont isolés sur réseau privé. Tout client mobile/web passe par des contrats MMC.
-- **Monolithe modulaire** pour MMC Core au lancement, pas de microservices avant justification.
-- **Codes sources séparés** : Medusa v2 comme dépendance et extension officielle ; logique métier spécifique propriété MMC.
-- **Politique de visibilité par variante** ; une ancienne commande conserve ses références historiques.
-- **Rejet par défaut si disponibilité ou autorisations non vérifiables**.
-- **Pas de données de stock ni de registre fournisseur**.
-- **Prix déclarés en USD + CDF** ; opérations monétaires idempotentes et vérifiables.
-- **Une conversation client ↔ MMC** avec notes internes strictement filtrées.
-- **Ordre de développement** : PoC sécurité/commerce/identité avant multiplication des interfaces.
+| ID | Sujet | Statut | Conséquence actuelle |
+|---|---|---|---|
+| D-01 | PSP paiement en ligne RDC | **REPORTÉ / BLOQUANT POUR LA VENTE** | Aucun paiement de vente réelle ne doit être activé. La qualification sera reprise lors de la phase de réactivation du commerce. |
+| D-02 | Confirmation disponibilité partenaire | **REPORTÉ** | Concerne principalement la vente de produits ; ne bloque pas le lancement des services techniques. |
+| D-03 | Devis/offre | **RETENU** | Le système de devis est prioritaire pour les interventions techniques et doit rester versionné et explicitement accepté. |
+| D-04 | USD/CDF | **REPORTÉ POUR LE COMMERCE** | Les règles de prix de vente sont conservées pour la phase commerciale future ; les tarifs des services seront définis séparément et explicitement. |
+| D-06 | Livraison et retrait | **REPORTÉ** | Ne bloque pas le lancement initial des services techniques ; les modalités de restitution des appareils confiés restent à spécifier. |
+| D-10 | Réparations | **RETENU — PRIORITAIRE** | La machine à états, la preuve de dépôt/restitution, le diagnostic et le devis accepté avant travail payant sont prioritaires. |
+| D-11 | Déverrouillage | **BLOQUANT POUR LE SERVICE CONCERNÉ** | Aucune prestation ne doit être lancée sans procédure validée d'autorisation et de propriété. |
+| D-13 | Messagerie | **RETENU — PRIORITAIRE** | Une conversation persistante par client, médias privés et ACL serveur pour les échanges liés aux interventions. |
+| D-15 | Données personnelles | **BLOQUANT POUR LA PRODUCTION** | Politique de collecte, consentements, conservation, sécurité et hébergement à valider avant traitement réel de clients. |
+| D-17 | Garanties/retours | **BLOQUANT POUR LE SERVICE CONCERNÉ** | Les garanties et le SAV doivent être formalisés avant lancement des interventions réelles. |
+| D-18 | Intégration Medusa | **REPORTÉ POUR LE LANCEMENT INITIAL** | Medusa reste réservé aux fonctions commerciales futures ; MMC Core peut être développé et testé indépendamment pour les services. |
 
-## Vérifications encore nécessaires pour l'activité réelle
+## Règles conservées
 
-La carte blanche permet de définir une architecture et des règles d'expérience ; elle ne permet **pas** d'affirmer qu'un PSP accepte contractuellement MMC, ni de certifier des règles fiscales, délais de livraison réels, conditions de garanties ou stockage de données conforme. Ces sujets restent explicitement BLOQUANTS et seront vérifiés avec des parties compétentes.
+- Un seul point d'entrée API MMC public.
+- Monolithe modulaire pour MMC Core au lancement.
+- Contrôle des autorisations côté serveur.
+- Messagerie privée client ↔ MMC, sans échange entre clients.
+- Stockage privé des documents et médias.
+- Pas de données de stock ni de registre fournisseur.
+- Aucun secret ni donnée client réelle dans le dépôt.
+- Aucune déclaration de conformité ou de validation sans preuve.
+
+## Conditions de réactivation de la vente
+
+La vente sera réévaluée après stabilisation des services techniques, validation de l'organisation opérationnelle, clarification des fournisseurs, validation des paiements, de la facturation, des garanties, des retours, de la logistique et de la protection des données.
 
 ## Registre des preuves
 
-Chaque décision `À ÉPROUVER` doit être associée à un test reproductible et une PR. Chaque décision `BLOQUANT` doit recevoir une pièce justificative (contrat, validation de conformité, démonstration de paiement, politique officielle ou document commercial approuvé). Changer le statut sans preuve n'est pas autorisé.
+Chaque décision À ÉPROUVER doit être associée à un test reproductible et une PR. Chaque décision BLOQUANT doit recevoir une pièce justificative adaptée. Changer un statut sans preuve n'est pas autorisé.
 
 Documents associés :
+
+- [Périmètre V1](perimetre-v1.md)
+- [Orientation stratégique — services](orientation-strategique-services.md)
 - [Parcours et états](parcours-et-etats-metier-v1.md)
 - [Matrice des droits](matrice-permissions-v1.md)
 - [Messagerie](messagerie-v1.md)
-- [ADR-002 — API et identité](../01-architecture/ADR-002-bff-securite-et-identite.md)
-- [ADR-003 — Disponibilité](../01-architecture/ADR-003-disponibilite-commandes.md)
-- [ADR-004 — Prix et paiements](../01-architecture/ADR-004-prix-paiement-et-monnaies.md)
+- [Roadmap](../02-execution/roadmap.md)
