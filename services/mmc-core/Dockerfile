@@ -1,6 +1,6 @@
 FROM node:26.15.1-bookworm-slim AS build
 WORKDIR /workspace
-RUN corepack enable
+RUN npm install --global pnpm@11.25.0
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY services/mmc-core/package.json services/mmc-core/package.json
 RUN pnpm install --frozen-lockfile
