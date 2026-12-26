@@ -186,6 +186,8 @@ Porte de sortie : aucune fuite inter-clients par HTTP, média ou temps réel.
 
 ### Phase B5 — Notifications, outbox et résilience
 
+**État d'exécution : implémenté sur branche dédiée ; fermeture après CI verte et fusion contrôlée.**
+
 **But :** séparer les mutations métier des effets externes.
 
 Livrables :
