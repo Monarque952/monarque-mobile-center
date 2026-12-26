@@ -7,4 +7,3 @@ export const platformMetadata = mmcSchema.table('platform_metadata', {
   value: text('value').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
-

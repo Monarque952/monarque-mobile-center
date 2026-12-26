@@ -16,4 +16,3 @@
     "backend:migrate": "pnpm --filter @mmc/mmc-core db:migrate"
   }
 }
-

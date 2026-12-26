@@ -18,4 +18,3 @@ COPY --from=build /workspace/services/mmc-core/migrations ./migrations
 USER mmc
 EXPOSE 3000
 CMD ["node", "dist/main.js"]
-

@@ -22,4 +22,3 @@ describe('health API integration', () => {
     assert.deepEqual(response.json(), { status: 'ok', checks: { database: 'ok' } });
   });
 });
-

@@ -18,4 +18,3 @@
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "drizzle.config.ts"]
 }
-
