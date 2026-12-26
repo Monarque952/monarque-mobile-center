@@ -122,7 +122,7 @@ Elle couvrira notamment :
 ## État de suivi
 
 - Phase 0 : **clôturée pour l'implémentation**.
-- Phase 1 : **B0, B1 et B2 livrés ; B3 en clôture CI ; B4 prochaine étape**.
+- Phase 1 : **B0 à B3 livrés ; B4 en clôture CI ; B5 prochaine étape**.
 - Phases 2–4 : **non démarrées**.
 - Phase 5 vente : **reportée**.
 - Backend exécutable et tests automatisés présents ; les tests d'intégration nécessitent PostgreSQL et sont exécutés par la CI.

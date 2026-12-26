@@ -135,6 +135,42 @@ export const serviceQuotes = mmcSchema.table('service_quotes', {
   caseRevisionUnique: uniqueIndex('service_quotes_case_revision_unique').on(table.serviceCaseId, table.revision),
 }));
 
+export const conversations = mmcSchema.table('conversations', {
+  id: text('id').primaryKey(),
+  clientAccountId: text('client_account_id').notNull().references(() => identityAccounts.id),
+  assignedAgentId: text('assigned_agent_id').references(() => identityAccounts.id),
+  status: text('status').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  clientUnique: uniqueIndex('conversations_client_unique').on(table.clientAccountId),
+}));
+
+export const messages = mmcSchema.table('messages', {
+  id: text('id').primaryKey(),
+  conversationId: text('conversation_id').notNull().references(() => conversations.id),
+  authorAccountId: text('author_account_id').notNull().references(() => identityAccounts.id),
+  kind: text('kind').notNull(),
+  body: text('body'),
+  clientMessageId: text('client_message_id').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  idempotencyUnique: uniqueIndex('messages_conversation_client_id_unique').on(table.conversationId, table.clientMessageId),
+}));
+
+export const attachments = mmcSchema.table('attachments', {
+  id: text('id').primaryKey(),
+  conversationId: text('conversation_id').notNull().references(() => conversations.id),
+  messageId: text('message_id').references(() => messages.id),
+  objectKey: text('object_key').notNull().unique(),
+  mimeType: text('mime_type').notNull(),
+  byteSize: integer('byte_size').notNull(),
+  sha256: text('sha256').notNull(),
+  scanStatus: text('scan_status').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  scannedAt: timestamp('scanned_at', { withTimezone: true }),
+});
+
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
@@ -144,6 +180,9 @@ export const ownershipProofStatuses = ['NOT_REQUIRED', 'PENDING', 'VERIFIED', 'R
 export const deviceCategories = ['SMARTPHONE', 'TABLET', 'COMPUTER', 'CONSOLE', 'CAMERA', 'OTHER'] as const;
 export const currencies = ['USD', 'CDF'] as const;
 export const quoteStatuses = ['ISSUED', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'SUPERSEDED'] as const;
+export const conversationStatuses = ['OPEN', 'ARCHIVED'] as const;
+export const messageKinds = ['TEXT', 'IMAGE', 'DOCUMENT', 'VOICE'] as const;
+export const attachmentScanStatuses = ['QUARANTINED', 'SAFE', 'REJECTED'] as const;
 
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
@@ -157,3 +196,6 @@ export type OwnershipProofStatus = typeof ownershipProofStatuses[number];
 export type DeviceCategory = typeof deviceCategories[number];
 export type Currency = typeof currencies[number];
 export type QuoteStatus = typeof quoteStatuses[number];
+export type ConversationStatus = typeof conversationStatuses[number];
+export type MessageKind = typeof messageKinds[number];
+export type AttachmentScanStatus = typeof attachmentScanStatuses[number];
