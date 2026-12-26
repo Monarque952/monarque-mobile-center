@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp.*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Build and test output
+dist/
+build/
+out/
+coverage/
+.next/
+.turbo/
+playwright-report/
+test-results/
+
+# Local services and databases
+*.sqlite
+*.sqlite3
+docker-data/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
