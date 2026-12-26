@@ -73,3 +73,6 @@ jobs:
 
       - name: Build backend
         run: pnpm backend:build
+
+      - name: Build backend container
+        run: docker build --file services/mmc-core/Dockerfile --tag mmc-core:ci .
