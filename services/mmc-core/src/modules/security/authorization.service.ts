@@ -54,4 +54,13 @@ export class AuthorizationService {
     if (actor.roles.includes('TECHNICIAN') && actor.id === assignedTechnicianId) return;
     throw new ForbiddenException('Quote operation denied');
   }
+
+  requireMessagingStaff(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Messaging staff role required');
+  }
+
+  requireConversationAccess(actor: Actor, clientAccountId: string): void {
+    if (actor.id === clientAccountId) return;
+    this.requireMessagingStaff(actor);
+  }
 }

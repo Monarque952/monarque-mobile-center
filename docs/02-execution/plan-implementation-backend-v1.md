@@ -154,6 +154,8 @@ Porte de sortie : le devis est une preuve métier versionnée et non un simple c
 
 ### Phase B4 — Messagerie et médias privés
 
+**État d'exécution : implémenté sur branche dédiée ; fermeture après CI verte et fusion contrôlée.**
+
 **But :** livrer la conversation client–MMC sans risque d'accès croisé.
 
 Livrables :
