@@ -1,0 +1,18 @@
+{
+  "name": "monarque-mobile-center",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MonarQue Mobile Center backend-first monorepo",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "backend:build": "pnpm --filter @mmc/mmc-core build",
+    "backend:lint": "pnpm --filter @mmc/mmc-core lint",
+    "backend:typecheck": "pnpm --filter @mmc/mmc-core typecheck",
+    "backend:test": "pnpm --filter @mmc/mmc-core test",
+    "backend:test:integration": "pnpm --filter @mmc/mmc-core test:integration",
+    "backend:migrate": "pnpm --filter @mmc/mmc-core db:migrate"
+  }
+}
