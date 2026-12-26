@@ -1,0 +1,5 @@
+packages:
+  - services/*
+allowBuilds:
+  '@scarf/scarf': false
+  esbuild: true

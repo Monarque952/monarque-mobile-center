@@ -17,6 +17,20 @@ jobs:
   gate:
     name: gate
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: mmc
+          POSTGRES_USER: mmc
+          POSTGRES_PASSWORD: mmc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mmc -d mmc"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -28,3 +42,34 @@ jobs:
 
       - name: Check whitespace errors
         run: git diff --check HEAD^ HEAD
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install backend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run database migrations
+        run: pnpm backend:migrate
+        env:
+          DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+
+      - name: Typecheck backend
+        run: pnpm backend:typecheck
+
+      - name: Lint backend
+        run: pnpm backend:lint
+
+      - name: Test backend
+        run: pnpm backend:test
+        env:
+          DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+
+      - name: Build backend
+        run: pnpm backend:build
