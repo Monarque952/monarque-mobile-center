@@ -206,6 +206,8 @@ Porte de sortie : une panne de notification ne corrompt jamais la transaction m�
 
 ### Phase B6 — Garanties, réclamations et SAV
 
+**État d'exécution : implémenté sur branche dédiée ; fermeture après CI verte et fusion contrôlée.**
+
 **But :** compléter le cycle de service sans introduire silencieusement de politique légale.
 
 Livrables :
