@@ -6,7 +6,7 @@ COPY services/mmc-core/package.json services/mmc-core/package.json
 RUN pnpm install --frozen-lockfile
 COPY services/mmc-core services/mmc-core
 RUN pnpm --filter @mmc/mmc-core build
-RUN pnpm deploy --filter @mmc/mmc-core --prod /out
+RUN pnpm deploy --legacy --filter @mmc/mmc-core --prod /out
 
 FROM node:26.15.1-bookworm-slim AS runtime
 WORKDIR /app
