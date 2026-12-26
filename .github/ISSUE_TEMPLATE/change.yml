@@ -1,0 +1,30 @@
+name: Proposition de changement
+description: Décrire une évolution métier, technique ou documentaire traçable.
+title: "[CHANGE] "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objectif
+      description: Quel problème doit être résolu ?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      description: Décrire les preuves positives, négatives et les limites.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Périmètre
+      options:
+        - label: Le lancement initial services à Lubumbashi est respecté.
+          required: true
+        - label: Aucun stock MMC, portail fournisseur ou contact client-client n'est introduit.
+          required: true
+        - label: Les décisions ouvertes seront arbitrées avant toute implémentation sensible.
+          required: true
+

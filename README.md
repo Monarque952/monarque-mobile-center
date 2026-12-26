@@ -67,6 +67,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [Roadmap / gates de livraison](docs/02-execution/roadmap.md)
 - [PoC du socle technique](docs/02-execution/poc-socle-technique-v1.md)
 - [Stratégie de tests et de sécurité](docs/02-execution/strategie-tests-et-securite-v1.md)
+- [Gouvernance GitHub et CI](docs/02-execution/gouvernance-github-et-ci.md)
 - [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation
