@@ -13,7 +13,7 @@ Les décisions stratégiques les plus récentes priment sur le cadrage historiqu
 - Branches courtes : `docs/`, `feature/`, `poc/`, `fix/` ou `security/`, suivies de l'identifiant d'issue.
 - Une PR doit rester petite, vérifiable et couvrir un seul objectif.
 - Une branche fusionnée est supprimée automatiquement ; une branche historique ne l'est qu'après vérification explicite de sa valeur.
-- Une PR ne peut être fusionnée qu'avec le check obligatoire `CI / gate` au vert et toutes les conversations résolues.
+- Une PR ne peut être fusionnée qu'avec le check obligatoire `CI / gate` au vert et toutes les conversations résolues. Une revue externe n'est pas obligatoire pour ce dépôt individuel ; l'auteur reste responsable de sa propre revue de sécurité et de ses preuves.
 
 ## CI obligatoire
 
