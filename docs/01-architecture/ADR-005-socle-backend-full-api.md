@@ -1,7 +1,7 @@
 # ADR-005 — Socle backend Full API et monolithe modulaire
 
-**Statut : décision technique arrêtée pour l'implémentation.**  
-**Date : 26 décembre 2026.**  
+**Statut : décision technique arrêtée pour l'implémentation.**
+**Date : 26 décembre 2026.**
 **Portée : MMC Core services-first ; aucun frontend n'est requis pour cette phase.**
 
 ## 1. Décision directrice
@@ -117,4 +117,3 @@ Cette approche permet de rester monolithique tout en préparant une extraction f
 - Drizzle transactions : https://orm.drizzle.team/docs/transactions
 - Keycloak OIDC : https://www.keycloak.org/securing-apps/oidc-layers
 - OpenTelemetry JavaScript : https://opentelemetry.io/docs/languages/js/
-

@@ -1,6 +1,6 @@
 # Plan d'implémentation backend — MMC Core Full API V1
 
-**Statut : plan directeur d'implémentation.**  
+**Statut : plan directeur d'implémentation.**
 **Règle absolue : le frontend ne commence pas avant la stabilisation et la validation du backend.**
 
 ## 1. Objectif de sortie
@@ -275,4 +275,3 @@ Un module ne deviendra un microservice que si une preuve indique un gain réel :
 - règles opérationnelles définitives de déverrouillage.
 
 Ces sujets ont des conséquences externes et ne seront pas inventés dans le code.
-
