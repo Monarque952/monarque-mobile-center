@@ -99,6 +99,8 @@ Porte de sortie : aucune ressource métier ne peut être ajoutée sans un contr�
 
 ### Phase B2 — Appareils et dossiers techniques
 
+**État d'exécution : implémenté sur branche dédiée ; fermeture après CI verte et fusion contrôlée.**
+
 **But :** construire le noyau services-first.
 
 Livrables :

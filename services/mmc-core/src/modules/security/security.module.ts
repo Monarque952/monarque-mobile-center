@@ -11,6 +11,6 @@ import { StaffController } from './staff.controller.js';
 @Module({
   controllers: [SecurityController, CustomerProfileController, StaffController],
   providers: [AuditService, AuthGuard, AuthorizationService, IdentityService, OidcTokenVerifier],
-  exports: [IdentityService, AuthGuard],
+  exports: [IdentityService, AuthGuard, AuthorizationService, AuditService, OidcTokenVerifier],
 })
 export class SecurityModule {}
