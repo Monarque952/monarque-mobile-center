@@ -23,7 +23,7 @@ describe('transactional outbox and notifications integration', () => {
   let currentActor: Actor;
 
   before(async () => {
-    process.env.OUTBOX_MAX_ATTEMPTS = '1';
+    process.env.OUTBOX_MAX_ATTEMPTS = '2';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideGuard(AuthGuard)
       .useValue({
