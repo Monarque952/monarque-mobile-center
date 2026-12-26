@@ -1,4 +1,5 @@
-import { integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 export const mmcSchema = pgSchema('mmc');
 
@@ -206,6 +207,51 @@ export const notifications = mmcSchema.table('notifications', {
   deliveryUnique: uniqueIndex('notifications_event_account_channel_unique').on(table.sourceEventId, table.accountId, table.channel),
 }));
 
+export const warrantyCases = mmcSchema.table('warranty_cases', {
+  id: text('id').primaryKey(),
+  clientAccountId: text('client_account_id').notNull().references(() => identityAccounts.id),
+  serviceCaseId: text('service_case_id').references(() => serviceCases.id),
+  externalOrderId: text('external_order_id'),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  status: text('status').notNull(),
+  revision: integer('revision').notNull().default(1),
+  eligibilityStatus: text('eligibility_status').notNull(),
+  assignedAgentId: text('assigned_agent_id').references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+}, (table) => ({
+  oneOrigin: check('warranty_cases_one_origin', sql`(${table.serviceCaseId} IS NOT NULL) <> (${table.externalOrderId} IS NOT NULL)`),
+}));
+
+export const warrantyStateEvents = mmcSchema.table('warranty_state_events', {
+  id: text('id').primaryKey(),
+  warrantyCaseId: text('warranty_case_id').notNull().references(() => warrantyCases.id),
+  fromState: text('from_state'),
+  toState: text('to_state').notNull(),
+  actorAccountId: text('actor_account_id').notNull().references(() => identityAccounts.id),
+  reason: text('reason'),
+  evidenceRef: text('evidence_ref'),
+  correlationId: text('correlation_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const warrantyResolutions = mmcSchema.table('warranty_resolutions', {
+  id: text('id').primaryKey(),
+  warrantyCaseId: text('warranty_case_id').notNull().references(() => warrantyCases.id),
+  revision: integer('revision').notNull(),
+  resolutionType: text('resolution_type').notNull(),
+  description: text('description').notNull(),
+  status: text('status').notNull(),
+  createdBy: text('created_by').notNull().references(() => identityAccounts.id),
+  decidedBy: text('decided_by').references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+}, (table) => ({
+  caseRevisionUnique: uniqueIndex('warranty_resolutions_case_revision_unique').on(table.warrantyCaseId, table.revision),
+}));
+
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
@@ -221,6 +267,10 @@ export const attachmentScanStatuses = ['QUARANTINED', 'SAFE', 'REJECTED'] as con
 export const outboxStatuses = ['PENDING', 'PROCESSING', 'DELIVERED', 'DEAD'] as const;
 export const notificationStatuses = ['UNREAD', 'READ'] as const;
 export const notificationChannels = ['IN_APP'] as const;
+export const warrantyCaseStates = ['OPENED', 'TRIAGE', 'EVIDENCE_REQUIRED', 'IN_REVIEW', 'RESOLUTION_OFFERED', 'APPROVED', 'EXECUTING', 'RESOLVED', 'CLOSED', 'CONTESTED'] as const;
+export const warrantyEligibilityStatuses = ['UNASSESSED', 'REQUIRES_REVIEW', 'ELIGIBLE', 'NOT_ELIGIBLE'] as const;
+export const warrantyResolutionTypes = ['REPAIR', 'REPLACEMENT', 'RETURN', 'COMMERCIAL_ADJUSTMENT_REVIEW', 'REFUND_REVIEW'] as const;
+export const warrantyResolutionStatuses = ['OFFERED', 'ACCEPTED', 'DECLINED', 'SUPERSEDED'] as const;
 
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
@@ -239,3 +289,7 @@ export type MessageKind = typeof messageKinds[number];
 export type AttachmentScanStatus = typeof attachmentScanStatuses[number];
 export type OutboxStatus = typeof outboxStatuses[number];
 export type NotificationStatus = typeof notificationStatuses[number];
+export type WarrantyCaseState = typeof warrantyCaseStates[number];
+export type WarrantyEligibilityStatus = typeof warrantyEligibilityStatuses[number];
+export type WarrantyResolutionType = typeof warrantyResolutionTypes[number];
+export type WarrantyResolutionStatus = typeof warrantyResolutionStatuses[number];

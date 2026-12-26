@@ -63,4 +63,15 @@ export class AuthorizationService {
     if (actor.id === clientAccountId) return;
     this.requireMessagingStaff(actor);
   }
+
+  requireWarrantyRead(actor: Actor, clientAccountId: string, assignedAgentId: string | null): void {
+    if (actor.id === clientAccountId) return;
+    if (actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) return;
+    if (actor.roles.includes('TECHNICIAN') && actor.id === assignedAgentId) return;
+    throw new ForbiddenException('Warranty case access denied');
+  }
+
+  requireWarrantyStaff(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Warranty staff role required');
+  }
 }
