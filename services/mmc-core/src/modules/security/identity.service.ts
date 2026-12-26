@@ -1,0 +1,130 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, gt, isNull, or } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { DatabaseService } from '../../platform/database/database.service.js';
+import {
+  accountDelegations,
+  accountKind,
+  accountRoles,
+  accountStatus,
+  identityAccounts,
+  identitySubjects,
+  roles,
+  type AccountKind,
+  type AccountStatus,
+  type Role,
+} from '../../platform/database/schema.js';
+import type { Actor } from './security.types.js';
+
+export interface IdentityLinkInput {
+  kind: AccountKind;
+  issuer: string;
+  subject: string;
+  displayName: string;
+  email?: string;
+  phone?: string;
+  roles: Role[];
+}
+
+@Injectable()
+export class IdentityService {
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+
+  async resolveActor(issuer: string, subject: string): Promise<Actor | null> {
+    const rows = await this.database.db
+      .select({
+        id: identityAccounts.id,
+        kind: identityAccounts.kind,
+        status: identityAccounts.status,
+        displayName: identityAccounts.displayName,
+        issuer: identitySubjects.issuer,
+        subject: identitySubjects.subject,
+      })
+      .from(identitySubjects)
+      .innerJoin(identityAccounts, eq(identityAccounts.id, identitySubjects.accountId))
+      .where(and(eq(identitySubjects.issuer, issuer), eq(identitySubjects.subject, subject)))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return null;
+
+    const roleRows = await this.database.db
+      .select({ role: accountRoles.role })
+      .from(accountRoles)
+      .where(and(eq(accountRoles.accountId, row.id), isNull(accountRoles.revokedAt)));
+    return {
+      ...row,
+      kind: this.assertValue(accountKind, row.kind, 'account kind'),
+      status: this.assertValue(accountStatus, row.status, 'account status'),
+      roles: roleRows.map((role) => this.assertValue(roles, role.role, 'role')),
+    };
+  }
+
+  async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string } | null> {
+    const rows = await this.database.db
+      .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName })
+      .from(identityAccounts)
+      .where(eq(identityAccounts.id, accountId))
+      .limit(1);
+    const row = rows[0];
+    return row ? { ...row, kind: this.assertValue(accountKind, row.kind, 'account kind'), status: this.assertValue(accountStatus, row.status, 'account status') } : null;
+  }
+
+  async createIdentityLink(input: IdentityLinkInput): Promise<{ id: string }> {
+    const id = randomUUID();
+    await this.database.db.transaction(async (transaction) => {
+      await transaction.insert(identityAccounts).values({
+        id,
+        kind: input.kind,
+        status: 'ACTIVE',
+        displayName: input.displayName,
+        email: input.email,
+        phone: input.phone,
+      });
+      await transaction.insert(identitySubjects).values({ issuer: input.issuer, subject: input.subject, accountId: id });
+      if (input.roles.length > 0) await transaction.insert(accountRoles).values(input.roles.map((role) => ({ accountId: id, role })));
+    });
+    return { id };
+  }
+
+  async bootstrapSuperAdmin(input: Omit<IdentityLinkInput, 'kind' | 'roles'>): Promise<{ id: string }> {
+    const existing = await this.database.db
+      .select({ id: accountRoles.accountId })
+      .from(accountRoles)
+      .where(and(eq(accountRoles.role, 'SUPER_ADMIN'), isNull(accountRoles.revokedAt)))
+      .limit(1);
+    if (existing[0]) throw new Error('A SUPER_ADMIN already exists; bootstrap is refused');
+    return this.createIdentityLink({ ...input, kind: 'STAFF', roles: ['SUPER_ADMIN'] });
+  }
+
+  async grantRole(accountId: string, role: Role, grantedBy: string): Promise<void> {
+    if (!(await this.getAccount(accountId))) throw new NotFoundException('Account not found');
+    await this.database.db.insert(accountRoles).values({ accountId, role, grantedBy }).onConflictDoNothing();
+  }
+
+  async suspendAccount(accountId: string): Promise<void> {
+    const result = await this.database.db.update(identityAccounts).set({ status: 'SUSPENDED', updatedAt: new Date() }).where(eq(identityAccounts.id, accountId));
+    if (result.rowCount === 0) throw new NotFoundException('Account not found');
+  }
+
+  async hasDelegation(granteeAccountId: string, permission: string, resourceType: string, resourceId: string): Promise<boolean> {
+    const now = new Date();
+    const rows = await this.database.db
+      .select({ id: accountDelegations.id })
+      .from(accountDelegations)
+      .where(and(
+        eq(accountDelegations.granteeAccountId, granteeAccountId),
+        eq(accountDelegations.permission, permission),
+        eq(accountDelegations.resourceType, resourceType),
+        eq(accountDelegations.resourceId, resourceId),
+        isNull(accountDelegations.revokedAt),
+        or(isNull(accountDelegations.expiresAt), gt(accountDelegations.expiresAt, now)),
+      ))
+      .limit(1);
+    return Boolean(rows[0]);
+  }
+
+  private assertValue<const T extends readonly string[]>(values: T, value: string, label: string): T[number] {
+    if ((values as readonly string[]).includes(value)) return value as T[number];
+    throw new Error(`Invalid ${label} stored in database`);
+  }
+}

@@ -22,7 +22,7 @@ Le premier produit technique est donc **MMC Core Full API**, et non une maquette
 | Base | PostgreSQL 18 | Source d'autorité transactionnelle du MMC Core |
 | Accès SQL | Drizzle ORM + SQL explicite | Migrations générées, relues, versionnées et exécutées ; jamais `push` en environnement partagé |
 | Identité | OIDC ; Keycloak pour l'environnement de référence | MMC conserve son mapping et ses autorisations métier |
-| Tests | Jest, Nest Testing, tests HTTP, PostgreSQL réel | Chemins heureux et chemins négatifs obligatoires |
+| Tests | Node test runner via `tsx`, Nest Testing, tests HTTP, PostgreSQL réel | Chemins heureux et chemins négatifs obligatoires |
 | Fichiers | S3 privé ; MinIO local | Quarantaine, scan et URL courte après ACL |
 | Asynchrone | Outbox PostgreSQL + worker interne | Broker externe uniquement après preuve de besoin |
 | Observabilité | Logs JSON, correlation ID, OpenTelemetry | Aucun secret, OTP, média ou texte privé dans les logs |

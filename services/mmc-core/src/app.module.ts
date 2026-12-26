@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './platform/database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { SecurityModule } from './modules/security/security.module.js';
 
 @Module({
   imports: [
@@ -10,11 +11,15 @@ import { HealthModule } from './health/health.module.js';
       cache: true,
       validate: (config: Record<string, unknown>) => {
         if (!config.DATABASE_URL) throw new Error('DATABASE_URL is required');
+        if (!config.OIDC_ISSUER) throw new Error('OIDC_ISSUER is required');
+        if (!config.OIDC_JWKS_URL) throw new Error('OIDC_JWKS_URL is required');
+        if (!config.OIDC_AUDIENCE) throw new Error('OIDC_AUDIENCE is required');
         return config;
       },
     }),
     DatabaseModule,
     HealthModule,
+    SecurityModule,
   ],
 })
 export class AppModule {}

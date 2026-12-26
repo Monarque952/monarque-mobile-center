@@ -4,7 +4,7 @@ Plateforme de services techniques et, à terme, de vente d'appareils électroniq
 
 > **Orientation actuelle : Mobile Center Services.** Le lancement commercial initial se concentre sur les services techniques à Lubumbashi. La vente d'appareils est conservée comme phase future et n'est pas activée dans le premier lancement.
 
-> **État du projet : phase 0 — conception documentaire approfondie.** Aucun code applicatif n'est encore livré. Les PoC techniques sont spécifiés mais non implémentés.
+> **État du projet : backend B0 livré, B1 en cours de clôture par CI.** Le backend Full API démarre sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation de B8.
 
 ## Orientation stratégique actuelle
 
@@ -69,12 +69,13 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [PoC du socle technique](docs/02-execution/poc-socle-technique-v1.md)
 - [Stratégie de tests et de sécurité](docs/02-execution/strategie-tests-et-securite-v1.md)
 - [Gouvernance GitHub et CI](docs/02-execution/gouvernance-github-et-ci.md)
+- [B1 — Identité et autorisation](docs/02-execution/B1-identite-autorisation.md)
 - [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation
 
-Ce dépôt commence **sans application, sans backend, sans maquettes et sans tests**. La conception documentaire détaillée définit les règles métiers et les PoC. Aucun test ni code applicatif n'a encore été exécuté.
+Le backend MMC Core est maintenant initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 ajoute la frontière d'identité et d'autorisation ; les phases métier restent à implémenter et aucun frontend ne doit commencer avant la porte de sortie B8.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 
