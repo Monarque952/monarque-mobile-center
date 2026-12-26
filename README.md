@@ -59,6 +59,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [ADR-002 — API privée, identité et sécurité](docs/01-architecture/ADR-002-bff-securite-et-identite.md)
 - [ADR-003 — Disponibilité et absence de stock](docs/01-architecture/ADR-003-disponibilite-commandes.md)
 - [ADR-004 — USD/CDF et paiements](docs/01-architecture/ADR-004-prix-paiement-et-monnaies.md)
+- [ADR-005 — Socle backend Full API](docs/01-architecture/ADR-005-socle-backend-full-api.md)
 - [Modèle conceptuel des données](docs/01-architecture/modele-de-donnees-mmc-core-v1.md)
 - [Structure cible du monorepo](docs/01-architecture/structure-cible.md)
 
@@ -68,6 +69,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [PoC du socle technique](docs/02-execution/poc-socle-technique-v1.md)
 - [Stratégie de tests et de sécurité](docs/02-execution/strategie-tests-et-securite-v1.md)
 - [Gouvernance GitHub et CI](docs/02-execution/gouvernance-github-et-ci.md)
+- [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation

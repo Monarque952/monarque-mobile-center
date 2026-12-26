@@ -32,6 +32,8 @@ Livrables :
 
 ## Phase 1 — Socle MMC Core et sécurité
 
+La phase 1 est développée selon le [plan d'implémentation backend Full API](plan-implementation-backend-v1.md) et l'[ADR-005](../01-architecture/ADR-005-socle-backend-full-api.md). Aucun frontend n'est construit pendant les phases B0 à B8.
+
 - initialiser le monorepo et les contrôles qualité ;
 - définir les contrats API MMC ;
 - mettre en place l'identité et les comptes clients ;
@@ -61,6 +63,8 @@ Livrables :
 **Porte de sortie P2 :** parcours complet d'une intervention démontré, depuis la demande jusqu'à la restitution, avec contrôle des autorisations et historique vérifiable.
 
 ## Phase 3 — Interfaces et administration de lancement
+
+Cette phase ne peut commencer qu'après la porte de sortie B8 : API fonctionnelle sans interface, contrats stabilisés, tests de sécurité verts, préproduction et restauration vérifiées.
 
 - interface web responsive ;
 - PWA si elle apporte une valeur immédiate ;
