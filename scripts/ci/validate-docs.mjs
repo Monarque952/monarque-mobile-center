@@ -52,4 +52,3 @@ if (failures.length) {
 }
 
 console.log(`Documentation gate passed: ${markdownFiles.length} Markdown files checked.`);
-

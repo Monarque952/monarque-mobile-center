@@ -27,4 +27,3 @@ body:
           required: true
         - label: Les décisions ouvertes seront arbitrées avant toute implémentation sensible.
           required: true
-

@@ -28,4 +28,3 @@ jobs:
 
       - name: Check whitespace errors
         run: git diff --check HEAD^ HEAD
-

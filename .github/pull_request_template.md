@@ -21,4 +21,3 @@
 - [ ] Contrôles d'autorisation côté serveur concernés vérifiés.
 - [ ] Contrats, migrations et documentation mis à jour si nécessaire.
 - [ ] Les limitations restantes sont explicitement décrites.
-

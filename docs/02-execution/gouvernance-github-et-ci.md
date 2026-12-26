@@ -26,4 +26,3 @@ Les actions tierces sont épinglées sur des SHA. Les permissions sont minimales
 Une PR qui touche l'authentification, les autorisations, les paiements, les fichiers, les migrations, les contrats ou les frontières Medusa exige une preuve positive et négative correspondante. Une CI verte ne transforme pas une décision ouverte en décision validée.
 
 La production aura des environnements GitHub protégés, des approbations explicites et des déploiements séparés du workflow de validation.
-
