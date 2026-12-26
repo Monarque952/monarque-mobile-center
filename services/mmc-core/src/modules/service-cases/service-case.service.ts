@@ -1,0 +1,183 @@
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, isNull } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { DatabaseService } from '../../platform/database/database.service.js';
+import {
+  accountRoles,
+  customerDevices,
+  deviceCategories,
+  identityAccounts,
+  ownershipProofStatuses,
+  serviceCaseStates,
+  serviceCaseTypes,
+  serviceCases,
+  serviceStateEvents,
+  type DeviceCategory,
+  type OwnershipProofStatus,
+  type ServiceCaseState,
+  type ServiceCaseType,
+} from '../../platform/database/schema.js';
+import { AuditService } from '../security/audit.service.js';
+import { AuthorizationService } from '../security/authorization.service.js';
+import type { Actor } from '../security/security.types.js';
+import type { ServiceCaseView } from './service-case.types.js';
+
+const allowedTransitions: Record<ServiceCaseState, ServiceCaseState[]> = {
+  REQUESTED: ['AWAITING_RECEPTION'],
+  AWAITING_RECEPTION: ['RECEIVED'],
+  RECEIVED: ['DIAGNOSIS'],
+  DIAGNOSIS: ['QUOTED'],
+  QUOTED: ['APPROVED', 'DECLINED'],
+  APPROVED: ['IN_PROGRESS'],
+  DECLINED: ['CLOSED'],
+  IN_PROGRESS: ['QUALITY_CHECK', 'PAUSED', 'BLOCKED'],
+  PAUSED: ['IN_PROGRESS'],
+  BLOCKED: ['IN_PROGRESS'],
+  QUALITY_CHECK: ['READY_FOR_RETURN', 'REWORK'],
+  REWORK: ['QUALITY_CHECK'],
+  READY_FOR_RETURN: ['RETURNED'],
+  RETURNED: ['CLOSED'],
+  CLOSED: [],
+};
+
+@Injectable()
+export class ServiceCaseService {
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(AuthorizationService) private readonly authorization: AuthorizationService,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {}
+
+  async createDevice(actor: Actor, input: { category: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; description?: string }): Promise<{ id: string }> {
+    const id = randomUUID();
+    await this.database.db.insert(customerDevices).values({ id, ownerAccountId: actor.id, ...input });
+    return { id };
+  }
+
+  async listDevices(actor: Actor) {
+    const rows = await this.database.db.select().from(customerDevices).where(eq(customerDevices.ownerAccountId, actor.id));
+    return rows.map((row) => this.deviceView(row));
+  }
+
+  async getDevice(actor: Actor, deviceId: string) {
+    const rows = await this.database.db.select().from(customerDevices).where(eq(customerDevices.id, deviceId)).limit(1);
+    const row = rows[0];
+    if (!row) throw new NotFoundException('Device not found');
+    if (row.ownerAccountId !== actor.id && !actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) {
+      throw new ForbiddenException('Device access denied');
+    }
+    return this.deviceView(row);
+  }
+
+  async createCase(actor: Actor, input: { deviceId: string; caseType: ServiceCaseType; title: string; problemDescription: string }): Promise<ServiceCaseView> {
+    const deviceRows = await this.database.db.select({ id: customerDevices.id, ownerAccountId: customerDevices.ownerAccountId }).from(customerDevices).where(eq(customerDevices.id, input.deviceId)).limit(1);
+    const device = deviceRows[0];
+    if (!device || device.ownerAccountId !== actor.id) throw new NotFoundException('Device not found');
+    const id = randomUUID();
+    const ownershipProofStatus: OwnershipProofStatus = input.caseType === 'UNLOCK' ? 'PENDING' : 'NOT_REQUIRED';
+    await this.database.db.transaction(async (transaction) => {
+      await transaction.insert(serviceCases).values({
+        id,
+        customerAccountId: actor.id,
+        deviceId: input.deviceId,
+        caseType: input.caseType,
+        state: 'REQUESTED',
+        title: input.title,
+        problemDescription: input.problemDescription,
+        ownershipProofStatus,
+      });
+      await transaction.insert(serviceStateEvents).values({ id: randomUUID(), caseId: id, fromState: null, toState: 'REQUESTED', actorAccountId: actor.id });
+    });
+    return (await this.getCaseForActor(actor, id));
+  }
+
+  async listCases(actor: Actor): Promise<ServiceCaseView[]> {
+    const rows = actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))
+      ? await this.database.db.select().from(serviceCases)
+      : actor.roles.includes('TECHNICIAN')
+        ? await this.database.db.select().from(serviceCases).where(eq(serviceCases.assignedTechnicianId, actor.id))
+        : await this.database.db.select().from(serviceCases).where(eq(serviceCases.customerAccountId, actor.id));
+    return rows.map((row) => this.caseView(row));
+  }
+
+  async getCaseForActor(actor: Actor, caseId: string): Promise<ServiceCaseView> {
+    const rows = await this.database.db.select().from(serviceCases).where(eq(serviceCases.id, caseId)).limit(1);
+    const row = rows[0];
+    if (!row) throw new NotFoundException('Service case not found');
+    this.authorization.requireCaseRead(actor, row.customerAccountId, row.assignedTechnicianId);
+    return this.caseView(row);
+  }
+
+  async assignTechnician(actor: Actor, caseId: string, technicianAccountId: string): Promise<ServiceCaseView> {
+    this.requireAdmin(actor);
+    const technician = await this.database.db.select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status }).from(identityAccounts).where(eq(identityAccounts.id, technicianAccountId)).limit(1);
+    if (!technician[0] || technician[0].kind !== 'STAFF' || technician[0].status !== 'ACTIVE') throw new BadRequestException('Technician account is not active');
+    const roleRows = await this.database.db.select({ role: accountRoles.role }).from(accountRoles).where(and(eq(accountRoles.accountId, technicianAccountId), eq(accountRoles.role, 'TECHNICIAN'), isNull(accountRoles.revokedAt))).limit(1);
+    if (roleRows.length === 0) throw new BadRequestException('Account is not a technician');
+    const result = await this.database.db.update(serviceCases).set({ assignedTechnicianId: technicianAccountId, updatedAt: new Date() }).where(eq(serviceCases.id, caseId));
+    if (result.rowCount === 0) throw new NotFoundException('Service case not found');
+    await this.audit.record({ actorAccountId: actor.id, action: 'SERVICE_CASE_ASSIGNED', subjectType: 'service_case', subjectId: caseId, outcome: 'SUCCESS', metadata: { technicianAccountId } });
+    return this.getCaseForActor(actor, caseId);
+  }
+
+  async verifyOwnership(actor: Actor, caseId: string, evidenceRef: string): Promise<ServiceCaseView> {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT'].includes(role))) throw new ForbiddenException('Ownership verification denied');
+    const rows = await this.database.db.select().from(serviceCases).where(eq(serviceCases.id, caseId)).limit(1);
+    const row = rows[0];
+    if (!row) throw new NotFoundException('Service case not found');
+    if (row.caseType !== 'UNLOCK') throw new BadRequestException('Ownership proof applies only to unlock cases');
+    await this.database.db.update(serviceCases).set({ ownershipProofStatus: 'VERIFIED', updatedAt: new Date() }).where(eq(serviceCases.id, caseId));
+    await this.audit.record({ actorAccountId: actor.id, action: 'OWNERSHIP_PROOF_VERIFIED', subjectType: 'service_case', subjectId: caseId, outcome: 'SUCCESS', metadata: { evidenceRef } });
+    return this.getCaseForActor(actor, caseId);
+  }
+
+  async transition(actor: Actor, caseId: string, input: { toState: ServiceCaseState; reason?: string; evidenceRef?: string; correlationId?: string }): Promise<ServiceCaseView> {
+    const rows = await this.database.db.select().from(serviceCases).where(eq(serviceCases.id, caseId)).limit(1);
+    const row = rows[0];
+    if (!row) throw new NotFoundException('Service case not found');
+    const currentState = this.value(serviceCaseStates, row.state, 'service case state');
+    const targetState = input.toState;
+    if (!allowedTransitions[currentState].includes(targetState)) throw new BadRequestException(`Transition ${currentState} -> ${targetState} is not allowed`);
+
+    const clientApproval = targetState === 'APPROVED' || targetState === 'DECLINED';
+    if (clientApproval) {
+      if (actor.id !== row.customerAccountId) throw new ForbiddenException('Only the customer can approve or decline the quote');
+    } else {
+      this.authorization.requireCaseOperationalAccess(actor, row.assignedTechnicianId);
+    }
+    if (targetState === 'RECEIVED' && !input.evidenceRef) throw new BadRequestException('Deposit evidence is required');
+    if (targetState === 'RETURNED' && !input.evidenceRef) throw new BadRequestException('Return evidence is required');
+    if (row.caseType === 'UNLOCK' && ['RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'IN_PROGRESS'].includes(targetState) && row.ownershipProofStatus !== 'VERIFIED') {
+      throw new ForbiddenException('Verified ownership proof is required for unlock cases');
+    }
+    const now = new Date();
+    await this.database.db.transaction(async (transaction) => {
+      const result = await transaction.update(serviceCases)
+        .set({ state: targetState, updatedAt: now, closedAt: targetState === 'CLOSED' ? now : row.closedAt })
+        .where(and(eq(serviceCases.id, caseId), eq(serviceCases.state, currentState)));
+      if (result.rowCount !== 1) throw new ConflictException('Service case changed concurrently; reload and retry');
+      await transaction.insert(serviceStateEvents).values({
+        id: randomUUID(), caseId, fromState: currentState, toState: targetState, actorAccountId: actor.id,
+        reason: input.reason, evidenceRef: input.evidenceRef, correlationId: input.correlationId,
+      });
+    });
+    return this.getCaseForActor(actor, caseId);
+  }
+
+  private requireAdmin(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN'].includes(role))) throw new ForbiddenException('Administrative role required');
+  }
+
+  private deviceView(row: typeof customerDevices.$inferSelect) {
+    return { id: row.id, ownerAccountId: row.ownerAccountId, category: this.value(deviceCategories, row.category, 'device category'), brand: row.brand, model: row.model, serialNumber: row.serialNumber, imei: row.imei, description: row.description, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  }
+
+  private caseView(row: typeof serviceCases.$inferSelect): ServiceCaseView {
+    return { ...row, caseType: this.value(serviceCaseTypes, row.caseType, 'service case type'), state: this.value(serviceCaseStates, row.state, 'service case state'), ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status') };
+  }
+
+  private value<const T extends readonly string[]>(values: T, value: string, label: string): T[number] {
+    if ((values as readonly string[]).includes(value)) return value as T[number];
+    throw new Error(`Invalid ${label} stored in database`);
+  }
+}

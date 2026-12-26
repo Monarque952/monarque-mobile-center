@@ -63,9 +63,61 @@ export const auditEvents = mmcSchema.table('audit_events', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const customerDevices = mmcSchema.table('customer_devices', {
+  id: text('id').primaryKey(),
+  ownerAccountId: text('owner_account_id').notNull().references(() => identityAccounts.id),
+  category: text('category').notNull(),
+  brand: text('brand'),
+  model: text('model'),
+  serialNumber: text('serial_number'),
+  imei: text('imei'),
+  description: text('description'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const serviceCases = mmcSchema.table('service_cases', {
+  id: text('id').primaryKey(),
+  customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
+  deviceId: text('device_id').notNull().references(() => customerDevices.id),
+  caseType: text('case_type').notNull(),
+  state: text('state').notNull(),
+  title: text('title').notNull(),
+  problemDescription: text('problem_description').notNull(),
+  ownershipProofStatus: text('ownership_proof_status').notNull(),
+  assignedTechnicianId: text('assigned_technician_id').references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+});
+
+export const serviceStateEvents = mmcSchema.table('service_state_events', {
+  id: text('id').primaryKey(),
+  caseId: text('case_id').notNull().references(() => serviceCases.id),
+  fromState: text('from_state'),
+  toState: text('to_state').notNull(),
+  actorAccountId: text('actor_account_id').notNull().references(() => identityAccounts.id),
+  reason: text('reason'),
+  evidenceRef: text('evidence_ref'),
+  correlationId: text('correlation_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
+export const serviceCaseStates = [
+  'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
+  'IN_PROGRESS', 'PAUSED', 'BLOCKED', 'QUALITY_CHECK', 'REWORK', 'READY_FOR_RETURN', 'RETURNED', 'CLOSED',
+] as const;
+export const ownershipProofStatuses = ['NOT_REQUIRED', 'PENDING', 'VERIFIED', 'REJECTED'] as const;
+export const deviceCategories = ['SMARTPHONE', 'TABLET', 'COMPUTER', 'CONSOLE', 'CAMERA', 'OTHER'] as const;
+
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
 export const roles = ['CLIENT', 'SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES', 'TECHNICIAN', 'DRIVER'] as const;
 export type AccountStatus = typeof accountStatus[number];
 export type AccountKind = typeof accountKind[number];
 export type Role = typeof roles[number];
+export type ServiceCaseType = typeof serviceCaseTypes[number];
+export type ServiceCaseState = typeof serviceCaseStates[number];
+export type OwnershipProofStatus = typeof ownershipProofStatuses[number];
+export type DeviceCategory = typeof deviceCategories[number];

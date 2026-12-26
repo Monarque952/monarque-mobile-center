@@ -31,4 +31,17 @@ export class AuthorizationService {
     if (await this.identity.hasDelegation(actor.id, permission, resourceType, resourceId)) return;
     throw new ForbiddenException('Resource access denied');
   }
+
+  requireCaseRead(actor: Actor, ownerAccountId: string, assignedTechnicianId: string | null): void {
+    if (actor.id === ownerAccountId) return;
+    if (actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) return;
+    if (actor.roles.includes('TECHNICIAN') && actor.id === assignedTechnicianId) return;
+    throw new ForbiddenException('Service case access denied');
+  }
+
+  requireCaseOperationalAccess(actor: Actor, assignedTechnicianId: string | null): void {
+    if (actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN'].includes(role))) return;
+    if (actor.roles.includes('TECHNICIAN') && actor.id === assignedTechnicianId) return;
+    throw new ForbiddenException('Service case operation denied');
+  }
 }
