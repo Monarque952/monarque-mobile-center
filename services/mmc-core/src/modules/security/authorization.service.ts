@@ -44,4 +44,14 @@ export class AuthorizationService {
     if (actor.roles.includes('TECHNICIAN') && actor.id === assignedTechnicianId) return;
     throw new ForbiddenException('Service case operation denied');
   }
+
+  requireDiagnosticWrite(actor: Actor, assignedTechnicianId: string | null): void {
+    this.requireCaseOperationalAccess(actor, assignedTechnicianId);
+  }
+
+  requireQuoteWrite(actor: Actor, assignedTechnicianId: string | null): void {
+    if (actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SALES'].includes(role))) return;
+    if (actor.roles.includes('TECHNICIAN') && actor.id === assignedTechnicianId) return;
+    throw new ForbiddenException('Quote operation denied');
+  }
 }
