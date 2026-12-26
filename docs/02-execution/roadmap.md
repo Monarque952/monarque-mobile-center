@@ -2,7 +2,7 @@
 
 **Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
-**État du projet : phase 0, conception documentée en profondeur, clôture encore conditionnelle.** Aucun code applicatif ni test technique exécuté.
+**État du projet : phase 1, B0 livré et B1 en clôture CI.** Le frontend reste explicitement bloqué jusqu'à la porte de sortie backend B8.
 
 ## Ordre de livraison validé
 
@@ -121,8 +121,8 @@ Elle couvrira notamment :
 
 ## État de suivi
 
-- Phase 0 : **en cours**.
-- Phase 1 : **prochaine étape**.
+- Phase 0 : **clôturée pour l'implémentation**.
+- Phase 1 : **B0 livré ; B1 en clôture CI ; B2 prochaine étape**.
 - Phases 2–4 : **non démarrées**.
 - Phase 5 vente : **reportée**.
-- Aucun environnement exécutable et aucun test produit à ce stade.
+- Backend exécutable et tests automatisés présents ; les tests d'intégration nécessitent PostgreSQL et sont exécutés par la CI.

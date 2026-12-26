@@ -71,6 +71,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
 
+      - name: Test backend integration
+        run: pnpm backend:test:integration
+        env:
+          DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+
       - name: Build backend
         run: pnpm backend:build
 

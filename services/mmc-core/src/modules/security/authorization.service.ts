@@ -1,0 +1,34 @@
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { IdentityService } from './identity.service.js';
+import type { Actor } from './security.types.js';
+import type { Role } from '../../platform/database/schema.js';
+
+const rolePermissions: Record<Role, string[]> = {
+  CLIENT: ['profile:read:self'],
+  SUPER_ADMIN: ['profile:read:any', 'identity:manage', 'account:suspend', 'role:grant'],
+  ADMIN: ['profile:read:any', 'identity:manage', 'account:suspend', 'role:grant'],
+  SUPPORT: ['profile:read:any'],
+  SALES: ['profile:read:any'],
+  TECHNICIAN: [],
+  DRIVER: [],
+};
+
+@Injectable()
+export class AuthorizationService {
+  constructor(@Inject(IdentityService) private readonly identity: IdentityService) {}
+
+  requireRole(actor: Actor, allowed: Role[]): void {
+    if (!allowed.some((role) => actor.roles.includes(role))) throw new ForbiddenException('Insufficient role');
+  }
+
+  permissions(actor: Actor): string[] {
+    return [...new Set(actor.roles.flatMap((role) => rolePermissions[role]))].sort();
+  }
+
+  async requireOwnerOrPermission(actor: Actor, ownerAccountId: string, permission: string, resourceType: string, resourceId: string): Promise<void> {
+    if (actor.id === ownerAccountId) return;
+    if (this.permissions(actor).includes(permission)) return;
+    if (await this.identity.hasDelegation(actor.id, permission, resourceType, resourceId)) return;
+    throw new ForbiddenException('Resource access denied');
+  }
+}

@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { Test } from '@nestjs/testing';
+import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
+import { AppModule } from '../src/app.module.js';
+import { AuthGuard } from '../src/modules/security/auth.guard.js';
+import { IdentityService } from '../src/modules/security/identity.service.js';
+import type { Actor } from '../src/modules/security/security.types.js';
+
+describe('identity and authorization API integration', () => {
+  let app: NestNodeApplication;
+  let identity: IdentityService;
+  let clientA: Actor;
+  let clientB: Actor;
+  let support: Actor;
+  let admin: Actor;
+  let currentActor: Actor;
+
+  before(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideGuard(AuthGuard)
+      .useValue({
+        canActivate: (context: { switchToHttp: () => { getRequest: () => { actor?: Actor } } }) => {
+          context.switchToHttp().getRequest().actor = currentActor;
+          return true;
+        },
+      })
+      .compile();
+    app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
+    await app.init();
+    identity = app.get(IdentityService);
+    const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const create = async (name: string, kind: 'CLIENT' | 'STAFF', roles: Actor['roles']) => {
+      const created = await identity.createIdentityLink({
+        kind,
+        issuer: `https://issuer.test/${suffix}`,
+        subject: `${name}-${suffix}`,
+        displayName: name,
+        roles,
+      });
+      const actor = await identity.resolveActor(`https://issuer.test/${suffix}`, `${name}-${suffix}`);
+      assert.ok(actor, `actor ${created.id} should resolve`);
+      return actor;
+    };
+    clientA = await create('Client A', 'CLIENT', ['CLIENT']);
+    clientB = await create('Client B', 'CLIENT', ['CLIENT']);
+    support = await create('Support', 'STAFF', ['SUPPORT']);
+    admin = await create('Admin', 'STAFF', ['SUPER_ADMIN']);
+  });
+
+  after(async () => app.close());
+
+  it('returns the authenticated actor and derived permissions', async () => {
+    currentActor = clientA;
+    const me = await app.inject({ method: 'GET', url: '/v1/me' });
+    assert.equal(me.statusCode, 200);
+    assert.equal(me.json().id, clientA.id);
+
+    const permissions = await app.inject({ method: 'GET', url: '/v1/me/permissions' });
+    assert.equal(permissions.statusCode, 200);
+    assert.deepEqual(permissions.json(), { permissions: ['profile:read:self'] });
+  });
+
+  it('allows a client to read only its own profile', async () => {
+    currentActor = clientA;
+    const own = await app.inject({ method: 'GET', url: `/v1/customers/${clientA.id}/profile` });
+    assert.equal(own.statusCode, 200);
+    const other = await app.inject({ method: 'GET', url: `/v1/customers/${clientB.id}/profile` });
+    assert.equal(other.statusCode, 403);
+  });
+
+  it('allows support to read a customer profile but denies customer staff mutations', async () => {
+    currentActor = support;
+    const profile = await app.inject({ method: 'GET', url: `/v1/customers/${clientB.id}/profile` });
+    assert.equal(profile.statusCode, 200);
+
+    currentActor = clientA;
+    const denied = await app.inject({ method: 'POST', url: `/v1/staff/accounts/${clientB.id}/suspend` });
+    assert.equal(denied.statusCode, 403);
+  });
+
+  it('allows an administrator to suspend an account and blocks its future authentication', async () => {
+    currentActor = admin;
+    const suspended = await app.inject({ method: 'POST', url: `/v1/staff/accounts/${clientB.id}/suspend` });
+    assert.equal(suspended.statusCode, 201);
+    assert.deepEqual(suspended.json(), { id: clientB.id, status: 'SUSPENDED' });
+    const resolved = await identity.resolveActor(clientB.issuer, clientB.subject);
+    assert.equal(resolved?.status, 'SUSPENDED');
+  });
+});

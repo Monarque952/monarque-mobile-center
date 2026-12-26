@@ -9,10 +9,11 @@
     "start:dev": "tsx watch src/main.ts",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --import ./test/setup.ts --test test/health.spec.ts",
-    "test:integration": "tsx --import ./test/setup.ts --test test/health.integration.spec.ts",
+    "test": "tsx --import ./test/setup.ts --test test/health.spec.ts test/oidc-token-verifier.spec.ts",
+    "test:integration": "tsx --import ./test/setup.ts --test test/health.integration.spec.ts test/security.integration.spec.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
-    "db:migrate": "tsx src/platform/database/migrate.ts"
+    "db:migrate": "tsx src/platform/database/migrate.ts",
+    "identity:bootstrap": "tsx src/platform/identity/bootstrap-admin.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",
@@ -24,6 +25,7 @@
     "class-validator": "0.15.1",
     "dotenv": "16.4.7",
     "drizzle-orm": "0.44.7",
+    "jose": "6.1.0",
     "pg": "8.16.3",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
