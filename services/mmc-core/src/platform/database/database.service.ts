@@ -5,6 +5,7 @@ import { Pool } from 'pg';
 import * as schema from './schema.js';
 
 export type MmcDatabase = NodePgDatabase<typeof schema>;
+export type MmcTransaction = Parameters<Parameters<MmcDatabase['transaction']>[0]>[0];
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {

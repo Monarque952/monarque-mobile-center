@@ -14,6 +14,7 @@ import {
 import { DatabaseService } from '../../platform/database/database.service.js';
 import { AuditService } from '../security/audit.service.js';
 import { AuthorizationService } from '../security/authorization.service.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import type { Actor } from '../security/security.types.js';
 import { PrivateObjectStorageService } from './private-object-storage.service.js';
 import type { AttachmentView, ConversationView, MessageView } from './messaging.types.js';
@@ -28,6 +29,7 @@ export class MessagingService {
     @Inject(AuthorizationService) private readonly authorization: AuthorizationService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PrivateObjectStorageService) private readonly storage: PrivateObjectStorageService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   async getOwnConversation(actor: Actor): Promise<{ conversation: ConversationView; messages: MessageView[] }> {
@@ -135,6 +137,12 @@ export class MessagingService {
       if (inserted.length !== 1) throw new ConflictException('Message idempotency conflict; retry the read');
       if (ids.length > 0) await transaction.update(attachments).set({ messageId: id }).where(and(inArray(attachments.id, ids), eq(attachments.conversationId, conversationId), isNull(attachments.messageId)));
       await transaction.update(conversations).set({ updatedAt: now }).where(eq(conversations.id, conversationId));
+      if (actor.id !== conversation.clientAccountId) {
+        await this.outbox.enqueueInTransaction(transaction, {
+          eventType: 'MESSAGE_CREATED', aggregateType: 'message', aggregateId: id, aggregateVersion: 1,
+          payload: { recipientAccountId: conversation.clientAccountId, templateKey: 'message_received', objectReference: conversationId, metadata: { messageKind: input.kind } },
+        });
+      }
       return inserted[0];
     });
     if (!created) throw new ConflictException('Message could not be created');

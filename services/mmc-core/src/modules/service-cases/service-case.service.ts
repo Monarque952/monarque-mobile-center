@@ -20,6 +20,7 @@ import {
 } from '../../platform/database/schema.js';
 import { AuditService } from '../security/audit.service.js';
 import { AuthorizationService } from '../security/authorization.service.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import type { Actor } from '../security/security.types.js';
 import type { ServiceCaseView } from './service-case.types.js';
 
@@ -47,6 +48,7 @@ export class ServiceCaseService {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(AuthorizationService) private readonly authorization: AuthorizationService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   async createDevice(actor: Actor, input: { category: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; description?: string }): Promise<{ id: string }> {
@@ -88,6 +90,10 @@ export class ServiceCaseService {
         ownershipProofStatus,
       });
       await transaction.insert(serviceStateEvents).values({ id: randomUUID(), caseId: id, fromState: null, toState: 'REQUESTED', actorAccountId: actor.id });
+      await this.outbox.enqueueInTransaction(transaction, {
+        eventType: 'SERVICE_CASE_STATE_CHANGED', aggregateType: 'service_case', aggregateId: id, aggregateVersion: 1,
+        payload: { recipientAccountId: actor.id, templateKey: 'service_case_requested', objectReference: id, metadata: { state: 'REQUESTED' } },
+      });
     });
     return (await this.getCaseForActor(actor, id));
   }
@@ -164,12 +170,16 @@ export class ServiceCaseService {
     const now = new Date();
     await this.database.db.transaction(async (transaction) => {
       const result = await transaction.update(serviceCases)
-        .set({ state: targetState, updatedAt: now, closedAt: targetState === 'CLOSED' ? now : row.closedAt })
+        .set({ state: targetState, revision: row.revision + 1, updatedAt: now, closedAt: targetState === 'CLOSED' ? now : row.closedAt })
         .where(and(eq(serviceCases.id, caseId), eq(serviceCases.state, currentState)));
       if (result.rowCount !== 1) throw new ConflictException('Service case changed concurrently; reload and retry');
       await transaction.insert(serviceStateEvents).values({
         id: randomUUID(), caseId, fromState: currentState, toState: targetState, actorAccountId: actor.id,
         reason: input.reason, evidenceRef: input.evidenceRef, correlationId: input.correlationId,
+      });
+      await this.outbox.enqueueInTransaction(transaction, {
+        eventType: 'SERVICE_CASE_STATE_CHANGED', aggregateType: 'service_case', aggregateId: caseId, aggregateVersion: row.revision + 1,
+        payload: { recipientAccountId: row.customerAccountId, templateKey: 'service_case_state_changed', objectReference: caseId, metadata: { fromState: currentState, toState: targetState } },
       });
     });
     return this.getCaseForActor(actor, caseId);

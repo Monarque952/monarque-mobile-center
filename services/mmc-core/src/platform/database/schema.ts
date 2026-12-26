@@ -82,6 +82,7 @@ export const serviceCases = mmcSchema.table('service_cases', {
   deviceId: text('device_id').notNull().references(() => customerDevices.id),
   caseType: text('case_type').notNull(),
   state: text('state').notNull(),
+  revision: integer('revision').notNull().default(1),
   title: text('title').notNull(),
   problemDescription: text('problem_description').notNull(),
   ownershipProofStatus: text('ownership_proof_status').notNull(),
@@ -171,6 +172,40 @@ export const attachments = mmcSchema.table('attachments', {
   scannedAt: timestamp('scanned_at', { withTimezone: true }),
 });
 
+export const outboxEvents = mmcSchema.table('outbox_events', {
+  id: text('id').primaryKey(),
+  eventType: text('event_type').notNull(),
+  aggregateType: text('aggregate_type').notNull(),
+  aggregateId: text('aggregate_id').notNull(),
+  aggregateVersion: integer('aggregate_version').notNull(),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  status: text('status').notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  availableAt: timestamp('available_at', { withTimezone: true }).defaultNow().notNull(),
+  lockedAt: timestamp('locked_at', { withTimezone: true }),
+  lastError: text('last_error'),
+  correlationId: text('correlation_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+}, (table) => ({
+  aggregateVersionUnique: uniqueIndex('outbox_events_aggregate_version_unique').on(table.aggregateType, table.aggregateId, table.aggregateVersion),
+}));
+
+export const notifications = mmcSchema.table('notifications', {
+  id: text('id').primaryKey(),
+  accountId: text('account_id').notNull().references(() => identityAccounts.id),
+  sourceEventId: text('source_event_id').notNull().references(() => outboxEvents.id),
+  templateKey: text('template_key').notNull(),
+  objectReference: text('object_reference').notNull(),
+  channel: text('channel').notNull(),
+  status: text('status').notNull(),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  readAt: timestamp('read_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  deliveryUnique: uniqueIndex('notifications_event_account_channel_unique').on(table.sourceEventId, table.accountId, table.channel),
+}));
+
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
@@ -183,6 +218,9 @@ export const quoteStatuses = ['ISSUED', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'SUPE
 export const conversationStatuses = ['OPEN', 'ARCHIVED'] as const;
 export const messageKinds = ['TEXT', 'IMAGE', 'DOCUMENT', 'VOICE'] as const;
 export const attachmentScanStatuses = ['QUARANTINED', 'SAFE', 'REJECTED'] as const;
+export const outboxStatuses = ['PENDING', 'PROCESSING', 'DELIVERED', 'DEAD'] as const;
+export const notificationStatuses = ['UNREAD', 'READ'] as const;
+export const notificationChannels = ['IN_APP'] as const;
 
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
@@ -199,3 +237,5 @@ export type QuoteStatus = typeof quoteStatuses[number];
 export type ConversationStatus = typeof conversationStatuses[number];
 export type MessageKind = typeof messageKinds[number];
 export type AttachmentScanStatus = typeof attachmentScanStatuses[number];
+export type OutboxStatus = typeof outboxStatuses[number];
+export type NotificationStatus = typeof notificationStatuses[number];

@@ -13,6 +13,7 @@ import {
 } from '../../platform/database/schema.js';
 import { AuditService } from '../security/audit.service.js';
 import { AuthorizationService } from '../security/authorization.service.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import type { Actor } from '../security/security.types.js';
 import type { QuoteLineItem, QuoteView } from './quote.types.js';
 
@@ -22,6 +23,7 @@ export class QuoteService {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(AuthorizationService) private readonly authorization: AuthorizationService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   async createDiagnostic(actor: Actor, caseId: string, input: { summary: string; findings: string; recommendedAction: string }) {
@@ -59,6 +61,10 @@ export class QuoteService {
       revision = (latest[0]?.revision ?? 0) + 1;
       await transaction.update(serviceQuotes).set({ status: 'SUPERSEDED' }).where(and(eq(serviceQuotes.serviceCaseId, caseId), eq(serviceQuotes.status, 'ISSUED')));
       await transaction.insert(serviceQuotes).values({ id, serviceCaseId: caseId, revision, currency: input.currency, totalMinor: input.totalMinor, lineItems: input.lineItems, terms: input.terms, status: 'ISSUED', expiresAt, createdBy: actor.id });
+      await this.outbox.enqueueInTransaction(transaction, {
+        eventType: 'SERVICE_QUOTE_ISSUED', aggregateType: 'service_quote', aggregateId: id, aggregateVersion: revision,
+        payload: { recipientAccountId: serviceCase.customerAccountId, templateKey: 'service_quote_issued', objectReference: id, metadata: { serviceCaseId: caseId, revision, currency: input.currency } },
+      });
     });
     await this.audit.record({ actorAccountId: actor.id, action: 'SERVICE_QUOTE_ISSUED', subjectType: 'service_quote', subjectId: id, outcome: 'SUCCESS', metadata: { serviceCaseId: caseId, revision, currency: input.currency, totalMinor: input.totalMinor } });
     return this.getQuote(id);
@@ -108,9 +114,17 @@ export class QuoteService {
     await this.database.db.transaction(async (transaction) => {
       const quoteUpdate = await transaction.update(serviceQuotes).set({ status: decision, acceptedAt: now, decidedBy: actor.id }).where(and(eq(serviceQuotes.id, quote.id), eq(serviceQuotes.status, 'ISSUED')));
       if (quoteUpdate.rowCount !== 1) throw new ConflictException('Quote changed concurrently; reload and retry');
-      const caseUpdate = await transaction.update(serviceCases).set({ state: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED', updatedAt: now }).where(and(eq(serviceCases.id, caseId), eq(serviceCases.state, 'QUOTED')));
+      const caseUpdate = await transaction.update(serviceCases).set({ state: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED', revision: serviceCase.revision + 1, updatedAt: now }).where(and(eq(serviceCases.id, caseId), eq(serviceCases.state, 'QUOTED'), eq(serviceCases.revision, serviceCase.revision)));
       if (caseUpdate.rowCount !== 1) throw new ConflictException('Service case changed concurrently; reload and retry');
       await transaction.insert(serviceStateEvents).values({ id: randomUUID(), caseId, fromState: 'QUOTED', toState: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED', actorAccountId: actor.id, reason: `Quote ${decision.toLowerCase()}`, correlationId: quote.id });
+      await this.outbox.enqueueInTransaction(transaction, {
+        eventType: `SERVICE_QUOTE_${decision}`, aggregateType: 'service_quote', aggregateId: quote.id, aggregateVersion: quote.revision,
+        payload: { recipientAccountId: serviceCase.customerAccountId, templateKey: `service_quote_${decision.toLowerCase()}`, objectReference: quote.id, metadata: { serviceCaseId: caseId, revision: quote.revision } },
+      });
+      await this.outbox.enqueueInTransaction(transaction, {
+        eventType: 'SERVICE_CASE_STATE_CHANGED', aggregateType: 'service_case', aggregateId: caseId, aggregateVersion: serviceCase.revision + 1,
+        payload: { recipientAccountId: serviceCase.customerAccountId, templateKey: 'service_case_state_changed', objectReference: caseId, metadata: { fromState: 'QUOTED', toState: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED' } },
+      });
       await transaction.insert(auditEvents).values({ id: randomUUID(), actorAccountId: actor.id, action: `SERVICE_QUOTE_${decision}`, subjectType: 'service_quote', subjectId: quote.id, outcome: 'SUCCESS', metadata: { serviceCaseId: caseId, revision: quote.revision } });
     });
     return { quote: this.quoteView({ ...quote, status: decision, acceptedAt: now, decidedBy: actor.id }), serviceCase: { id: caseId, state: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED' } };
