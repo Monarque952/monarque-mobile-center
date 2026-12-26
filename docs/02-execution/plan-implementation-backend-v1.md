@@ -197,7 +197,7 @@ Livrables :
 - verrouillage et reprise après crash ;
 - idempotence des consommateurs ;
 - centre de notifications interne ;
-- adaptateurs email/SMS/push derrière ports ;
+- adaptateur SMTP propriétaire pour email et adaptateur WhatsApp Business derrière ports ; aucun SMS ;
 - redaction des données sensibles ;
 - dead-letter et procédure de reprise ;
 - métriques de retard, échec et retry.

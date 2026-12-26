@@ -60,6 +60,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [ADR-003 — Disponibilité et absence de stock](docs/01-architecture/ADR-003-disponibilite-commandes.md)
 - [ADR-004 — USD/CDF et paiements](docs/01-architecture/ADR-004-prix-paiement-et-monnaies.md)
 - [ADR-005 — Socle backend Full API](docs/01-architecture/ADR-005-socle-backend-full-api.md)
+- [ADR-006 — Canaux de notification MMC](docs/01-architecture/ADR-006-canaux-notification.md)
 - [Modèle conceptuel des données](docs/01-architecture/modele-de-donnees-mmc-core-v1.md)
 - [Structure cible du monorepo](docs/01-architecture/structure-cible.md)
 

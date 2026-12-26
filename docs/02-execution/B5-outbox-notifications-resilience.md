@@ -10,6 +10,7 @@
 - Un événement passe par `PENDING`, `PROCESSING`, `DELIVERED` ou `DEAD`.
 - Les échecs sont rejoués avec backoff exponentiel, puis placés en dead-letter après `OUTBOX_MAX_ATTEMPTS`.
 - Le dispatch in-app est idempotent par `(sourceEventId, accountId, channel)` ; un retry ne crée pas deux notifications.
+- Les canaux externes décidés pour la suite sont le serveur SMTP propriétaire MMC et les API WhatsApp Business déjà détenues par MMC. Aucun SMS ne sera utilisé.
 - Les notifications exposées au client sont strictement liées à son compte et peuvent être marquées lues.
 - Le worker peut tourner dans le processus API avec `OUTBOX_WORKER_ENABLED=true` ou être exécuté ponctuellement par `pnpm outbox:process`.
 - Les événements B2, B3 et B4 sont déjà branchés : création/transitions de dossiers, émission/décision de devis et réponses du personnel dans les conversations.
@@ -31,4 +32,4 @@
 
 ## Limites explicites
 
-B5 fournit le canal `IN_APP` et les ports de résilience, mais ne prétend pas avoir validé un fournisseur email, SMS ou push. Les adaptateurs externes, le dead-letter replay administrable, les métriques OpenTelemetry et les procédures de restauration complète seront durcis en B7. Aucun événement ne contient de secret, de texte de message ou de contenu média privé.
+B5 fournit le canal `IN_APP` et les ports de résilience. Les adaptateurs SMTP propriétaire et WhatsApp Business, leur validation réelle, les webhooks entrants et les modèles de contenu seront intégrés en B7 ; aucun SMS n'est prévu. Le dead-letter replay administrable, les métriques OpenTelemetry et les procédures de restauration complète seront également durcis en B7. Aucun événement ne contient de secret, de texte de message ou de contenu média privé.
