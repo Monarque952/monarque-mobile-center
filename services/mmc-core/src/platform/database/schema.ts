@@ -1,4 +1,4 @@
-import { jsonb, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 export const mmcSchema = pgSchema('mmc');
 
@@ -103,6 +103,38 @@ export const serviceStateEvents = mmcSchema.table('service_state_events', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const diagnostics = mmcSchema.table('diagnostics', {
+  id: text('id').primaryKey(),
+  serviceCaseId: text('service_case_id').notNull().references(() => serviceCases.id),
+  revision: integer('revision').notNull(),
+  summary: text('summary').notNull(),
+  findings: text('findings').notNull(),
+  recommendedAction: text('recommended_action').notNull(),
+  preparedBy: text('prepared_by').notNull().references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  caseRevisionUnique: uniqueIndex('diagnostics_case_revision_unique').on(table.serviceCaseId, table.revision),
+}));
+
+export const serviceQuotes = mmcSchema.table('service_quotes', {
+  id: text('id').primaryKey(),
+  serviceCaseId: text('service_case_id').notNull().references(() => serviceCases.id),
+  revision: integer('revision').notNull(),
+  currency: text('currency').notNull(),
+  totalMinor: numeric('total_minor', { precision: 20, scale: 0 }).notNull(),
+  lineItems: jsonb('line_items').$type<Array<{ label: string; amountMinor: string }>>().notNull(),
+  terms: text('terms').notNull(),
+  status: text('status').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  issuedAt: timestamp('issued_at', { withTimezone: true }).defaultNow().notNull(),
+  acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+  decidedBy: text('decided_by').references(() => identityAccounts.id),
+  createdBy: text('created_by').notNull().references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  caseRevisionUnique: uniqueIndex('service_quotes_case_revision_unique').on(table.serviceCaseId, table.revision),
+}));
+
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
@@ -110,6 +142,8 @@ export const serviceCaseStates = [
 ] as const;
 export const ownershipProofStatuses = ['NOT_REQUIRED', 'PENDING', 'VERIFIED', 'REJECTED'] as const;
 export const deviceCategories = ['SMARTPHONE', 'TABLET', 'COMPUTER', 'CONSOLE', 'CAMERA', 'OTHER'] as const;
+export const currencies = ['USD', 'CDF'] as const;
+export const quoteStatuses = ['ISSUED', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'SUPERSEDED'] as const;
 
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
@@ -121,3 +155,5 @@ export type ServiceCaseType = typeof serviceCaseTypes[number];
 export type ServiceCaseState = typeof serviceCaseStates[number];
 export type OwnershipProofStatus = typeof ownershipProofStatuses[number];
 export type DeviceCategory = typeof deviceCategories[number];
+export type Currency = typeof currencies[number];
+export type QuoteStatus = typeof quoteStatuses[number];

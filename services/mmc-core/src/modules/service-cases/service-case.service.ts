@@ -11,6 +11,7 @@ import {
   serviceCaseStates,
   serviceCaseTypes,
   serviceCases,
+  serviceQuotes,
   serviceStateEvents,
   type DeviceCategory,
   type OwnershipProofStatus,
@@ -142,8 +143,18 @@ export class ServiceCaseService {
     const clientApproval = targetState === 'APPROVED' || targetState === 'DECLINED';
     if (clientApproval) {
       if (actor.id !== row.customerAccountId) throw new ForbiddenException('Only the customer can approve or decline the quote');
+      if (targetState === 'APPROVED') {
+        const acceptedQuote = await this.database.db.select({ id: serviceQuotes.id }).from(serviceQuotes).where(and(eq(serviceQuotes.serviceCaseId, caseId), eq(serviceQuotes.status, 'ACCEPTED'))).limit(1);
+        if (!acceptedQuote[0]) throw new BadRequestException('An accepted quote is required before approval');
+      }
     } else {
-      this.authorization.requireCaseOperationalAccess(actor, row.assignedTechnicianId);
+      if (targetState === 'QUOTED') {
+        this.authorization.requireQuoteWrite(actor, row.assignedTechnicianId);
+        const issuedQuote = await this.database.db.select({ id: serviceQuotes.id }).from(serviceQuotes).where(and(eq(serviceQuotes.serviceCaseId, caseId), eq(serviceQuotes.status, 'ISSUED'))).limit(1);
+        if (!issuedQuote[0]) throw new BadRequestException('An issued quote is required before QUOTED');
+      } else {
+        this.authorization.requireCaseOperationalAccess(actor, row.assignedTechnicianId);
+      }
     }
     if (targetState === 'RECEIVED' && !input.evidenceRef) throw new BadRequestException('Deposit evidence is required');
     if (targetState === 'RETURNED' && !input.evidenceRef) throw new BadRequestException('Return evidence is required');

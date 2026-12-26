@@ -126,6 +126,8 @@ Porte de sortie : un dossier complet peut être piloté uniquement par API, du d
 
 ### Phase B3 — Diagnostics et devis
 
+**État d'exécution : implémenté sur branche dédiée ; fermeture après CI verte et fusion contrôlée.**
+
 **But :** rendre le parcours commercial des services traçable.
 
 Livrables :

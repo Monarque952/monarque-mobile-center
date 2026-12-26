@@ -4,7 +4,7 @@ Plateforme de services techniques et, à terme, de vente d'appareils électroniq
 
 > **Orientation actuelle : Mobile Center Services.** Le lancement commercial initial se concentre sur les services techniques à Lubumbashi. La vente d'appareils est conservée comme phase future et n'est pas activée dans le premier lancement.
 
-> **État du projet : backend B0 et B1 livrés, B2 en cours de clôture par CI.** Le backend Full API démarre sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation de B8.
+> **État du projet : backend B0, B1 et B2 livrés, B3 en cours de clôture par CI.** Le backend Full API démarre sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation de B8.
 
 ## Orientation stratégique actuelle
 
@@ -71,12 +71,13 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [Gouvernance GitHub et CI](docs/02-execution/gouvernance-github-et-ci.md)
 - [B1 — Identité et autorisation](docs/02-execution/B1-identite-autorisation.md)
 - [B2 — Appareils et dossiers techniques](docs/02-execution/B2-appareils-dossiers.md)
+- [B3 — Diagnostics et devis](docs/02-execution/B3-diagnostics-devis.md)
 - [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation
 
-Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques. Les phases métier restantes sont encore à implémenter et aucun frontend ne doit commencer avant la porte de sortie B8.
+Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés. Les phases métier restantes sont encore à implémenter et aucun frontend ne doit commencer avant la porte de sortie B8.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 

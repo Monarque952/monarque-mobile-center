@@ -4,6 +4,7 @@ import { DatabaseModule } from './platform/database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
 import { ServiceCaseModule } from './modules/service-cases/service-case.module.js';
+import { QuoteModule } from './modules/quotes/quote.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ServiceCaseModule } from './modules/service-cases/service-case.module.j
     HealthModule,
     SecurityModule,
     ServiceCaseModule,
+    QuoteModule,
   ],
 })
 export class AppModule {}
