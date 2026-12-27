@@ -2,6 +2,17 @@ import { shouldUseMocks } from './config';
 import { httpRequest } from './http-client';
 import { mockHandlers } from '@/lib/mocks/mock-adapter';
 import {
+  normalizeClient,
+  normalizeConversation,
+  normalizeDevice,
+  normalizeDossier,
+  normalizeNotification,
+  normalizeQuote,
+  normalizeSession,
+  normalizeTechnician,
+  normalizeWarranty,
+} from './normalizers';
+import {
   OPENAPI_V1_ENDPOINTS,
   type ClientSummary,
   type CreateDossierPayload,
@@ -34,7 +45,10 @@ import {
 export const authApi = {
   getSession(): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.getSession();
-    return httpRequest<SessionUser>(OPENAPI_V1_ENDPOINTS.authSession);
+    return Promise.all([
+      httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.authSession),
+      httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.permissions),
+    ]).then(([me, permissions]) => normalizeSession(me, undefined, permissions));
   },
   login(email: string, password: string, demoRole?: UserRole): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.login(email, demoRole);
@@ -51,17 +65,17 @@ export const authApi = {
 export const profileApi = {
   update(payload: ProfileUpdatePayload): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.updateProfile(payload);
-    return httpRequest<SessionUser>(OPENAPI_V1_ENDPOINTS.profile, {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.profile, {
       method: 'PATCH',
-      body: payload,
-    });
+      body: { displayName: payload.fullName, phone: payload.phone },
+    }).then(() => authApi.getSession());
   },
   closeAccount(confirmationText: string): Promise<{ closed: true }> {
     if (shouldUseMocks()) return mockHandlers.closeAccount();
     void confirmationText;
-    return httpRequest<{ closed: true }>(OPENAPI_V1_ENDPOINTS.account, {
+    return httpRequest<{ id: string; status: string }>(OPENAPI_V1_ENDPOINTS.account, {
       method: 'DELETE',
-    });
+    }).then(() => ({ closed: true as const }));
   },
 };
 
@@ -87,47 +101,67 @@ export const dashboardApi = {
 export const devicesApi = {
   list(): Promise<DeviceRecord[]> {
     if (shouldUseMocks()) return mockHandlers.listDevices();
-    return httpRequest<DeviceRecord[]>(OPENAPI_V1_ENDPOINTS.devices);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.devices).then((items) => items.map(normalizeDevice));
   },
   create(payload: DevicePayload): Promise<DeviceRecord> {
     if (shouldUseMocks()) return mockHandlers.createDevice(payload);
-    return httpRequest<DeviceRecord>(OPENAPI_V1_ENDPOINTS.devices, {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.devices, {
       method: 'POST',
-      body: payload,
-    });
+      body: { category: 'SMARTPHONE', brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, description: payload.notes },
+    }).then(normalizeDevice);
   },
   update(id: string, payload: DevicePayload): Promise<DeviceRecord> {
     if (shouldUseMocks()) return mockHandlers.updateDevice(id, payload);
-    return httpRequest<DeviceRecord>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
       method: 'PATCH',
-      body: payload,
-    });
+      body: { brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, description: payload.notes },
+    }).then(normalizeDevice);
   },
   setArchived(id: string, archived: boolean): Promise<DeviceRecord> {
     if (shouldUseMocks()) return mockHandlers.archiveDevice(id, archived);
-    return httpRequest<DeviceRecord>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
       method: 'DELETE',
-    });
+    }).then((result) => ({ ...normalizeDevice(result), archived }));
   },
 };
 
 export const dossiersApi = {
   list(scope: 'client' | 'admin' = 'client'): Promise<DossierRecord[]> {
     if (shouldUseMocks()) return mockHandlers.listDossiers(scope);
-    return httpRequest<DossierRecord[]>(
-      OPENAPI_V1_ENDPOINTS.serviceCases
-    );
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.serviceCases).then((items) => items.map(normalizeDossier));
   },
   getById(id: string): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.getDossier(id);
-    return httpRequest<DossierRecord>(OPENAPI_V1_ENDPOINTS.serviceCaseById(id));
+    return Promise.all([
+      httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.serviceCaseById(id)),
+      httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.serviceCaseQuotes(id)),
+      httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.serviceCaseDiagnostics(id)),
+    ]).then(([raw, quotes, diagnostics]) => {
+      const dossier = normalizeDossier(raw);
+      return {
+        ...dossier,
+        quotes: quotes.map((quote) => normalizeQuote(quote, id)),
+        diagnostics: diagnostics.map((diagnostic, index) => ({
+          id: String((diagnostic as { id?: string }).id ?? `${id}-diagnostic-${index}`),
+          dossierId: id,
+          version: index + 1,
+          summary: String((diagnostic as { summary?: string }).summary ?? ''),
+          technicalFindings: String((diagnostic as { findings?: string }).findings ?? '').split('\n').filter(Boolean),
+          recommendedAction: String((diagnostic as { recommendedAction?: string }).recommendedAction ?? ''),
+          estimatedDurationHours: 0,
+          authorName: '',
+          createdAt: new Date(0).toISOString(),
+          isCurrent: index === diagnostics.length - 1,
+        })),
+      };
+    });
   },
   create(payload: CreateDossierPayload): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.createDossier(payload);
-    return httpRequest<DossierRecord>(OPENAPI_V1_ENDPOINTS.serviceCases, {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.serviceCases, {
       method: 'POST',
-      body: payload,
-    });
+      body: { deviceId: payload.deviceId, caseType: payload.serviceType === 'AUTHORIZED_UNLOCK' ? 'UNLOCK' : payload.serviceType === 'REPAIR_HARDWARE' ? 'REPAIR' : 'MAINTENANCE', title: payload.title, problemDescription: payload.description },
+    }).then(normalizeDossier);
   },
   transition(
     dossierId: string,
@@ -135,10 +169,10 @@ export const dossiersApi = {
     expectedRevision: number
   ): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.transitionDossier(dossierId, action, expectedRevision);
-    return httpRequest<DossierRecord>(OPENAPI_V1_ENDPOINTS.serviceCaseTransition(dossierId), {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.serviceCaseTransition(dossierId), {
       method: 'POST',
-      body: { action, expectedRevision },
-    });
+      body: { toState: action, correlationId: `frontend-${expectedRevision}` },
+    }).then(normalizeDossier);
   },
   addDiagnostic(
     dossierId: string,
@@ -146,17 +180,21 @@ export const dossiersApi = {
     recommendedAction: string
   ): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.addDiagnosticRevision(dossierId, summary, recommendedAction);
-    return httpRequest<DossierRecord>(OPENAPI_V1_ENDPOINTS.staffServiceCaseDiagnostics(dossierId), {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.staffServiceCaseDiagnostics(dossierId), {
       method: 'POST',
-      body: { summary, recommendedAction },
-    });
+      body: { summary, findings: summary, recommendedAction },
+    }).then(() => dossiersApi.getById(dossierId));
   },
 };
 
 export const quotesApi = {
   list(): Promise<QuoteRevision[]> {
     if (shouldUseMocks()) return mockHandlers.listQuotes();
-    return dossiersApi.list().then((dossiers) => dossiers.flatMap((dossier) => dossier.quotes));
+    return dossiersApi.list().then((dossiers) => Promise.all(
+      dossiers.map((dossier) => httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.serviceCaseQuotes(dossier.id))
+        .then((quotes) => quotes.map((quote) => normalizeQuote(quote, dossier.id))),
+      ),
+    ).then((groups) => groups.flat()));
   },
   decide(
     quoteId: string,
@@ -171,48 +209,57 @@ export const quotesApi = {
       const endpoint = decision === 'ACCEPT'
         ? OPENAPI_V1_ENDPOINTS.serviceCaseQuoteAccept(quote.dossierId, quoteId)
         : OPENAPI_V1_ENDPOINTS.serviceCaseQuoteDecline(quote.dossierId, quoteId);
-      return httpRequest<QuoteRevision>(endpoint, {
+      return httpRequest<{ quote: unknown }>(endpoint, {
         method: 'POST',
-        body: { expectedRevision, note },
-      });
+      }).then((result) => normalizeQuote(result.quote, quote.dossierId));
     });
   },
 };
 
 export const messagesApi = {
-  getThread(scope: 'client' | 'support' = 'client'): Promise<PrivateThread> {
+  getThread(scope: 'client' | 'support' = 'client', accountId?: string): Promise<PrivateThread> {
     if (shouldUseMocks()) return mockHandlers.getThread(scope);
+    if (scope === 'support' && !accountId) {
+      return Promise.reject(new Error('Un identifiant client est requis pour ouvrir une conversation support.'));
+    }
     const endpoint =
       scope === 'support'
-        ? OPENAPI_V1_ENDPOINTS.staffMessagesThread('current')
+        ? OPENAPI_V1_ENDPOINTS.staffMessagesThread(accountId as string)
         : OPENAPI_V1_ENDPOINTS.messagesThread;
-    return httpRequest<PrivateThread>(endpoint);
+    return httpRequest<unknown>(endpoint).then(normalizeConversation);
   },
   send(
     body: string,
     idempotencyKey: string,
     attachmentName?: string,
-    simulateFail = false
+    simulateFail = false,
+    scope: 'client' | 'support' = 'client',
+    accountId?: string,
   ): Promise<ThreadMessage> {
     if (shouldUseMocks()) return mockHandlers.sendMessage(body, idempotencyKey, attachmentName, simulateFail);
-    return httpRequest<ThreadMessage>(OPENAPI_V1_ENDPOINTS.messages, {
+    if (scope === 'support' && !accountId) {
+      return Promise.reject(new Error('Un identifiant client est requis pour envoyer un message support.'));
+    }
+    const endpoint = scope === 'support'
+      ? OPENAPI_V1_ENDPOINTS.staffMessages(accountId as string)
+      : OPENAPI_V1_ENDPOINTS.messages;
+    return httpRequest<unknown>(endpoint, {
       method: 'POST',
-      idempotencyKey,
-      body: { body, attachmentName },
-    });
+      body: { kind: 'TEXT', clientMessageId: idempotencyKey, body },
+    }).then((message) => normalizeConversation({ conversation: {}, messages: [message] }).messages[0]);
   },
 };
 
 export const notificationsApi = {
   list(): Promise<NotificationItem[]> {
     if (shouldUseMocks()) return mockHandlers.listNotifications();
-    return httpRequest<NotificationItem[]>(OPENAPI_V1_ENDPOINTS.notifications);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.notifications).then((items) => items.map(normalizeNotification));
   },
   markRead(id: string): Promise<NotificationItem[]> {
     if (shouldUseMocks()) return mockHandlers.markNotificationRead(id);
-    return httpRequest<NotificationItem[]>(OPENAPI_V1_ENDPOINTS.notificationRead(id), {
+    return httpRequest<{ id: string; status: string }>(OPENAPI_V1_ENDPOINTS.notificationRead(id), {
       method: 'POST',
-    });
+    }).then(() => notificationsApi.list());
   },
   markAllRead(): Promise<NotificationItem[]> {
     if (shouldUseMocks()) return mockHandlers.markAllNotificationsRead();
@@ -225,14 +272,14 @@ export const notificationsApi = {
 export const warrantiesApi = {
   list(): Promise<WarrantyClaim[]> {
     if (shouldUseMocks()) return mockHandlers.listWarranties();
-    return httpRequest<WarrantyClaim[]>(OPENAPI_V1_ENDPOINTS.warranties);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.warranties).then((items) => items.map(normalizeWarranty));
   },
   create(payload: CreateWarrantyPayload): Promise<WarrantyClaim> {
     if (shouldUseMocks()) return mockHandlers.createWarranty(payload);
-    return httpRequest<WarrantyClaim>(OPENAPI_V1_ENDPOINTS.warranties, {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.warranties, {
       method: 'POST',
-      body: payload,
-    });
+      body: { serviceCaseId: payload.dossierId, title: 'Demande de garantie', description: payload.reason },
+    }).then(normalizeWarranty);
   },
   resolve(
     id: string,
@@ -272,18 +319,18 @@ export const adminApi = {
   },
   listClients(): Promise<ClientSummary[]> {
     if (shouldUseMocks()) return mockHandlers.listClients();
-    return httpRequest<ClientSummary[]>(OPENAPI_V1_ENDPOINTS.staffAccounts);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts).then((items) => items.map(normalizeClient));
   },
   listTechnicians(): Promise<TechnicianSummary[]> {
     if (shouldUseMocks()) return mockHandlers.listTechnicians();
-    return httpRequest<TechnicianSummary[]>(OPENAPI_V1_ENDPOINTS.staffAccounts);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts).then((items) => items.map(normalizeTechnician));
   },
   assignTechnician(dossierId: string, technicianId: string): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.assignTechnician(dossierId, technicianId);
-    return httpRequest<DossierRecord>(OPENAPI_V1_ENDPOINTS.serviceCaseAssign(dossierId), {
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.serviceCaseAssign(dossierId), {
       method: 'POST',
-      body: { technicianId },
-    });
+      body: { technicianAccountId: technicianId },
+    }).then(normalizeDossier);
   },
   listAttachments(): Promise<MessageAttachment[]> {
     if (shouldUseMocks()) return mockHandlers.listAttachments();
@@ -291,6 +338,15 @@ export const adminApi = {
   },
   listOutbox(): Promise<OutboxRecord[]> {
     if (shouldUseMocks()) return mockHandlers.listOutbox();
-    return httpRequest<OutboxRecord[]>(OPENAPI_V1_ENDPOINTS.staffOutbox);
+    return httpRequest<{ statuses: Record<string, number>; oldestPendingAt: string | null }>(OPENAPI_V1_ENDPOINTS.staffOutbox)
+      .then((result) => Object.entries(result.statuses ?? {}).map(([status, attempts]) => ({
+        id: `aggregate-${status}`,
+        channel: 'IN_APP' as const,
+        recipientLabel: 'Outbox MMC',
+        template: status,
+        status: status === 'FAILED' ? 'FAILED' as const : status === 'DISPATCHED' ? 'DISPATCHED' as const : status === 'RETRYING' ? 'RETRYING' as const : 'QUEUED' as const,
+        attempts,
+        lastAttemptAt: result.oldestPendingAt ?? new Date(0).toISOString(),
+      })));
   },
 };

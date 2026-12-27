@@ -21,6 +21,7 @@
     "frontend:lint": "pnpm --filter @mmc/mmc-web lint",
     "frontend:typecheck": "pnpm --filter @mmc/mmc-web typecheck",
     "frontend:build": "pnpm --filter @mmc/mmc-web build",
+    "frontend:contract:check": "node scripts/ci/validate-frontend-api.mjs",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
     "local:verify:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1 -StopDatabase"
   },

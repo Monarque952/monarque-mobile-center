@@ -104,6 +104,9 @@ jobs:
       - name: Typecheck frontend
         run: pnpm frontend:typecheck
 
+      - name: Check frontend/API route parity
+        run: pnpm frontend:contract:check
+
       - name: Lint frontend
         run: pnpm frontend:lint
 
