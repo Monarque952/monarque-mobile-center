@@ -21,6 +21,8 @@ declare module 'nodemailer' {
 
   export interface Transporter {
     sendMail(options: MailOptions): Promise<SentMessageInfo>;
+    verify(): Promise<boolean>;
+    close(): void;
   }
 
   const nodemailer: {
