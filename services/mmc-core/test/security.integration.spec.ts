@@ -12,6 +12,7 @@ describe('identity and authorization API integration', () => {
   let identity: IdentityService;
   let clientA: Actor;
   let clientB: Actor;
+  let clientC: Actor;
   let support: Actor;
   let admin: Actor;
   let currentActor: Actor;
@@ -44,6 +45,7 @@ describe('identity and authorization API integration', () => {
     };
     clientA = await create('Client A', 'CLIENT', ['CLIENT']);
     clientB = await create('Client B', 'CLIENT', ['CLIENT']);
+    clientC = await create('Client C', 'CLIENT', ['CLIENT']);
     support = await create('Support', 'STAFF', ['SUPPORT']);
     admin = await create('Admin', 'STAFF', ['SUPER_ADMIN']);
   });
@@ -104,5 +106,20 @@ describe('identity and authorization API integration', () => {
     assert.deepEqual(suspended.json(), { id: clientB.id, status: 'SUSPENDED' });
     const resolved = await identity.resolveActor(clientB.issuer, clientB.subject);
     assert.equal(resolved?.status, 'SUSPENDED');
+  });
+
+  it('closes a client account without destroying historical identity data', async () => {
+    currentActor = clientC;
+    const closed = await app.inject({ method: 'DELETE', url: '/v1/me/account' });
+    assert.equal(closed.statusCode, 200);
+    assert.deepEqual(closed.json(), { id: clientC.id, status: 'CLOSED', historicalDataRetained: true });
+
+    const account = await identity.getAccount(clientC.id);
+    assert.equal(account?.status, 'CLOSED');
+    assert.equal(account?.displayName, 'Deleted account');
+    assert.equal(account?.email, null);
+    assert.equal(account?.phone, null);
+    const resolved = await identity.resolveActor(clientC.issuer, clientC.subject);
+    assert.equal(resolved?.status, 'CLOSED');
   });
 });

@@ -4,7 +4,7 @@ Cette matrice définit le CRUD réel du backend sans confondre une modification 
 
 | Ressource | Create | Read/list | Update | Delete | Règle |
 |---|---|---|---|---|---|
-| Profil client | `PATCH /v1/me/profile` | `GET /v1/me`, profil autorisé | Oui, champs de profil | Non | Le compte et son identité sont historisés ; pas de suppression physique.
+| Profil client | `PATCH /v1/me/profile` | `GET /v1/me`, profil autorisé | Oui, champs de profil | `DELETE /v1/me/account` = clôture/anonymisation | Les identifiants personnels sont neutralisés ; les historiques métier et l'identité technique sont conservés.
 | Appareil client | `POST /v1/devices` | `GET /v1/devices`, `GET /v1/devices/:id` | `PATCH /v1/devices/:id` | `DELETE /v1/devices/:id` = archivage | L’archivage conserve les dossiers historiques.
 | Dossier d’intervention | `POST /v1/service-cases` | liste/détail | `PATCH /v1/service-cases/:id` pour titre/description avant clôture | Non destructif | Les états passent uniquement par `/transitions`, avec historique et preuves.
 | Diagnostic | staff `POST`, client `GET` | liste/détail par dossier | Non | Non | Révisions immuables ; une correction crée une nouvelle révision.

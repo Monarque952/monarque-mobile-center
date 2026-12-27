@@ -81,6 +81,17 @@ export class IdentityService {
     return result[0];
   }
 
+  async closeAccount(accountId: string): Promise<{ id: string; status: AccountStatus }> {
+    const result = await this.database.db
+      .update(identityAccounts)
+      .set({ status: 'CLOSED', displayName: 'Deleted account', email: null, phone: null, updatedAt: new Date() })
+      .where(eq(identityAccounts.id, accountId))
+      .returning({ id: identityAccounts.id, status: identityAccounts.status });
+    const closed = result.at(0);
+    if (!closed) throw new NotFoundException('Account not found');
+    return { id: closed.id, status: this.assertValue(accountStatus, closed.status, 'account status') };
+  }
+
   async createIdentityLink(input: IdentityLinkInput): Promise<{ id: string }> {
     const id = randomUUID();
     await this.database.db.transaction(async (transaction) => {

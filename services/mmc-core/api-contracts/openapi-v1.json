@@ -85,6 +85,20 @@
         ]
       }
     },
+    "/v1/me/account": {
+      "delete": {
+        "operationId": "SecurityController_closeAccount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Security"
+        ]
+      }
+    },
     "/v1/customers/{accountId}/profile": {
       "get": {
         "operationId": "CustomerProfileController_profile",

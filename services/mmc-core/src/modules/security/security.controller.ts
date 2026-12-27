@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Patch, UseGuards } from '@nestjs/common';
 import { AuthGuard } from './auth.guard.js';
 import { AuthorizationService } from './authorization.service.js';
 import { IdentityService } from './identity.service.js';
@@ -27,5 +27,11 @@ export class SecurityController {
   @Patch('me/profile')
   updateProfile(@CurrentActor() actor: Actor, @Body() body: UpdateProfileDto) {
     return this.identity.updateAccount(actor.id, body);
+  }
+
+  @Delete('me/account')
+  async closeAccount(@CurrentActor() actor: Actor) {
+    const closed = await this.identity.closeAccount(actor.id);
+    return { ...closed, historicalDataRetained: true };
   }
 }

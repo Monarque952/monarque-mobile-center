@@ -2,7 +2,7 @@
 
 **Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
-**État du projet : phases B0 à B7 livrées, socle B8 local validé.** La qualification de préproduction reste à faire ; le frontend reste explicitement bloqué jusqu'à la porte de sortie backend complète.
+**État du projet : phases B0 à B9 livrées, socle backend local validé.** La qualification de préproduction reste à faire ; le frontend reste explicitement bloqué jusqu'à la porte de sortie backend complète.
 
 ## Ordre de livraison validé
 
