@@ -1,6 +1,6 @@
 # B8 — Porte de sortie backend
 
-**Statut : implémentation de la porte en cours de livraison ; frontend toujours bloqué.**
+**Statut : socle local validé ; qualification préproduction restante ; frontend toujours bloqué.**
 
 Cette porte vérifie que le backend peut être utilisé et exploité sans interface graphique. Elle ne remplace pas la validation métier, légale ou opérationnelle nécessaire avant une préproduction réelle.
 
@@ -14,6 +14,9 @@ Cette porte vérifie que le backend peut être utilisé et exploité sans interf
 - API utilisable sans frontend : endpoints HTTP, contrat OpenAPI et tests d'intégration sont les interfaces de référence.
 - `x-request-id`, logs structurés de requêtes et métriques Prometheus minimales sur `/health/metrics`.
 - Sauvegarde custom PostgreSQL puis restauration dans une base isolée prouvées dans la CI.
+- Audit des dépendances de production sans vulnérabilité connue dans le niveau bloquant CI.
+- En-têtes HTTP de sécurité appliqués côté serveur et vérifiés par test.
+- Configuration de démarrage validée : OpenAPI doit être désactivée en production et les canaux externes ne peuvent pas être partiellement configurés.
 
 ## Commandes de vérification
 
@@ -27,6 +30,13 @@ pnpm backend:lint
 pnpm backend:test
 pnpm backend:test:integration
 pnpm backend:build
+```
+
+Le parcours local reproductible, avec PostgreSQL Docker et tous les tests d'intégration, est disponible via :
+
+```powershell
+pnpm local:verify
+pnpm local:verify:stop
 ```
 
 Sauvegarde manuelle :
@@ -49,6 +59,6 @@ $env:ALLOW_DATABASE_RESTORE = 'true'
 - L'activation WhatsApp Business reste reportée. L'adaptateur serveur existe mais aucun secret ou numéro réel n'est stocké dans Git.
 - SMTP a été vérifié sans envoi de message ; la délivrabilité réelle, le DNS et la rotation des secrets doivent être qualifiés séparément.
 - Les alertes externes, le tracing distribué et le rate limiting partagé nécessitent l'environnement d'exploitation final ; les métriques locales ne sont pas un remplacement d'une plateforme de supervision.
-- Le rapport GitHub de dépendances doit rester traité dans une PR dédiée ; B8 ne masque pas les alertes de sécurité existantes.
+- Le rate limiting partagé, les alertes d'exploitation et le tracing distribué restent volontairement hors du socle local tant qu'un environnement d'exécution et une topologie de proxy ne sont pas arrêtés.
 
-La porte B8 ne pourra être déclarée pleinement verte qu'après preuve de préproduction stable et revue des alertes de dépendances. Tant que ces éléments manquent, aucune interface frontend ne doit commencer.
+La porte B8 locale est verte. La porte B8 globale ne pourra être déclarée pleinement verte qu'après preuve de préproduction stable, qualification des fournisseurs externes et validation des décisions opérationnelles restantes. Tant que ces éléments manquent, aucune interface frontend ne doit commencer.
