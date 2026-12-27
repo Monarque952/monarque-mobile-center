@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "tsx src/platform/database/migrate.ts",
     "identity:bootstrap": "tsx src/platform/identity/bootstrap-admin.ts",
-    "outbox:process": "tsx src/platform/outbox/process.ts"
+    "outbox:process": "tsx src/platform/outbox/process.ts",
+    "smtp:verify": "tsx src/platform/notifications/verify-smtp.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",

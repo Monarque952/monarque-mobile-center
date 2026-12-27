@@ -27,6 +27,14 @@ SMTP exige TLS par défaut (`MMC_SMTP_REQUIRE_TLS=true`). L'URL API WhatsApp est
 
 Les vrais secrets, numéros clients et paramètres de production sont exclus du dépôt. `services/mmc-core/.env.example` n'est qu'un exemple sans valeur opérationnelle.
 
+Pour vérifier l'accès SMTP sans envoyer de message, exécuter depuis PowerShell :
+
+```powershell
+.\scripts\verify-smtp.ps1
+```
+
+Le mot de passe est saisi masqué, conservé uniquement en mémoire pendant la commande enfant, puis retiré de l'environnement. La vérification utilise `verify()` et n'envoie aucun email.
+
 ## Preuves produites
 
 - tests unitaires SMTP : envoi configuré et refus lorsque le canal est désactivé ;
