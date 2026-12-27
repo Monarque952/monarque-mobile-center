@@ -23,9 +23,10 @@
   --color-danger: #BE123C;
   --color-danger-bg: #FFF1F2;
 
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  /* System-first stacks keep CI and offline builds deterministic; branded webfonts can be self-hosted later. */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
