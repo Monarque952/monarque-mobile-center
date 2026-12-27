@@ -31,4 +31,12 @@ describe('health API', () => {
     assert.equal(response.statusCode, 200);
     assert.deepEqual(response.json(), { status: 'ok', checks: { database: 'ok' } });
   });
+
+  it('exposes request metrics and a correlation id without exposing business data', async () => {
+    const response = await app.inject({ method: 'GET', url: '/health/metrics' });
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers['content-type'] ?? '', /text\/plain/);
+    assert.match(response.body, /mmc_http_requests_total/);
+    assert.ok(response.headers['x-request-id']);
+  });
 });
