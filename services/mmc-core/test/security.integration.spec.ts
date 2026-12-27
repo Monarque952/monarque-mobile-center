@@ -56,6 +56,10 @@ describe('identity and authorization API integration', () => {
     assert.equal(me.statusCode, 200);
     assert.equal(me.json().id, clientA.id);
 
+    const updated = await app.inject({ method: 'PATCH', url: '/v1/me/profile', body: { displayName: 'Client A Updated', phone: '+243812345678' } });
+    assert.equal(updated.statusCode, 200);
+    assert.equal(updated.json().displayName, 'Client A Updated');
+
     const permissions = await app.inject({ method: 'GET', url: '/v1/me/permissions' });
     assert.equal(permissions.statusCode, 200);
     assert.deepEqual(permissions.json(), { permissions: ['profile:read:self'] });
@@ -77,6 +81,20 @@ describe('identity and authorization API integration', () => {
     currentActor = clientA;
     const denied = await app.inject({ method: 'POST', url: `/v1/staff/accounts/${clientB.id}/suspend` });
     assert.equal(denied.statusCode, 403);
+  });
+
+  it('provides administrative account CRUD without deleting identity history', async () => {
+    currentActor = admin;
+    const list = await app.inject({ method: 'GET', url: '/v1/staff/accounts' });
+    assert.equal(list.statusCode, 200);
+    assert.ok(list.json().some((account: { id: string }) => account.id === clientA.id));
+    const detail = await app.inject({ method: 'GET', url: `/v1/staff/accounts/${clientA.id}` });
+    assert.equal(detail.statusCode, 200);
+    const granted = await app.inject({ method: 'POST', url: `/v1/staff/accounts/${clientA.id}/roles`, body: { role: 'SUPPORT' } });
+    assert.equal(granted.statusCode, 201);
+    const revoked = await app.inject({ method: 'DELETE', url: `/v1/staff/accounts/${clientA.id}/roles/SUPPORT` });
+    assert.equal(revoked.statusCode, 200);
+    assert.equal(revoked.json().revoked, true);
   });
 
   it('allows an administrator to suspend an account and blocks its future authentication', async () => {

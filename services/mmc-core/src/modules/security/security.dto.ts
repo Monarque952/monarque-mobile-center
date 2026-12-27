@@ -17,3 +17,9 @@ export class GrantRoleDto {
   @IsIn(roles)
   role!: (typeof roles)[number];
 }
+
+export class UpdateProfileDto {
+  @IsOptional() @IsString() @MinLength(1) displayName?: string;
+  @IsOptional() @IsEmail() email?: string;
+  @IsOptional() @IsString() phone?: string;
+}

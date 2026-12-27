@@ -19,6 +19,20 @@ export class CreateServiceCaseDto {
   @IsString() @MinLength(1) problemDescription!: string;
 }
 
+export class UpdateDeviceDto {
+  @IsOptional() @IsIn(deviceCategories) category?: (typeof deviceCategories)[number];
+  @IsOptional() @IsString() brand?: string;
+  @IsOptional() @IsString() model?: string;
+  @IsOptional() @IsString() serialNumber?: string;
+  @IsOptional() @IsString() imei?: string;
+  @IsOptional() @IsString() description?: string;
+}
+
+export class UpdateServiceCaseDto {
+  @IsOptional() @IsString() @MinLength(1) title?: string;
+  @IsOptional() @IsString() @MinLength(1) problemDescription?: string;
+}
+
 export class TransitionServiceCaseDto {
   @IsIn(serviceCaseStates) toState!: (typeof serviceCaseStates)[number];
   @IsOptional() @IsString() reason?: string;
