@@ -38,5 +38,8 @@ describe('health API', () => {
     assert.match(response.headers['content-type'] ?? '', /text\/plain/);
     assert.match(response.body, /mmc_http_requests_total/);
     assert.ok(response.headers['x-request-id']);
+    assert.equal(response.headers['x-content-type-options'], 'nosniff');
+    assert.equal(response.headers['x-frame-options'], 'DENY');
+    assert.equal(response.headers['referrer-policy'], 'no-referrer');
   });
 });

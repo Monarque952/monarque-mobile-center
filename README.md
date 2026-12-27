@@ -4,7 +4,7 @@ Plateforme de services techniques et, à terme, de vente d'appareils électroniq
 
 > **Orientation actuelle : Mobile Center Services.** Le lancement commercial initial se concentre sur les services techniques à Lubumbashi. La vente d'appareils est conservée comme phase future et n'est pas activée dans le premier lancement.
 
-> **État du projet : B0 à B7 livrés, B8 en cours de validation.** Le backend Full API fonctionne sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation démontrée de B8.
+> **État du projet : B0 à B7 livrés, socle B8 local validé.** La préproduction reste à qualifier ; le backend Full API fonctionne sans frontend et la phase frontend demeure bloquée jusque-là.
 
 ## Orientation stratégique actuelle
 

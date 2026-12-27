@@ -8,19 +8,14 @@ import { QuoteModule } from './modules/quotes/quote.module.js';
 import { MessagingModule } from './modules/messaging/messaging.module.js';
 import { OutboxModule } from './modules/outbox/outbox.module.js';
 import { WarrantyModule } from './modules/warranty/warranty.module.js';
+import { validateConfiguration } from './configuration.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      validate: (config: Record<string, unknown>) => {
-        if (!config.DATABASE_URL) throw new Error('DATABASE_URL is required');
-        if (!config.OIDC_ISSUER) throw new Error('OIDC_ISSUER is required');
-        if (!config.OIDC_JWKS_URL) throw new Error('OIDC_JWKS_URL is required');
-        if (!config.OIDC_AUDIENCE) throw new Error('OIDC_AUDIENCE is required');
-        return config;
-      },
+      validate: validateConfiguration,
     }),
     DatabaseModule,
     HealthModule,
