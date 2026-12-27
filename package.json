@@ -18,6 +18,9 @@
     "backend:openapi:validate": "node scripts/ci/validate-openapi.mjs",
     "api:types": "openapi-typescript services/mmc-core/api-contracts/openapi-v1.json -o packages/mmc-api-contract/src/generated.d.ts",
     "api:types:check": "pnpm api:types && git diff --exit-code -- packages/mmc-api-contract/src/generated.d.ts",
+    "frontend:lint": "pnpm --filter @mmc/mmc-web lint",
+    "frontend:typecheck": "pnpm --filter @mmc/mmc-web typecheck",
+    "frontend:build": "pnpm --filter @mmc/mmc-web build",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
     "local:verify:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1 -StopDatabase"
   },

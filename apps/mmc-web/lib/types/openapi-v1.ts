@@ -1,0 +1,455 @@
+/**
+ * Interfaces et adaptateurs compatibles avec le contrat OpenAPI REST /v1
+ * de MonarQue Mobile Center.
+ *
+ * NOTE D'INTEGRATION :
+ * Ce fichier sert de couche de typage transitoire avant la génération
+ * automatique via `openapi-typescript`. Aucune logique métier (prix, droits,
+ * transitions autorisées) n'est recalculée côté client.
+ */
+
+export type UserRole = 'client' | 'technician' | 'support' | 'admin';
+
+export type AccountStatus = 'active' | 'suspended' | 'closed';
+
+export type PermissionKey =
+  | 'dossiers:read'
+  | 'dossiers:create'
+  | 'dossiers:transition'
+  | 'dossiers:assign'
+  | 'devices:manage'
+  | 'diagnostics:read'
+  | 'diagnostics:write'
+  | 'quotes:read'
+  | 'quotes:decide'
+  | 'quotes:write'
+  | 'messages:client_read'
+  | 'messages:client_send'
+  | 'messages:support_read'
+  | 'messages:support_send'
+  | 'attachments:scan_read'
+  | 'warranties:manage'
+  | 'clients:directory_read'
+  | 'outbox:read';
+
+export type ApiErrorCode =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'REVISION_CONFLICT'
+  | 'VALIDATION_ERROR'
+  | 'ACCOUNT_SUSPENDED'
+  | 'ACCOUNT_CLOSED'
+  | 'SERVER_ERROR'
+  | 'NETWORK_TIMEOUT';
+
+export interface FieldValidationError {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorPayload {
+  status: number;
+  code: ApiErrorCode;
+  message: string;
+  details?: string;
+  fieldErrors?: FieldValidationError[];
+  currentRevision?: number;
+  requestId?: string;
+  retryable?: boolean;
+}
+
+export class ApiClientError extends Error {
+  public readonly status: number;
+  public readonly code: ApiErrorCode;
+  public readonly details?: string;
+  public readonly fieldErrors?: FieldValidationError[];
+  public readonly currentRevision?: number;
+  public readonly requestId?: string;
+  public readonly retryable: boolean;
+
+  constructor(payload: ApiErrorPayload) {
+    super(payload.message);
+    this.name = 'ApiClientError';
+    this.status = payload.status;
+    this.code = payload.code;
+    this.details = payload.details;
+    this.fieldErrors = payload.fieldErrors;
+    this.currentRevision = payload.currentRevision;
+    this.requestId = payload.requestId;
+    this.retryable = Boolean(payload.retryable);
+  }
+}
+
+export type DemoScenario =
+  | 'nominal'
+  | 'loading'
+  | 'slow_retry'
+  | 'empty'
+  | '401'
+  | '403'
+  | '404'
+  | '409'
+  | '422'
+  | '500'
+  | 'suspended'
+  | 'closed';
+
+export interface SessionUser {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  city: string;
+  address?: string;
+  role: UserRole;
+  accountStatus: AccountStatus;
+  preferredLanguage: 'fr';
+  createdAt: string;
+  /** Renvoyées exclusivement par l'API /v1/me */
+  permissions?: PermissionKey[];
+  /** Présent uniquement pour les comptes internes autorisés */
+  department?: string;
+  sessionExpiresAt?: string;
+}
+
+export interface ClientSummary {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  city: string;
+  accountStatus: AccountStatus;
+  deviceCount: number;
+  activeDossierCount: number;
+  totalSpentUsd: number;
+  createdAt: string;
+}
+
+export interface DeviceRecord {
+  id: string;
+  ownerId: string;
+  brand: string;
+  model: string;
+  storage: string;
+  color: string;
+  serialOrImei: string;
+  purchaseYear: number;
+  notes?: string;
+  archived: boolean;
+  archivedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DevicePayload {
+  brand: string;
+  model: string;
+  storage: string;
+  color: string;
+  serialOrImei: string;
+  purchaseYear: number;
+  notes?: string;
+}
+
+export type ServiceType =
+  | 'REPAIR_HARDWARE'
+  | 'DIAGNOSTIC'
+  | 'SYSTEM_UPDATE'
+  | 'AUTHORIZED_UNLOCK';
+
+export type DossierStatus =
+  | 'DRAFT_DEPOSIT'
+  | 'RECEIVED'
+  | 'DIAGNOSING'
+  | 'AWAITING_QUOTE_ACCEPTANCE'
+  | 'IN_REPAIR'
+  | 'READY_FOR_PICKUP'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export interface AllowedTransition {
+  action: string;
+  label: string;
+  targetStatus: DossierStatus;
+  requiresConfirmation?: boolean;
+  confirmationText?: string;
+  variant: 'primary' | 'secondary' | 'danger';
+}
+
+export interface TimelineEvent {
+  id: string;
+  dossierId: string;
+  status: DossierStatus;
+  title: string;
+  description: string;
+  actorName: string;
+  actorRole: UserRole | 'system';
+  createdAt: string;
+}
+
+export interface EvidenceItem {
+  id: string;
+  dossierId: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  scanStatus: AttachmentScanStatus;
+  uploadedBy: string;
+  uploadedAt: string;
+  caption?: string;
+}
+
+export interface DiagnosticRevision {
+  id: string;
+  dossierId: string;
+  version: number;
+  summary: string;
+  technicalFindings: string[];
+  recommendedAction: string;
+  estimatedDurationHours: number;
+  authorName: string;
+  createdAt: string;
+  isCurrent: boolean;
+}
+
+export interface QuoteLineItem {
+  id: string;
+  label: string;
+  category: 'PIECE' | 'MAIN_OEUVRE' | 'LOGICIEL' | 'DIAGNOSTIC';
+  quantity: number;
+  unitPriceUsd: number;
+  totalUsd: number;
+}
+
+export type QuoteStatus =
+  | 'PROPOSED'
+  | 'ACCEPTED'
+  | 'DECLINED'
+  | 'EXPIRED'
+  | 'SUPERSEDED';
+
+export interface QuoteRevision {
+  id: string;
+  dossierId: string;
+  dossierReference: string;
+  revision: number;
+  status: QuoteStatus;
+  currency: 'USD';
+  lineItems: QuoteLineItem[];
+  subtotalUsd: number;
+  taxUsd: number;
+  totalUsd: number;
+  expiresAt: string;
+  createdAt: string;
+  decidedAt?: string;
+  decisionNote?: string;
+  authorName: string;
+}
+
+export interface DossierRecord {
+  id: string;
+  reference: string;
+  clientId: string;
+  clientName: string;
+  deviceId: string;
+  deviceLabel: string;
+  deviceImei: string;
+  serviceType: ServiceType;
+  title: string;
+  description: string;
+  status: DossierStatus;
+  revision: number;
+  assignedTechnicianId?: string;
+  assignedTechnicianName?: string;
+  intakeLocation: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Actions calculées et renvoyées exclusivement par le serveur */
+  allowedTransitions: AllowedTransition[];
+  timeline: TimelineEvent[];
+  evidences: EvidenceItem[];
+  diagnostics: DiagnosticRevision[];
+  quotes: QuoteRevision[];
+}
+
+export interface CreateDossierPayload {
+  deviceId: string;
+  serviceType: ServiceType;
+  title: string;
+  description: string;
+  intakeLocation: string;
+}
+
+export type AttachmentScanStatus =
+  | 'PENDING_SCAN'
+  | 'QUARANTINED'
+  | 'CLEAN'
+  | 'BLOCKED';
+
+export interface MessageAttachment {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  mimeType: string;
+  scanStatus: AttachmentScanStatus;
+  dossierReference?: string;
+  uploadedAt: string;
+  senderName: string;
+}
+
+export type MessageDeliveryStatus = 'SENT' | 'SENDING' | 'FAILED';
+
+export interface ThreadMessage {
+  id: string;
+  threadId: string;
+  clientId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: UserRole;
+  body: string;
+  createdAt: string;
+  deliveryStatus: MessageDeliveryStatus;
+  idempotencyKey: string;
+  errorMessage?: string;
+  attachments: MessageAttachment[];
+  dossierReference?: string;
+}
+
+export interface PrivateThread {
+  id: string;
+  clientId: string;
+  clientName: string;
+  unreadCount: number;
+  lastMessageAt: string;
+  messages: ThreadMessage[];
+}
+
+export type NotificationCategory =
+  | 'DOSSIER'
+  | 'QUOTE'
+  | 'MESSAGE'
+  | 'WARRANTY'
+  | 'ACCOUNT';
+
+export interface NotificationItem {
+  id: string;
+  category: NotificationCategory;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  href?: string;
+}
+
+export type WarrantyStatus =
+  | 'SUBMITTED'
+  | 'UNDER_REVIEW'
+  | 'APPROVED'
+  | 'IN_RESOLUTION'
+  | 'RESOLVED'
+  | 'REJECTED';
+
+export interface WarrantyClaim {
+  id: string;
+  reference: string;
+  dossierId: string;
+  dossierReference: string;
+  deviceLabel: string;
+  clientId: string;
+  clientName: string;
+  status: WarrantyStatus;
+  eligible: boolean;
+  eligibilityWindowEnd: string;
+  reason: string;
+  resolutionNote?: string;
+  refusalReason?: string;
+  evidences: EvidenceItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateWarrantyPayload {
+  dossierId: string;
+  reason: string;
+  evidenceFileName?: string;
+}
+
+export interface OutboxRecord {
+  id: string;
+  channel: 'IN_APP' | 'SMS' | 'EMAIL';
+  recipientLabel: string;
+  template: string;
+  status: 'QUEUED' | 'DISPATCHED' | 'FAILED' | 'RETRYING';
+  attempts: number;
+  lastAttemptAt: string;
+  errorSummary?: string;
+}
+
+export interface OperationalMetrics {
+  openDossiers: number;
+  awaitingQuoteAcceptance: number;
+  inRepairCount: number;
+  pendingWarrantyClaims: number;
+  quarantinedAttachments: number;
+  failedOutboxCount: number;
+}
+
+export interface TechnicianSummary {
+  id: string;
+  fullName: string;
+  specialty: string;
+  activeAssignments: number;
+}
+
+export interface DashboardSnapshot {
+  user: SessionUser;
+  activeDossiers: DossierRecord[];
+  pendingQuotes: QuoteRevision[];
+  unreadNotifications: NotificationItem[];
+  devices: DeviceRecord[];
+  unreadMessagesCount: number;
+}
+
+export interface ProfileUpdatePayload {
+  fullName: string;
+  phone: string;
+  city: string;
+  address?: string;
+}
+
+/**
+ * Registre centralisé des endpoints REST /v1 alignés OpenAPI.
+ * Facilite la vérification de parité avec le backend lors du branchement.
+ */
+export const OPENAPI_V1_ENDPOINTS = {
+  authSession: '/v1/me',
+  permissions: '/v1/me/permissions',
+  profile: '/v1/me/profile',
+  account: '/v1/me/account',
+  devices: '/v1/devices',
+  deviceById: (id: string) => `/v1/devices/${id}`,
+  serviceCases: '/v1/service-cases',
+  serviceCaseById: (id: string) => `/v1/service-cases/${id}`,
+  serviceCaseTransition: (id: string) => `/v1/service-cases/${id}/transitions`,
+  serviceCaseAssign: (id: string) => `/v1/staff/service-cases/${id}/assign`,
+  serviceCaseDiagnostics: (id: string) => `/v1/service-cases/${id}/diagnostics`,
+  staffServiceCaseDiagnostics: (id: string) => `/v1/staff/service-cases/${id}/diagnostics`,
+  serviceCaseQuotes: (id: string) => `/v1/service-cases/${id}/quotes`,
+  serviceCaseQuoteAccept: (caseId: string, quoteId: string) => `/v1/service-cases/${caseId}/quotes/${quoteId}/accept`,
+  serviceCaseQuoteDecline: (caseId: string, quoteId: string) => `/v1/service-cases/${caseId}/quotes/${quoteId}/decline`,
+  staffServiceCaseQuotes: (id: string) => `/v1/staff/service-cases/${id}/quotes`,
+  messagesThread: '/v1/me/conversation',
+  messages: '/v1/me/conversation/messages',
+  staffMessagesThread: (accountId: string) => `/v1/staff/customers/${accountId}/conversation`,
+  staffMessages: (accountId: string) => `/v1/staff/customers/${accountId}/conversation/messages`,
+  notifications: '/v1/notifications',
+  notificationRead: (id: string) => `/v1/notifications/${id}/read`,
+  warranties: '/v1/warranty-cases',
+  warrantyById: (id: string) => `/v1/warranty-cases/${id}`,
+  warrantyResolutions: (id: string) => `/v1/warranty-cases/${id}/resolutions`,
+  staffAccounts: '/v1/staff/accounts',
+  staffAccount: (id: string) => `/v1/staff/accounts/${id}`,
+  staffAttachments: (id: string) => `/v1/staff/attachments/${id}`,
+  staffOutbox: '/v1/staff/outbox/status',
+} as const;
