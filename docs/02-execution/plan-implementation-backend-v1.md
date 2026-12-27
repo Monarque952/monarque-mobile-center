@@ -229,6 +229,9 @@ Porte de sortie : le code ne prétend pas définir une politique juridique non a
 
 Livrables :
 
+- adaptateurs serveur SMTP et WhatsApp Business derrière des ports, avec registre de livraison idempotent ;
+- activation explicite par environnement, sans secret dans Git, et aucun canal SMS ;
+
 - Docker image reproductible ;
 - configuration par environnement ;
 - rotation et gestion externe des secrets ;

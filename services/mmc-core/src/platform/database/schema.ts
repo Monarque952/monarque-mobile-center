@@ -237,6 +237,22 @@ export const warrantyStateEvents = mmcSchema.table('warranty_state_events', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const notificationDeliveries = mmcSchema.table('notification_deliveries', {
+  id: text('id').primaryKey(),
+  sourceEventId: text('source_event_id').notNull().references(() => outboxEvents.id),
+  accountId: text('account_id').notNull().references(() => identityAccounts.id),
+  channel: text('channel').notNull(),
+  status: text('status').notNull(),
+  providerMessageId: text('provider_message_id'),
+  attempts: integer('attempts').notNull().default(0),
+  lastError: text('last_error'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+}, (table) => ({
+  deliveryUnique: uniqueIndex('notification_deliveries_event_account_channel_unique').on(table.sourceEventId, table.accountId, table.channel),
+}));
+
 export const warrantyResolutions = mmcSchema.table('warranty_resolutions', {
   id: text('id').primaryKey(),
   warrantyCaseId: text('warranty_case_id').notNull().references(() => warrantyCases.id),
@@ -266,7 +282,8 @@ export const messageKinds = ['TEXT', 'IMAGE', 'DOCUMENT', 'VOICE'] as const;
 export const attachmentScanStatuses = ['QUARANTINED', 'SAFE', 'REJECTED'] as const;
 export const outboxStatuses = ['PENDING', 'PROCESSING', 'DELIVERED', 'DEAD'] as const;
 export const notificationStatuses = ['UNREAD', 'READ'] as const;
-export const notificationChannels = ['IN_APP'] as const;
+export const notificationChannels = ['IN_APP', 'EMAIL', 'WHATSAPP'] as const;
+export const notificationDeliveryStatuses = ['PENDING', 'PROCESSING', 'DELIVERED', 'FAILED'] as const;
 export const warrantyCaseStates = ['OPENED', 'TRIAGE', 'EVIDENCE_REQUIRED', 'IN_REVIEW', 'RESOLUTION_OFFERED', 'APPROVED', 'EXECUTING', 'RESOLVED', 'CLOSED', 'CONTESTED'] as const;
 export const warrantyEligibilityStatuses = ['UNASSESSED', 'REQUIRES_REVIEW', 'ELIGIBLE', 'NOT_ELIGIBLE'] as const;
 export const warrantyResolutionTypes = ['REPAIR', 'REPLACEMENT', 'RETURN', 'COMMERCIAL_ADJUSTMENT_REVIEW', 'REFUND_REVIEW'] as const;
@@ -289,6 +306,8 @@ export type MessageKind = typeof messageKinds[number];
 export type AttachmentScanStatus = typeof attachmentScanStatuses[number];
 export type OutboxStatus = typeof outboxStatuses[number];
 export type NotificationStatus = typeof notificationStatuses[number];
+export type NotificationChannel = typeof notificationChannels[number];
+export type NotificationDeliveryStatus = typeof notificationDeliveryStatuses[number];
 export type WarrantyCaseState = typeof warrantyCaseStates[number];
 export type WarrantyEligibilityStatus = typeof warrantyEligibilityStatuses[number];
 export type WarrantyResolutionType = typeof warrantyResolutionTypes[number];
