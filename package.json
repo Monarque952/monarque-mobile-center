@@ -16,7 +16,12 @@
     "backend:migrate": "pnpm --filter @mmc/mmc-core db:migrate",
     "backend:openapi:export": "pnpm --filter @mmc/mmc-core openapi:export",
     "backend:openapi:validate": "node scripts/ci/validate-openapi.mjs",
+    "api:types": "openapi-typescript services/mmc-core/api-contracts/openapi-v1.json -o packages/mmc-api-contract/src/generated.d.ts",
+    "api:types:check": "pnpm api:types && git diff --exit-code -- packages/mmc-api-contract/src/generated.d.ts",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
     "local:verify:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1 -StopDatabase"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
   }
 }

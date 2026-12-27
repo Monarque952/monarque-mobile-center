@@ -1,5 +1,6 @@
 packages:
   - services/*
+  - packages/*
 
 overrides:
   path-to-regexp: 8.4.0

@@ -68,6 +68,8 @@ jobs:
           pnpm backend:openapi:export
           pnpm backend:openapi:validate
           git diff --exit-code -- services/mmc-core/api-contracts/openapi-v1.json
+          pnpm api:types
+          git diff --exit-code -- packages/mmc-api-contract/src/generated.d.ts
         env:
           DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
           OIDC_ISSUER: https://identity.example.invalid/realms/mmc

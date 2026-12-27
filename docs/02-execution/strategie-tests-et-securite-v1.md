@@ -1,6 +1,6 @@
 # Stratégie de vérification et release gates — MMC V1
 
-**Statut : politique de qualité retenue ; tests pas encore implémentés.**
+**Statut : politique de qualité retenue ; tests unitaires et d’intégration du backend V1 implémentés.**
 
 ## Pyramide de vérification
 

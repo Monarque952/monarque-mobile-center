@@ -62,9 +62,11 @@ La phase 1 est développée selon le [plan d'implémentation backend Full API](p
 
 **Porte de sortie P2 :** parcours complet d'une intervention démontré, depuis la demande jusqu'à la restitution, avec contrôle des autorisations et historique vérifiable.
 
-## Phase 3 — Interfaces et administration de lancement
+## Phase 3 — Interfaces et administration de lancement — prochaine phase
 
 Cette phase ne peut commencer qu'après la porte de sortie B8 : API fonctionnelle sans interface, contrats stabilisés, tests de sécurité verts, préproduction et restauration vérifiées.
+
+La porte de sortie backend locale est maintenant atteinte avec B9. Le handoff API V1 RC1 est disponible ; la construction des interfaces peut commencer sur le contrat généré, tandis que la qualification préproduction reste une étape distincte.
 
 - interface web responsive ;
 - PWA si elle apporte une valeur immédiate ;
