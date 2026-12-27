@@ -50,6 +50,13 @@
       "when": 1798327753977,
       "tag": "0006_silent_bulldozer",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798329398793,
+      "tag": "0007_violet_deathbird",
+      "breakpoints": true
     }
   ]
 }
