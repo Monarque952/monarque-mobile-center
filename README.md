@@ -78,6 +78,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [B6 — Garanties, réclamations et SAV](docs/02-execution/B6-garanties-sav.md)
 - [B7 — Canaux externes et durcissement de l'outbox](docs/02-execution/B7-canaux-externes-durcissement.md)
 - [B8 — Porte de sortie backend](docs/02-execution/B8-porte-sortie-backend.md)
+- [Matrice des capacités API V1](docs/02-execution/API-capability-matrix-v1.md)
 - [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Instructions pour Codex](AGENTS.md)
 

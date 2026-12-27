@@ -1,4 +1,4 @@
-import { Body, Controller, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Inject, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from './auth.guard.js';
 import { AuditService } from './audit.service.js';
 import { AuthorizationService } from './authorization.service.js';
@@ -15,6 +15,20 @@ export class StaffController {
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
+
+  @Get('accounts')
+  async listAccounts(@CurrentActor() actor: Actor) {
+    this.authorization.requireRole(actor, ['ADMIN', 'SUPER_ADMIN']);
+    return this.identity.listAccounts();
+  }
+
+  @Get('accounts/:accountId')
+  async getAccount(@Param('accountId') accountId: string, @CurrentActor() actor: Actor) {
+    this.authorization.requireRole(actor, ['ADMIN', 'SUPER_ADMIN']);
+      const account = await this.identity.getAccount(accountId);
+      if (!account) throw new NotFoundException('Account not found');
+      return account;
+  }
 
   @Post('identity-links')
   async createIdentityLink(@Body() body: CreateIdentityLinkDto, @CurrentActor() actor: Actor) {
@@ -38,5 +52,14 @@ export class StaffController {
     await this.identity.grantRole(accountId, body.role, actor.id);
     await this.audit.record({ actorAccountId: actor.id, action: 'ROLE_GRANTED', subjectType: 'account', subjectId: accountId, outcome: 'SUCCESS', metadata: { role: body.role } });
     return { id: accountId, role: body.role };
+  }
+
+  @Delete('accounts/:accountId/roles/:role')
+  async revokeRole(@Param('accountId') accountId: string, @Param('role') role: string, @CurrentActor() actor: Actor) {
+    this.authorization.requireRole(actor, ['ADMIN', 'SUPER_ADMIN']);
+    if (!((['CLIENT', 'SUPPORT', 'TECHNICIAN', 'ADMIN', 'SUPER_ADMIN', 'SALES'] as const).includes(role as never))) throw new BadRequestException('Unknown role');
+    await this.identity.revokeRole(accountId, role as Actor['roles'][number]);
+    await this.audit.record({ actorAccountId: actor.id, action: 'ROLE_REVOKED', subjectType: 'account', subjectId: accountId, outcome: 'SUCCESS', metadata: { role } });
+    return { id: accountId, role, revoked: true };
   }
 }

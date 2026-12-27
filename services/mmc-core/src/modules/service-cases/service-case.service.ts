@@ -58,7 +58,7 @@ export class ServiceCaseService {
   }
 
   async listDevices(actor: Actor) {
-    const rows = await this.database.db.select().from(customerDevices).where(eq(customerDevices.ownerAccountId, actor.id));
+    const rows = await this.database.db.select().from(customerDevices).where(and(eq(customerDevices.ownerAccountId, actor.id), isNull(customerDevices.archivedAt)));
     return rows.map((row) => this.deviceView(row));
   }
 
@@ -72,8 +72,28 @@ export class ServiceCaseService {
     return this.deviceView(row);
   }
 
+  async updateDevice(actor: Actor, deviceId: string, input: { category?: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; description?: string }) {
+    const row = await this.requireOwnedDevice(actor, deviceId);
+      if (!Object.values(input).some((value) => value !== undefined)) throw new BadRequestException('At least one editable field is required');
+    const result = await this.database.db.update(customerDevices)
+      .set({ ...input, updatedAt: new Date() })
+      .where(and(eq(customerDevices.id, row.id), isNull(customerDevices.archivedAt)))
+      .returning();
+    return this.deviceView(result[0] ?? row);
+  }
+
+  async archiveDevice(actor: Actor, deviceId: string) {
+    const row = await this.requireOwnedDevice(actor, deviceId);
+    const result = await this.database.db.update(customerDevices)
+      .set({ archivedAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(customerDevices.id, row.id), isNull(customerDevices.archivedAt)))
+      .returning({ id: customerDevices.id });
+    if (result.length === 0) throw new ConflictException('Device is already archived');
+    return { id: deviceId, archived: true };
+  }
+
   async createCase(actor: Actor, input: { deviceId: string; caseType: ServiceCaseType; title: string; problemDescription: string }): Promise<ServiceCaseView> {
-    const deviceRows = await this.database.db.select({ id: customerDevices.id, ownerAccountId: customerDevices.ownerAccountId }).from(customerDevices).where(eq(customerDevices.id, input.deviceId)).limit(1);
+    const deviceRows = await this.database.db.select({ id: customerDevices.id, ownerAccountId: customerDevices.ownerAccountId }).from(customerDevices).where(and(eq(customerDevices.id, input.deviceId), isNull(customerDevices.archivedAt))).limit(1);
     const device = deviceRows[0];
     if (!device || device.ownerAccountId !== actor.id) throw new NotFoundException('Device not found');
     const id = randomUUID();
@@ -113,6 +133,21 @@ export class ServiceCaseService {
     if (!row) throw new NotFoundException('Service case not found');
     this.authorization.requireCaseRead(actor, row.customerAccountId, row.assignedTechnicianId);
     return this.caseView(row);
+  }
+
+  async updateCase(actor: Actor, caseId: string, input: { title?: string; problemDescription?: string }): Promise<ServiceCaseView> {
+    const rows = await this.database.db.select().from(serviceCases).where(eq(serviceCases.id, caseId)).limit(1);
+    const row = rows[0];
+    if (!row) throw new NotFoundException('Service case not found');
+    if (row.customerAccountId !== actor.id) throw new ForbiddenException('Only the customer can update this service case');
+    if (['CLOSED', 'RETURNED'].includes(row.state)) throw new ConflictException('Closed service cases cannot be edited');
+    if (!input.title && !input.problemDescription) throw new BadRequestException('At least one editable field is required');
+    const result = await this.database.db.update(serviceCases)
+      .set({ ...input, updatedAt: new Date(), revision: row.revision + 1 })
+      .where(and(eq(serviceCases.id, caseId), eq(serviceCases.revision, row.revision)));
+    if (result.rowCount !== 1) throw new ConflictException('Service case changed concurrently; reload and retry');
+    await this.audit.record({ actorAccountId: actor.id, action: 'SERVICE_CASE_UPDATED', subjectType: 'service_case', subjectId: caseId, outcome: 'SUCCESS' });
+    return this.getCaseForActor(actor, caseId);
   }
 
   async assignTechnician(actor: Actor, caseId: string, technicianAccountId: string): Promise<ServiceCaseView> {
@@ -187,6 +222,13 @@ export class ServiceCaseService {
 
   private requireAdmin(actor: Actor): void {
     if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN'].includes(role))) throw new ForbiddenException('Administrative role required');
+  }
+
+  private async requireOwnedDevice(actor: Actor, deviceId: string) {
+    const rows = await this.database.db.select().from(customerDevices).where(eq(customerDevices.id, deviceId)).limit(1);
+    const row = rows[0];
+    if (!row || row.ownerAccountId !== actor.id || row.archivedAt) throw new NotFoundException('Device not found');
+    return row;
   }
 
   private deviceView(row: typeof customerDevices.$inferSelect) {

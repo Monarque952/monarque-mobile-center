@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../../platform/database/database.service.js';
@@ -59,14 +59,26 @@ export class IdentityService {
     };
   }
 
-  async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string } | null> {
+  async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string; email: string | null; phone: string | null } | null> {
     const rows = await this.database.db
-      .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName })
+      .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone })
       .from(identityAccounts)
       .where(eq(identityAccounts.id, accountId))
       .limit(1);
     const row = rows[0];
     return row ? { ...row, kind: this.assertValue(accountKind, row.kind, 'account kind'), status: this.assertValue(accountStatus, row.status, 'account status') } : null;
+  }
+
+  async listAccounts() {
+    const rows = await this.database.db.select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone }).from(identityAccounts);
+    return rows.map((row) => ({ ...row, kind: this.assertValue(accountKind, row.kind, 'account kind'), status: this.assertValue(accountStatus, row.status, 'account status') }));
+  }
+
+  async updateAccount(accountId: string, input: { displayName?: string; email?: string; phone?: string }) {
+    if (!input.displayName && !input.email && !input.phone) throw new BadRequestException('At least one profile field is required');
+    const result = await this.database.db.update(identityAccounts).set({ ...input, updatedAt: new Date() }).where(eq(identityAccounts.id, accountId)).returning({ id: identityAccounts.id, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone });
+    if (result.length === 0) throw new NotFoundException('Account not found');
+    return result[0];
   }
 
   async createIdentityLink(input: IdentityLinkInput): Promise<{ id: string }> {
@@ -99,6 +111,11 @@ export class IdentityService {
   async grantRole(accountId: string, role: Role, grantedBy: string): Promise<void> {
     if (!(await this.getAccount(accountId))) throw new NotFoundException('Account not found');
     await this.database.db.insert(accountRoles).values({ accountId, role, grantedBy }).onConflictDoNothing();
+  }
+
+  async revokeRole(accountId: string, role: Role): Promise<void> {
+    const result = await this.database.db.update(accountRoles).set({ revokedAt: new Date() }).where(and(eq(accountRoles.accountId, accountId), eq(accountRoles.role, role), isNull(accountRoles.revokedAt)));
+    if (result.rowCount === 0) throw new NotFoundException('Active role not found');
   }
 
   async suspendAccount(accountId: string): Promise<void> {

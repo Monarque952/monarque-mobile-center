@@ -73,6 +73,7 @@ export const customerDevices = mmcSchema.table('customer_devices', {
   serialNumber: text('serial_number'),
   imei: text('imei'),
   description: text('description'),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

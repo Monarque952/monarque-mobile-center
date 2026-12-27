@@ -71,6 +71,20 @@
         ]
       }
     },
+    "/v1/me/profile": {
+      "patch": {
+        "operationId": "SecurityController_updateProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Security"
+        ]
+      }
+    },
     "/v1/customers/{accountId}/profile": {
       "get": {
         "operationId": "CustomerProfileController_profile",
@@ -82,6 +96,34 @@
         },
         "tags": [
           "CustomerProfile"
+        ]
+      }
+    },
+    "/v1/staff/accounts": {
+      "get": {
+        "operationId": "StaffController_listAccounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/v1/staff/accounts/{accountId}": {
+      "get": {
+        "operationId": "StaffController_getAccount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
         ]
       }
     },
@@ -119,6 +161,20 @@
         "parameters": [],
         "responses": {
           "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/v1/staff/accounts/{accountId}/roles/{role}": {
+      "delete": {
+        "operationId": "StaffController_revokeRole",
+        "parameters": [],
+        "responses": {
+          "200": {
             "description": ""
           }
         },
@@ -165,6 +221,30 @@
         "tags": [
           "ServiceCase"
         ]
+      },
+      "patch": {
+        "operationId": "ServiceCaseController_updateDevice",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      },
+      "delete": {
+        "operationId": "ServiceCaseController_archiveDevice",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
       }
     },
     "/v1/service-cases": {
@@ -196,6 +276,18 @@
     "/v1/service-cases/{caseId}": {
       "get": {
         "operationId": "ServiceCaseController_getCase",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      },
+      "patch": {
+        "operationId": "ServiceCaseController_updateCase",
         "parameters": [],
         "responses": {
           "200": {

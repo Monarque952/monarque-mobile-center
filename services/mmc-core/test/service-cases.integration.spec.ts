@@ -55,10 +55,18 @@ describe('devices and service cases integration', () => {
     deviceId = device.json().id;
     assert.equal(Object.hasOwn(device.json(), 'quantity'), false);
 
+    const updatedDevice = await app.inject({ method: 'PATCH', url: `/v1/devices/${deviceId}`, body: { model: 'A1-Pro', description: 'Updated synthetic device' } });
+    assert.equal(updatedDevice.statusCode, 200);
+    assert.equal(updatedDevice.json().model, 'A1-Pro');
+
     const created = await app.inject({ method: 'POST', url: '/v1/service-cases', body: { deviceId, caseType: 'REPAIR', title: 'Screen issue', problemDescription: 'Synthetic failure' } });
     assert.equal(created.statusCode, 201);
     caseId = created.json().id;
     assert.equal(created.json().state, 'REQUESTED');
+
+    const updatedCase = await app.inject({ method: 'PATCH', url: `/v1/service-cases/${caseId}`, body: { title: 'Updated screen issue' } });
+    assert.equal(updatedCase.statusCode, 200);
+    assert.equal(updatedCase.json().title, 'Updated screen issue');
   });
 
   it('blocks cross-client access to the device and service case', async () => {
@@ -67,6 +75,10 @@ describe('devices and service cases integration', () => {
     const serviceCase = await app.inject({ method: 'GET', url: `/v1/service-cases/${caseId}` });
     assert.equal(device.statusCode, 403);
     assert.equal(serviceCase.statusCode, 403);
+    const deniedCaseUpdate = await app.inject({ method: 'PATCH', url: `/v1/service-cases/${caseId}`, body: { title: 'Cross-client update' } });
+    const deniedDeviceUpdate = await app.inject({ method: 'PATCH', url: `/v1/devices/${deviceId}`, body: { model: 'Cross-client update' } });
+    assert.equal(deniedCaseUpdate.statusCode, 403);
+    assert.equal(deniedDeviceUpdate.statusCode, 404);
   });
 
   it('requires a valid server transition and deposit evidence', async () => {
@@ -111,5 +123,19 @@ describe('devices and service cases integration', () => {
     assert.equal(verified.statusCode, 201);
     const received = await app.inject({ method: 'POST', url: `/v1/service-cases/${unlockId}/transitions`, body: { toState: 'RECEIVED', evidenceRef: 'deposit-proof-unlock' } });
     assert.equal(received.statusCode, 201);
+  });
+
+  it('archives a device instead of destroying historical data', async () => {
+    currentActor = clientA;
+    const archived = await app.inject({ method: 'DELETE', url: `/v1/devices/${deviceId}` });
+    assert.equal(archived.statusCode, 200);
+    assert.equal(archived.json().archived, true);
+    const listed = await app.inject({ method: 'GET', url: '/v1/devices' });
+    assert.equal(listed.statusCode, 200);
+    assert.equal(listed.json().some((device: { id: string }) => device.id === deviceId), false);
+    const blockedCase = await app.inject({ method: 'POST', url: '/v1/service-cases', body: { deviceId, caseType: 'REPAIR', title: 'Archived device', problemDescription: 'Must be rejected' } });
+    assert.equal(blockedCase.statusCode, 404);
+    const historicalCase = await app.inject({ method: 'GET', url: `/v1/service-cases/${caseId}` });
+    assert.equal(historicalCase.statusCode, 200);
   });
 });
