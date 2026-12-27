@@ -1,0 +1,9 @@
+{
+  "name": "@mmc/api-contract",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/generated.d.ts"
+  }
+}
