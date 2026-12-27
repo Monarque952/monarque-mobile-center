@@ -101,5 +101,14 @@ jobs:
       - name: Build backend
         run: pnpm backend:build
 
+      - name: Typecheck frontend
+        run: pnpm frontend:typecheck
+
+      - name: Lint frontend
+        run: pnpm frontend:lint
+
+      - name: Build frontend
+        run: pnpm frontend:build
+
       - name: Build backend container
         run: docker build --file services/mmc-core/Dockerfile --tag mmc-core:ci .

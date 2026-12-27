@@ -1,0 +1,80 @@
+/**
+ * Design tokens centralisés — MonarQue Mobile Center
+ * Easily portable into another Next.js / React / Vite repository.
+ * Replace LOGO_CONFIG.assetUrl with the official logo path when delivered.
+ */
+
+export const LOGO_CONFIG = {
+  textMark: 'MONARQUE MOBILE CENTER',
+  shortMark: 'MONARQUE',
+  assetUrl: null as string | null,
+  alt: 'Logo MonarQue Mobile Center',
+} as const;
+
+export const COLOR_TOKENS = {
+  canvas: '#FFFFFF',
+  surfaceSubtle: '#FBF8FE',
+  surfaceSecondary: '#F7ECFF',
+  surfaceSecondaryStrong: '#EED9FF',
+  ink: '#0D0920',
+  inkMuted: '#5C5170',
+  inkSubtle: '#7A6E8F',
+  brandDeep: '#25005B',
+  brandDeepHover: '#1A0042',
+  brandElectric: '#6D00D9',
+  brandMagenta: '#F50057',
+  accentCyan: '#008A96',
+  accentCyanSoft: '#E6F7F8',
+  borderSoft: '#E8DEF2',
+  borderStrong: '#D4C2E8',
+  semantic: {
+    success: { fg: '#15803D', bg: '#F0FDF4', border: '#BBF7D0' },
+    warning: { fg: '#B45309', bg: '#FFFBEB', border: '#FDE68A' },
+    danger: { fg: '#BE123C', bg: '#FFF1F2', border: '#FECDD3' },
+    info: { fg: '#008A96', bg: '#E6F7F8', border: '#B2E8EC' },
+    neutral: { fg: '#4B405E', bg: '#F7ECFF', border: '#E8DEF2' },
+  },
+} as const;
+
+export const GRADIENT_TOKENS = {
+  primaryCta: 'linear-gradient(125deg, #6D00D9 0%, #B80097 55%, #F50057 100%)',
+  softSurface: 'linear-gradient(145deg, #FFFFFF 0%, #FBF6FF 55%, #F7ECFF 100%)',
+} as const;
+
+export const RADIUS_TOKENS = {
+  control: '0.75rem',
+  card: '1.25rem',
+  sheet: '1.5rem',
+} as const;
+
+export const SPACING_TOKENS = {
+  sidebarWidth: '264px',
+  mobileHeaderHeight: '56px',
+  mobileBottomBarHeight: '64px',
+} as const;
+
+export const CURRENCY_CONFIG = {
+  code: 'USD',
+  symbol: '$',
+  locale: 'fr-CD',
+} as const;
+
+export function formatUsd(amount: number): string {
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function formatDateFr(iso: string, includeTime = false): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    ...(includeTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(date);
+}
