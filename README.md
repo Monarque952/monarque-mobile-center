@@ -4,7 +4,7 @@ Plateforme de services techniques et, à terme, de vente d'appareils électroniq
 
 > **Orientation actuelle : Mobile Center Services.** Le lancement commercial initial se concentre sur les services techniques à Lubumbashi. La vente d'appareils est conservée comme phase future et n'est pas activée dans le premier lancement.
 
-> **État du projet : backend B0 à B5 livrés, B6 en cours de clôture par CI.** Le backend Full API démarre sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation de B8.
+> **État du projet : B0 à B7 livrés, B8 en cours de validation.** Le backend Full API fonctionne sans frontend ; la phase frontend reste bloquée jusqu'à la stabilisation démontrée de B8.
 
 ## Orientation stratégique actuelle
 
@@ -77,12 +77,13 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [B5 — Notifications, outbox et résilience](docs/02-execution/B5-outbox-notifications-resilience.md)
 - [B6 — Garanties, réclamations et SAV](docs/02-execution/B6-garanties-sav.md)
 - [B7 — Canaux externes et durcissement de l'outbox](docs/02-execution/B7-canaux-externes-durcissement.md)
+- [B8 — Porte de sortie backend](docs/02-execution/B8-porte-sortie-backend.md)
 - [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Instructions pour Codex](AGENTS.md)
 
 ## Statut d'implémentation
 
-Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique. Les phases métier restantes sont encore à implémenter et aucun frontend ne doit commencer avant la porte de sortie B8.
+Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique ; B7 ajoute les canaux externes et le durcissement opérationnel ; B8 formalise les contrats, l'observabilité et la preuve de restauration. Aucun frontend ne doit commencer avant la porte de sortie B8.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 

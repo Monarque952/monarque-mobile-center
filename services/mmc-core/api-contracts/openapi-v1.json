@@ -1,0 +1,671 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/metrics": {
+      "get": {
+        "operationId": "HealthController_metricsSnapshot",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "SecurityController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Security"
+        ]
+      }
+    },
+    "/v1/me/permissions": {
+      "get": {
+        "operationId": "SecurityController_permissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Security"
+        ]
+      }
+    },
+    "/v1/customers/{accountId}/profile": {
+      "get": {
+        "operationId": "CustomerProfileController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CustomerProfile"
+        ]
+      }
+    },
+    "/v1/staff/identity-links": {
+      "post": {
+        "operationId": "StaffController_createIdentityLink",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/v1/staff/accounts/{accountId}/suspend": {
+      "post": {
+        "operationId": "StaffController_suspend",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/v1/staff/accounts/{accountId}/roles": {
+      "post": {
+        "operationId": "StaffController_grantRole",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/v1/devices": {
+      "post": {
+        "operationId": "ServiceCaseController_createDevice",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      },
+      "get": {
+        "operationId": "ServiceCaseController_listDevices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "get": {
+        "operationId": "ServiceCaseController_getDevice",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      }
+    },
+    "/v1/service-cases": {
+      "post": {
+        "operationId": "ServiceCaseController_createCase",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      },
+      "get": {
+        "operationId": "ServiceCaseController_listCases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}": {
+      "get": {
+        "operationId": "ServiceCaseController_getCase",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/transitions": {
+      "post": {
+        "operationId": "ServiceCaseController_transition",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCase"
+        ]
+      }
+    },
+    "/v1/staff/service-cases/{caseId}/assign": {
+      "post": {
+        "operationId": "ServiceCaseStaffController_assign",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCaseStaff"
+        ]
+      }
+    },
+    "/v1/staff/service-cases/{caseId}/ownership-proof/verify": {
+      "post": {
+        "operationId": "ServiceCaseStaffController_verifyOwnership",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCaseStaff"
+        ]
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "NotificationController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notification"
+        ]
+      }
+    },
+    "/v1/notifications/{notificationId}/read": {
+      "post": {
+        "operationId": "NotificationController_markRead",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Notification"
+        ]
+      }
+    },
+    "/v1/staff/outbox/status": {
+      "get": {
+        "operationId": "OutboxAdminController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OutboxAdmin"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/diagnostics": {
+      "get": {
+        "operationId": "QuoteController_listDiagnostics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/quotes": {
+      "get": {
+        "operationId": "QuoteController_listQuotes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/quotes/{quoteId}/accept": {
+      "post": {
+        "operationId": "QuoteController_accept",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/quotes/{quoteId}/decline": {
+      "post": {
+        "operationId": "QuoteController_decline",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Quote"
+        ]
+      }
+    },
+    "/v1/staff/service-cases/{caseId}/diagnostics": {
+      "post": {
+        "operationId": "QuoteStaffController_createDiagnostic",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "QuoteStaff"
+        ]
+      }
+    },
+    "/v1/staff/service-cases/{caseId}/quotes": {
+      "post": {
+        "operationId": "QuoteStaffController_createQuote",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "QuoteStaff"
+        ]
+      }
+    },
+    "/v1/me/conversation": {
+      "get": {
+        "operationId": "MessagingController_getConversation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      }
+    },
+    "/v1/me/conversation/messages": {
+      "get": {
+        "operationId": "MessagingController_getMessages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      },
+      "post": {
+        "operationId": "MessagingController_sendMessage",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      }
+    },
+    "/v1/me/conversation/attachments": {
+      "post": {
+        "operationId": "MessagingController_uploadAttachment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      }
+    },
+    "/v1/me/conversation/attachments/{attachmentId}": {
+      "get": {
+        "operationId": "MessagingController_downloadAttachment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      }
+    },
+    "/v1/staff/customers/{accountId}/conversation": {
+      "get": {
+        "operationId": "MessagingStaffController_getConversation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/customers/{accountId}/conversation/messages": {
+      "get": {
+        "operationId": "MessagingStaffController_getMessages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      },
+      "post": {
+        "operationId": "MessagingStaffController_sendMessage",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/customers/{accountId}/conversation/attachments": {
+      "post": {
+        "operationId": "MessagingStaffController_uploadAttachment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/attachments/{attachmentId}": {
+      "get": {
+        "operationId": "MessagingStaffController_downloadAttachment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/attachments/{attachmentId}/scan": {
+      "post": {
+        "operationId": "MessagingStaffController_scanResult",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/warranty-cases": {
+      "post": {
+        "operationId": "WarrantyController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      },
+      "get": {
+        "operationId": "WarrantyController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      }
+    },
+    "/v1/warranty-cases/{caseId}": {
+      "get": {
+        "operationId": "WarrantyController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      }
+    },
+    "/v1/warranty-cases/{caseId}/resolutions": {
+      "get": {
+        "operationId": "WarrantyController_resolutions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      }
+    },
+    "/v1/warranty-cases/{caseId}/resolutions/{resolutionId}/accept": {
+      "post": {
+        "operationId": "WarrantyController_accept",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      }
+    },
+    "/v1/warranty-cases/{caseId}/resolutions/{resolutionId}/decline": {
+      "post": {
+        "operationId": "WarrantyController_decline",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Warranty"
+        ]
+      }
+    },
+    "/v1/staff/warranty-cases/{caseId}/assign": {
+      "post": {
+        "operationId": "WarrantyStaffController_assign",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WarrantyStaff"
+        ]
+      }
+    },
+    "/v1/staff/warranty-cases/{caseId}/transitions": {
+      "post": {
+        "operationId": "WarrantyStaffController_transition",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WarrantyStaff"
+        ]
+      }
+    },
+    "/v1/staff/warranty-cases/{caseId}/resolutions": {
+      "post": {
+        "operationId": "WarrantyStaffController_createResolution",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WarrantyStaff"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "MMC Core API",
+    "description": "Versioned Full API services-first contract",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

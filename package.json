@@ -13,6 +13,8 @@
     "backend:typecheck": "pnpm --filter @mmc/mmc-core typecheck",
     "backend:test": "pnpm --filter @mmc/mmc-core test",
     "backend:test:integration": "pnpm --filter @mmc/mmc-core test:integration",
-    "backend:migrate": "pnpm --filter @mmc/mmc-core db:migrate"
+    "backend:migrate": "pnpm --filter @mmc/mmc-core db:migrate",
+    "backend:openapi:export": "pnpm --filter @mmc/mmc-core openapi:export",
+    "backend:openapi:validate": "node scripts/ci/validate-openapi.mjs"
   }
 }

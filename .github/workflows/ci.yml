@@ -60,6 +60,17 @@ jobs:
         env:
           DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
 
+      - name: Export and validate OpenAPI contract
+        run: |
+          pnpm backend:openapi:export
+          pnpm backend:openapi:validate
+          git diff --exit-code -- services/mmc-core/api-contracts/openapi-v1.json
+        env:
+          DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+          OIDC_ISSUER: https://identity.example.invalid/realms/mmc
+          OIDC_JWKS_URL: https://identity.example.invalid/realms/mmc/protocol/openid-connect/certs
+          OIDC_AUDIENCE: mmc-api
+
       - name: Typecheck backend
         run: pnpm backend:typecheck
 
@@ -75,6 +86,12 @@ jobs:
         run: pnpm backend:test:integration
         env:
           DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+
+      - name: Prove database backup and restore
+        run: bash scripts/ci/prove-db-restore.sh
+        env:
+          DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc
+          RESTORE_DATABASE_URL: postgresql://mmc:mmc@localhost:5432/mmc_restore_test
 
       - name: Build backend
         run: pnpm backend:build
