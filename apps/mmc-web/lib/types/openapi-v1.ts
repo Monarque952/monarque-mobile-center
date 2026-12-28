@@ -13,6 +13,7 @@ export type UserRole = 'client' | 'technician' | 'support' | 'admin';
 export type AccountStatus = 'active' | 'suspended' | 'closed';
 
 export type PermissionKey =
+  | 'profile:read:any'
   | 'dossiers:read'
   | 'dossiers:create'
   | 'dossiers:transition'

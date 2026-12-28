@@ -39,7 +39,8 @@ function accountStatus(value: unknown): AccountStatus {
 
 function role(value: unknown): UserRole {
   const candidate = text(value).toLowerCase();
-  return candidate === 'technician' || candidate === 'support' || candidate === 'admin' ? candidate : 'client';
+  if (candidate === 'super_admin' || candidate === 'admin') return 'admin';
+  return candidate === 'technician' || candidate === 'support' ? candidate : 'client';
 }
 
 export function normalizeSession(raw: unknown, profile?: unknown, permissions?: unknown): SessionUser {
