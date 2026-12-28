@@ -7,7 +7,7 @@ import { ArrowRight, LayoutDashboard, Lock, ShieldCheck, SlidersHorizontal } fro
 import { authApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
 import { ApiClientError, type UserRole } from '@/lib/types/openapi-v1';
-import { getApiModeLabel } from '@/lib/api/config';
+import { getApiModeLabel, shouldUseMocks } from '@/lib/api/config';
 import {
   BrandLogo,
   Button,
@@ -25,8 +25,12 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<unknown>(null);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [phone, setPhone] = useState('');
 
   const apiInfo = getApiModeLabel();
+  const demoMode = shouldUseMocks();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,10 +41,14 @@ export default function LoginPage() {
       setFieldError('Saisissez une adresse e-mail valide.');
       return;
     }
+    if (!demoMode && password.length === 0) {
+      setFieldError('Le mot de passe est obligatoire en mode API réel.');
+      return;
+    }
 
     setSubmitting(true);
     try {
-      const user = await authApi.login(email.trim(), password || 'demo-session');
+      const user = await authApi.login(email.trim(), demoMode ? password || 'demo-session' : password);
       updateSessionUser(user);
       announce({
         tone: 'success',
@@ -54,6 +62,27 @@ export default function LoginPage() {
       } else {
         setAuthError(err);
       }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFieldError(null);
+    setAuthError(null);
+    if (displayName.trim().length < 1 || !email.trim().includes('@') || password.length < 12) {
+      setFieldError('Nom, e-mail valide et mot de passe de 12 caractères minimum requis.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await authApi.register({ displayName: displayName.trim(), email: email.trim(), password, phone: phone.trim() || undefined });
+      announce({ tone: 'success', title: 'Inscription enregistrée', description: 'Vérifiez votre e-mail avant votre première connexion.' });
+      setRegisterOpen(false);
+      setPassword('');
+    } catch (err) {
+      setAuthError(err);
     } finally {
       setSubmitting(false);
     }
@@ -107,7 +136,7 @@ export default function LoginPage() {
 
         <SurfaceCard className="p-6 sm:p-8 space-y-6">
           <div>
-            <h2 className="text-xl font-bold text-[#25005B]">Connexion</h2>
+            <h2 className="text-xl font-bold text-[#25005B]">{registerOpen ? 'Créer un compte' : 'Connexion'}</h2>
             <p className="text-xs text-[#5C5170] mt-1">{apiInfo.label}</p>
           </div>
 
@@ -146,7 +175,26 @@ export default function LoginPage() {
             />
           ) : null}
 
-          <form onSubmit={handleLogin} className="space-y-4" noValidate>
+          {registerOpen ? <form onSubmit={handleRegister} className="space-y-4" noValidate>
+            <div>
+              <FieldLabel htmlFor="register-name" required>Nom complet</FieldLabel>
+              <TextInput id="register-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Votre nom complet" />
+            </div>
+            <div>
+              <FieldLabel htmlFor="register-phone">Téléphone</FieldLabel>
+              <TextInput id="register-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243 ..." />
+            </div>
+            <div>
+              <FieldLabel htmlFor="register-email" required>Adresse e-mail</FieldLabel>
+              <TextInput id="register-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nom@exemple.cd" />
+            </div>
+            <div>
+              <FieldLabel htmlFor="register-password" required>Mot de passe</FieldLabel>
+              <TextInput id="register-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="12 caractères minimum" />
+            </div>
+            <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full">Créer mon compte</Button>
+            <button type="button" onClick={() => { setRegisterOpen(false); setFieldError(null); setAuthError(null); }} className="w-full text-xs text-[#6D00D9] hover:underline">J’ai déjà un compte</button>
+          </form> : <form onSubmit={handleLogin} className="space-y-4" noValidate>
             <div>
               <FieldLabel htmlFor="login-email" required>
                 Adresse e-mail
@@ -178,7 +226,7 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mode démo : facultatif"
+                placeholder={demoMode ? 'Mode démo : facultatif' : 'Votre mot de passe'}
               />
             </div>
 
@@ -192,9 +240,11 @@ export default function LoginPage() {
             >
               Se connecter
             </Button>
-          </form>
+          </form>}
 
-          <div className="pt-5 border-t border-[#E8DEF2] space-y-2.5">
+          {!registerOpen && !demoMode ? <div className="pt-5 border-t border-[#E8DEF2] space-y-2.5">
+            <button type="button" onClick={() => { setRegisterOpen(true); setFieldError(null); setAuthError(null); }} className="text-xs font-semibold text-[#6D00D9] hover:underline">Créer un compte client</button>
+          </div> : demoMode ? <div className="pt-5 border-t border-[#E8DEF2] space-y-2.5">
             <p className="text-xs font-medium text-[#5C5170]">Accès rapide démonstration</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Button variant="outline" onClick={() => quickEnter('client', '/')}>
@@ -239,7 +289,11 @@ export default function LoginPage() {
                 Nominal
               </button>
             </div>
-          </div>
+          </div> : (
+            <p className="pt-5 border-t border-[#E8DEF2] text-xs leading-relaxed text-[#5C5170]">
+              En mode API réel, utilisez les identifiants créés par l’inscription. La session est conservée dans un cookie HttpOnly et aucun secret n’est enregistré dans le navigateur.
+            </p>
+          )}
         </SurfaceCard>
       </main>
 

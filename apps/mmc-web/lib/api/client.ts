@@ -27,6 +27,8 @@ import {
   type OutboxRecord,
   type PrivateThread,
   type ProfileUpdatePayload,
+  type RegistrationPayload,
+  type AuthActionResult,
   type QuoteRevision,
   type SessionUser,
   type TechnicianSummary,
@@ -56,6 +58,39 @@ export const authApi = {
       method: 'POST',
       body: { email, password },
     }).then(() => authApi.getSession());
+  },
+  register(payload: RegistrationPayload): Promise<AuthActionResult & { id?: string }> {
+    if (shouldUseMocks()) {
+      return Promise.reject(new Error('L’inscription est disponible uniquement avec l’API réelle.'));
+    }
+    return httpRequest<AuthActionResult & { id?: string }>(OPENAPI_V1_ENDPOINTS.authRegister, {
+      method: 'POST',
+      body: payload,
+    });
+  },
+  requestEmailVerification(email: string): Promise<AuthActionResult> {
+    if (shouldUseMocks()) return Promise.resolve({ requested: true });
+    return httpRequest<AuthActionResult>(OPENAPI_V1_ENDPOINTS.authEmailVerificationRequest, {
+      method: 'POST', body: { email },
+    });
+  },
+  confirmEmailVerification(token: string): Promise<AuthActionResult> {
+    if (shouldUseMocks()) return Promise.resolve({ verified: true });
+    return httpRequest<AuthActionResult>(OPENAPI_V1_ENDPOINTS.authEmailVerificationConfirm, {
+      method: 'POST', body: { token },
+    });
+  },
+  requestPasswordReset(email: string): Promise<AuthActionResult> {
+    if (shouldUseMocks()) return Promise.resolve({ requested: true });
+    return httpRequest<AuthActionResult>(OPENAPI_V1_ENDPOINTS.authPasswordResetRequest, {
+      method: 'POST', body: { email },
+    });
+  },
+  confirmPasswordReset(token: string, password: string): Promise<AuthActionResult> {
+    if (shouldUseMocks()) return Promise.resolve({ reset: true });
+    return httpRequest<AuthActionResult>(OPENAPI_V1_ENDPOINTS.authPasswordResetConfirm, {
+      method: 'POST', body: { token, password },
+    });
   },
   logout(): Promise<void> {
     if (shouldUseMocks()) return Promise.resolve();
@@ -210,9 +245,9 @@ export const quotesApi = {
       const endpoint = decision === 'ACCEPT'
         ? OPENAPI_V1_ENDPOINTS.serviceCaseQuoteAccept(quote.dossierId, quoteId)
         : OPENAPI_V1_ENDPOINTS.serviceCaseQuoteDecline(quote.dossierId, quoteId);
-      return httpRequest<{ quote: unknown }>(endpoint, {
+      return httpRequest<unknown>(endpoint, {
         method: 'POST',
-      }).then((result) => normalizeQuote(result.quote, quote.dossierId));
+      }).then((result) => normalizeQuote(result, quote.dossierId));
     });
   },
 };
@@ -288,10 +323,17 @@ export const warrantiesApi = {
     note: string
   ): Promise<WarrantyClaim> {
     if (shouldUseMocks()) return mockHandlers.resolveWarranty(id, status, note);
-    void id;
-    void status;
-    void note;
-    throw new Error('La résolution SAV réelle exige l’identifiant de résolution renvoyé par l’API.');
+    const resolutionType = 'REPAIR';
+    return httpRequest<{ id: string }>(OPENAPI_V1_ENDPOINTS.staffWarrantyResolutions(id), {
+      method: 'POST',
+      body: { resolutionType, description: note },
+    }).then(async (resolution) => {
+      const endpoint = status === 'REJECTED'
+        ? OPENAPI_V1_ENDPOINTS.warrantyResolutionDecline(id, resolution.id)
+        : OPENAPI_V1_ENDPOINTS.warrantyResolutionAccept(id, resolution.id);
+      await httpRequest(endpoint, { method: 'POST' });
+      return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.warrantyById(id)).then(normalizeWarranty);
+    });
   },
 };
 

@@ -418,6 +418,19 @@ export interface ProfileUpdatePayload {
   address?: string;
 }
 
+export interface RegistrationPayload {
+  displayName: string;
+  email: string;
+  password: string;
+  phone?: string;
+}
+
+export interface AuthActionResult {
+  requested?: boolean;
+  verified?: boolean;
+  reset?: boolean;
+}
+
 /**
  * Registre centralisé des endpoints REST /v1 alignés OpenAPI.
  * Facilite la vérification de parité avec le backend lors du branchement.
@@ -425,6 +438,10 @@ export interface ProfileUpdatePayload {
 export const OPENAPI_V1_ENDPOINTS = {
   authRegister: '/v1/auth/register',
   authLogin: '/v1/auth/login',
+  authEmailVerificationRequest: '/v1/auth/email-verification/request',
+  authEmailVerificationConfirm: '/v1/auth/email-verification/confirm',
+  authPasswordResetRequest: '/v1/auth/password-reset/request',
+  authPasswordResetConfirm: '/v1/auth/password-reset/confirm',
   authLogout: '/v1/auth/logout',
   authSession: '/v1/me',
   permissions: '/v1/me/permissions',
@@ -451,6 +468,9 @@ export const OPENAPI_V1_ENDPOINTS = {
   warranties: '/v1/warranty-cases',
   warrantyById: (id: string) => `/v1/warranty-cases/${id}`,
   warrantyResolutions: (id: string) => `/v1/warranty-cases/${id}/resolutions`,
+  warrantyResolutionAccept: (caseId: string, resolutionId: string) => `/v1/warranty-cases/${caseId}/resolutions/${resolutionId}/accept`,
+  warrantyResolutionDecline: (caseId: string, resolutionId: string) => `/v1/warranty-cases/${caseId}/resolutions/${resolutionId}/decline`,
+  staffWarrantyResolutions: (id: string) => `/v1/staff/warranty-cases/${id}/resolutions`,
   staffAccounts: '/v1/staff/accounts',
   staffAccount: (id: string) => `/v1/staff/accounts/${id}`,
   staffAttachments: (id: string) => `/v1/staff/attachments/${id}`,
