@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authApi } from '@/lib/api/client';
+import { shouldUseMocks } from '@/lib/api/config';
 import { resetMockDatabase, setMockRuntime } from '@/lib/mocks/mock-adapter';
 import { MOCK_USERS } from '@/lib/mocks/data';
 import type { DemoScenario, SessionUser, UserRole } from '@/lib/types/openapi-v1';
@@ -31,6 +32,9 @@ interface AppContextValue {
   announce: (toast: Omit<ToastMessage, 'id'>) => void;
   dismissToast: (id: string) => void;
   signOut: () => Promise<void>;
+  authenticated: boolean;
+  authLoading: boolean;
+  liveApi: boolean;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -43,6 +47,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [unreadNotifications, setUnreadNotifications] = useState(2);
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const liveApi = !shouldUseMocks();
+  const [authenticated, setAuthenticated] = useState(!liveApi);
+  const [authLoading, setAuthLoading] = useState(liveApi);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -106,6 +113,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await authApi.logout();
+    setAuthenticated(false);
+    setUser(MOCK_USERS.client);
     announce({
       tone: 'info',
       title: 'Session déconnectée',
@@ -114,8 +123,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [announce]);
 
   useEffect(() => {
+    if (liveApi) return;
     setMockRuntime(scenario, role);
-  }, [scenario, role]);
+  }, [scenario, role, liveApi]);
+
+  useEffect(() => {
+    if (!liveApi) {
+      return;
+    }
+    let active = true;
+    void authApi.getSession().then((session) => {
+      if (!active) return;
+      setUser(session);
+      setRoleState(session.role);
+      setAuthenticated(true);
+    }).catch(() => {
+      if (active) setAuthenticated(false);
+    }).finally(() => {
+      if (active) setAuthLoading(false);
+    });
+    return () => { active = false; };
+  }, [liveApi]);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -129,13 +157,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setDemoDrawerOpen,
       setScenario,
       setRole,
-      updateSessionUser: setUser,
+      updateSessionUser: (nextUser) => {
+        setUser(nextUser);
+        setRoleState(nextUser.role);
+        setAuthenticated(true);
+      },
       resetDemo,
       triggerReload,
       toasts,
       announce,
       dismissToast,
       signOut,
+      authenticated,
+      authLoading,
+      liveApi,
     }),
     [
       user,
@@ -152,6 +187,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       announce,
       dismissToast,
       signOut,
+      authenticated,
+      authLoading,
+      liveApi,
     ]
   );
 
