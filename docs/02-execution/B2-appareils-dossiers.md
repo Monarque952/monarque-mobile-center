@@ -38,6 +38,8 @@ Toute transition non prévue est refusée. Les opérations de dépôt et restitu
 - `POST /v1/staff/service-cases/:caseId/assign`
 - `POST /v1/staff/service-cases/:caseId/ownership-proof/verify`
 
+La réponse d'un dossier expose également `allowedNextStates` (machine à états détenue par l'API) et `timeline` (événements append-only ordonnés). Les contrôles de rôle, de preuve et de concurrence restent appliqués au moment de l'opération de transition ; ces champs ne constituent pas une autorisation côté client.
+
 ## Preuves attendues
 
 - Migration PostgreSQL B2 exécutée par la CI.

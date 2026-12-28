@@ -1,5 +1,16 @@
 import type { OwnershipProofStatus, ServiceCaseState, ServiceCaseType } from '../../platform/database/schema.js';
 
+export interface ServiceCaseTimelineEntry {
+  id: string;
+  fromState: ServiceCaseState | null;
+  toState: ServiceCaseState;
+  actorAccountId: string;
+  reason: string | null;
+  evidenceRef: string | null;
+  correlationId: string | null;
+  createdAt: Date;
+}
+
 export interface ServiceCaseView {
   id: string;
   customerAccountId: string;
@@ -13,4 +24,6 @@ export interface ServiceCaseView {
   createdAt: Date;
   updatedAt: Date;
   closedAt: Date | null;
+  allowedNextStates: ServiceCaseState[];
+  timeline: ServiceCaseTimelineEntry[];
 }
