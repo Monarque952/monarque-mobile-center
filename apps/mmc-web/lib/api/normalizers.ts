@@ -140,7 +140,7 @@ export function normalizeDossier(raw: unknown): DossierRecord {
     clientId: text(source.customerAccountId),
     clientName: '',
     deviceId: text(source.deviceId),
-    deviceLabel: text(source.deviceId),
+    deviceLabel: [text(source.deviceBrand), text(source.deviceModel)].filter(Boolean).join(' ') || text(source.deviceId),
     deviceImei: text(source.deviceImei, text(source.imei)),
     serviceType: serviceType(source.caseType),
     title: text(source.title),

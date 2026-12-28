@@ -259,16 +259,26 @@ export class ServiceCaseService {
       timelineByCase.set(event.caseId, events);
     }
 
-    return rows.map((row) => this.toCaseView(row, timelineByCase.get(row.id) ?? [], actor));
+    const deviceRows = await this.database.db.select().from(customerDevices)
+      .where(inArray(customerDevices.id, rows.map((row) => row.deviceId)));
+    const deviceById = new Map(deviceRows.map((device) => [device.id, device]));
+
+    return rows.map((row) => this.toCaseView(row, timelineByCase.get(row.id) ?? [], actor, deviceById.get(row.deviceId)));
   }
 
-  private toCaseView(row: typeof serviceCases.$inferSelect, timelineRows: Array<typeof serviceStateEvents.$inferSelect>, actor?: Actor): ServiceCaseView {
+  private toCaseView(row: typeof serviceCases.$inferSelect, timelineRows: Array<typeof serviceStateEvents.$inferSelect>, actor?: Actor, device?: typeof customerDevices.$inferSelect): ServiceCaseView {
     const state = this.value(serviceCaseStates, row.state, 'service case state');
     const allowedNextStates: ServiceCaseState[] = actor?.kind === 'CLIENT'
       ? (state === 'QUOTED' ? ['APPROVED', 'DECLINED'] : [])
       : [...allowedTransitions[state]];
     return {
       ...row,
+      deviceBrand: device?.brand ?? null,
+      deviceModel: device?.model ?? null,
+      deviceStorage: device?.storage ?? null,
+      deviceColor: device?.color ?? null,
+      deviceImei: device?.imei ?? null,
+      devicePurchaseYear: device?.purchaseYear ?? null,
       caseType: this.value(serviceCaseTypes, row.caseType, 'service case type'),
       state,
       ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status'),
