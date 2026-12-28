@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand-deep: #25005B;
-  --color-brand-deep-hover: #1A0042;
+  --color-brand-deep: #2A0172;
+  --color-brand-deep-hover: #210058;
   --color-brand-electric: #6D00D9;
-  --color-brand-magenta: #F50057;
+  --color-brand-magenta: #EA0154;
   --color-brand-lavender: #F7ECFF;
   --color-brand-lavender-strong: #EED9FF;
   --color-ink: #0D0920;
@@ -36,12 +36,12 @@
   --mq-surface-subtle: #FBF8FE;
   --mq-ink: #0D0920;
   --mq-ink-muted: #5C5170;
-  --mq-primary: #25005B;
+  --mq-primary: #2A0172;
   --mq-electric: #6D00D9;
-  --mq-magenta: #F50057;
+  --mq-magenta: #EA0154;
   --mq-cyan: #008A96;
   --mq-border: #E8DEF2;
-  --mq-gradient-cta: linear-gradient(125deg, #6D00D9 0%, #B80097 55%, #F50057 100%);
+  --mq-gradient-cta: linear-gradient(125deg, #2A0172 0%, #8A0BAF 55%, #EA0154 100%);
   --mq-gradient-soft: linear-gradient(145deg, #FFFFFF 0%, #FBF6FF 55%, #F7ECFF 100%);
   --mq-shadow-card: 0 1px 2px rgba(37, 0, 91, 0.04), 0 8px 24px -12px rgba(37, 0, 91, 0.08);
   --mq-shadow-cta: 0 8px 22px -8px rgba(109, 0, 217, 0.45);

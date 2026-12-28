@@ -46,7 +46,7 @@ Aucun token, mot de passe ou clé API ne doit être placé côté navigateur. MM
 
 - **USD uniquement (`$`)** pour l'ensemble des devis, totaux et données fictives.
 - Aucune conversion automatique USD/CDF et aucun équivalent CDF inventé.
-- Logo textuel temporaire **`MONARQUE MOBILE CENTER`** isolé dans `lib/design-tokens.ts` (`LOGO_CONFIG.assetUrl`) pour remplacement immédiat par l'actif officiel.
+- Identité officielle intégrée depuis le kit SVG : logo horizontal dégradé, emblème compact, favicon, icônes PWA et manifeste dans `public/` ; les chemins sont centralisés dans `lib/design-tokens.ts` (`LOGO_CONFIG`).
 
 ---
 
@@ -64,6 +64,7 @@ Sans backend connecté, vous pouvez basculer entre :
 - `components/shell/` — Shell dual-mode (`AppShell`) et `DemoDrawer`
 - `components/ui/` — Design system (`primitives.tsx`, `state-views.tsx`)
 - `components/features/` — `DossierTimeline`, `QuoteCard` (USD + 409), `MessageThread` (idempotence + quarantaine)
+- `public/brand/` — actifs SVG officiels MMC utilisés par le shell responsive
 - `lib/design-tokens.ts` — Tokens exportables, `LOGO_CONFIG`, formateurs USD et dates françaises
 - `lib/types/openapi-v1.ts` — modèles de présentation et registre d'URLs aligné sur l'API
 - `lib/types/api-contract.ts` — raccord compile-time vers `@mmc/api-contract` généré depuis OpenAPI
@@ -87,4 +88,4 @@ Limites explicitement restantes avant production :
 2. **Historique et actions de dossier** : les routes actuelles renvoient le dossier brut. Les timelines et transitions autorisées restent donc vides jusqu'à l'exposition d'une vue enrichie serveur.
 3. **Pièces jointes** : l'upload réel depuis la messagerie est intégré et les fichiers restent en quarantaine jusqu'au scan. Le téléchargement sécurisé, la liste administrative, le nom d'origine et les actions d'autorisation/blocage sont intégrés.
 4. **Résolution SAV** : le client interne crée désormais une résolution serveur puis l'accepte ou la refuse via son identifiant réel. Les boutons restent soumis aux permissions de la session interne et aux transitions métier du serveur.
-5. **Actif logo officiel** et composition avancée des devis admin restent des tâches de finition produit.
+5. **Actif logo officiel** : intégré dans le shell et les métadonnées web ; la composition avancée des devis admin reste une tâche de finition produit.

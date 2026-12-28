@@ -26,12 +26,13 @@ export function BrandLogo({
   compact?: boolean;
   className?: string;
 }) {
-  const content = LOGO_CONFIG.assetUrl ? (
+  const assetUrl = compact ? LOGO_CONFIG.compactAssetUrl : LOGO_CONFIG.assetUrl;
+  const content = assetUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={LOGO_CONFIG.assetUrl}
+      src={assetUrl}
       alt={LOGO_CONFIG.alt}
-      className={cn('h-7 w-auto object-contain', className)}
+      className={cn(compact ? 'h-8 w-8' : 'h-8 w-auto max-w-[220px]', 'object-contain', className)}
       referrerPolicy="no-referrer"
     />
   ) : (
