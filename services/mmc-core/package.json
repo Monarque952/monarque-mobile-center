@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "tsx src/platform/database/migrate.ts",
     "identity:bootstrap": "tsx src/platform/identity/bootstrap-admin.ts",
+    "identity:bootstrap:internal": "tsx src/platform/identity/bootstrap-internal-admin.ts",
     "outbox:process": "tsx src/platform/outbox/process.ts",
     "smtp:verify": "tsx src/platform/notifications/verify-smtp.ts",
     "openapi:export": "tsx src/platform/contracts/export-openapi.ts"

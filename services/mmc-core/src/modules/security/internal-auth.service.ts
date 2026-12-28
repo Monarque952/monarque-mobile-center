@@ -52,6 +52,26 @@ export class InternalAuthService {
     return { id, displayName: input.displayName.trim(), email, emailVerificationRequired: true };
   }
 
+  async bootstrapInternalSuperAdmin(input: { displayName: string; email: string; password: string }): Promise<{ id: string }> {
+    const existing = await this.database.db
+      .select({ accountId: accountRoles.accountId })
+      .from(accountRoles)
+      .where(and(eq(accountRoles.role, 'SUPER_ADMIN'), isNull(accountRoles.revokedAt)))
+      .limit(1);
+    if (existing[0]) throw new ConflictException('A SUPER_ADMIN already exists; bootstrap is refused');
+
+    const email = input.email.trim().toLowerCase();
+    const id = randomUUID();
+    const now = new Date();
+    const passwordHash = await this.hashPassword(input.password);
+    await this.database.db.transaction(async (transaction) => {
+      await transaction.insert(identityAccounts).values({ id, kind: 'STAFF', status: 'ACTIVE', displayName: input.displayName.trim(), email });
+      await transaction.insert(identityCredentials).values({ accountId: id, passwordHash, emailVerifiedAt: now, passwordChangedAt: now });
+      await transaction.insert(accountRoles).values({ accountId: id, role: 'SUPER_ADMIN' });
+    });
+    return { id };
+  }
+
   async login(emailInput: string, password: string): Promise<LoginResult> {
     const email = emailInput.trim().toLowerCase();
     const account = await this.identity.getAccountByEmail(email);
