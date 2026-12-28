@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   FileText,
@@ -52,8 +52,20 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, role, unreadNotifications, toasts, dismissToast, liveApi } = useApp();
+  const router = useRouter();
+  const { user, role, unreadNotifications, toasts, dismissToast, liveApi, authLoading } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const canAccessInternal = !liveApi || user.permissions?.includes('profile:read:any') === true;
+
+  useEffect(() => {
+    if (liveApi && mode === 'admin' && !authLoading && !canAccessInternal) {
+      router.replace('/login');
+    }
+  }, [authLoading, canAccessInternal, liveApi, mode, router]);
+
+  if (liveApi && mode === 'admin' && !authLoading && !canAccessInternal) {
+    return null;
+  }
 
   const clientNav: NavEntry[] = [
     { href: '/', label: 'Tableau de bord', mobileLabel: 'Accueil', icon: Home, matchExact: true },
@@ -141,22 +153,24 @@ export function AppShell({
           })}
 
           <div className="pt-5 mt-5 border-t border-[#E8DEF2] space-y-1">
-            <Link
-              href={mode === 'admin' ? '/' : '/admin'}
-              className="flex items-center gap-2.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#5C5170] hover:bg-white hover:text-[#25005B] transition-colors whitespace-nowrap"
-            >
-              {mode === 'admin' ? (
-                <>
-                  <Home className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
-                  <span>Portail client</span>
-                </>
-              ) : (
-                <>
-                  <LayoutDashboard className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
-                  <span>Console interne</span>
-                </>
-              )}
-            </Link>
+            {mode === 'admin' || canAccessInternal ? (
+              <Link
+                href={mode === 'admin' ? '/' : '/admin'}
+                className="flex items-center gap-2.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#5C5170] hover:bg-white hover:text-[#25005B] transition-colors whitespace-nowrap"
+              >
+                {mode === 'admin' ? (
+                  <>
+                    <Home className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
+                    <span>Portail client</span>
+                  </>
+                ) : (
+                  <>
+                    <LayoutDashboard className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
+                    <span>Console interne</span>
+                  </>
+                )}
+              </Link>
+            ) : null}
             {!liveApi ? (
               <Link
                 href="/demo"
@@ -256,14 +270,16 @@ export function AppShell({
                 );
               })}
               <div className="pt-4 mt-4 border-t border-[#E8DEF2] space-y-1">
-                <Link
-                  href={mode === 'admin' ? '/' : '/admin'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm text-[#5C5170]"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>{mode === 'admin' ? 'Basculer portail client' : 'Basculer console interne'}</span>
-                </Link>
+                {mode === 'admin' || canAccessInternal ? (
+                  <Link
+                    href={mode === 'admin' ? '/' : '/admin'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm text-[#5C5170]"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>{mode === 'admin' ? 'Basculer portail client' : 'Basculer console interne'}</span>
+                  </Link>
+                ) : null}
                 {!liveApi ? (
                   <Link
                     href="/demo"

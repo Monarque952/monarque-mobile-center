@@ -23,7 +23,7 @@ import { Button, StatusLabel, SurfaceCard } from '@/components/ui/primitives';
 import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state-views';
 
 export default function ClientDashboardPage() {
-  const { scenarioTick, setUnreadNotifications, liveApi } = useApp();
+  const { scenarioTick, setUnreadNotifications, liveApi, user } = useApp();
   const [data, setData] = useState<DashboardSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -83,7 +83,7 @@ export default function ClientDashboardPage() {
             actionHref="/interventions/new"
             icon={<Smartphone className="w-6 h-6" />}
           />
-          <QuickAccessFooter liveApi={liveApi} />
+          <QuickAccessFooter liveApi={liveApi} canAccessInternal={!liveApi || user.permissions?.includes('profile:read:any') === true} />
         </div>
       ) : (
         <div className="space-y-8">
@@ -280,14 +280,14 @@ export default function ClientDashboardPage() {
             </div>
           </div>
 
-          <QuickAccessFooter liveApi={liveApi} />
+          <QuickAccessFooter liveApi={liveApi} canAccessInternal={!liveApi || user.permissions?.includes('profile:read:any') === true} />
         </div>
       )}
     </AppShell>
   );
 }
 
-function QuickAccessFooter({ liveApi }: { liveApi: boolean }) {
+function QuickAccessFooter({ liveApi, canAccessInternal }: { liveApi: boolean; canAccessInternal: boolean }) {
   return (
     <div className="pt-4 border-t border-[#E8DEF2] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5C5170]">
       <p>
@@ -304,10 +304,12 @@ function QuickAccessFooter({ liveApi }: { liveApi: boolean }) {
           <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Connexion / Session</span>
         </Link>
-        <Link href="/admin" className="inline-flex items-center gap-1.5 font-medium text-[#6D00D9] hover:underline">
-          <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Console interne</span>
-        </Link>
+        {canAccessInternal ? (
+          <Link href="/admin" className="inline-flex items-center gap-1.5 font-medium text-[#6D00D9] hover:underline">
+            <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Console interne</span>
+          </Link>
+        ) : null}
       </div>
     </div>
   );
