@@ -12,7 +12,7 @@ import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state
 import { MessageThread } from '@/components/features/message-thread';
 
 export default function AdminMessagesPage() {
-  const { scenarioTick, role, setRole } = useApp();
+  const { scenarioTick, role, setRole, liveApi } = useApp();
   const [thread, setThread] = useState<PrivateThread | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -63,20 +63,24 @@ export default function AdminMessagesPage() {
             <option value="">Sélectionner un client</option>
             {clients.map((client) => <option key={client.id} value={client.id}>{client.fullName || client.id}</option>)}
           </select>
-          <Button
-            variant={role === 'technician' ? 'secondary' : 'outline'}
-            size="sm"
-            onClick={() => setRole('technician')}
-          >
-            Tester rôle Technicien
-          </Button>
-          <Button
-            variant={role === 'support' ? 'secondary' : 'outline'}
-            size="sm"
-            onClick={() => setRole('support')}
-          >
-            Tester rôle Support
-          </Button>
+          {!liveApi ? (
+            <>
+              <Button
+                variant={role === 'technician' ? 'secondary' : 'outline'}
+                size="sm"
+                onClick={() => setRole('technician')}
+              >
+                Tester rôle Technicien
+              </Button>
+              <Button
+                variant={role === 'support' ? 'secondary' : 'outline'}
+                size="sm"
+                onClick={() => setRole('support')}
+              >
+                Tester rôle Support
+              </Button>
+            </>
+          ) : null}
         </div>
       }
     >

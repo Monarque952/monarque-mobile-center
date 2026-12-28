@@ -52,7 +52,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, role, unreadNotifications, toasts, dismissToast } = useApp();
+  const { user, role, unreadNotifications, toasts, dismissToast, liveApi } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const clientNav: NavEntry[] = [
@@ -157,13 +157,15 @@ export function AppShell({
                 </>
               )}
             </Link>
-            <Link
-              href="/demo"
-              className="flex items-center gap-2.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#5C5170] hover:bg-white hover:text-[#25005B] transition-colors whitespace-nowrap"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
-              <span>Centre /demo</span>
-            </Link>
+            {!liveApi ? (
+              <Link
+                href="/demo"
+                className="flex items-center gap-2.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#5C5170] hover:bg-white hover:text-[#25005B] transition-colors whitespace-nowrap"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#7A6E8F]" aria-hidden="true" />
+                <span>Centre /demo</span>
+              </Link>
+            ) : null}
             <Link
               href="/login"
               className="flex items-center gap-2.5 min-h-[40px] px-3 rounded-xl text-xs font-medium text-[#5C5170] hover:bg-white hover:text-[#25005B] transition-colors whitespace-nowrap"
@@ -262,14 +264,16 @@ export function AppShell({
                   <LayoutDashboard className="w-4 h-4" />
                   <span>{mode === 'admin' ? 'Basculer portail client' : 'Basculer console interne'}</span>
                 </Link>
-                <Link
-                  href="/demo"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm text-[#5C5170]"
-                >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  <span>Centre /demo</span>
-                </Link>
+                {!liveApi ? (
+                  <Link
+                    href="/demo"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm text-[#5C5170]"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                    <span>Centre /demo</span>
+                  </Link>
+                ) : null}
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
@@ -355,7 +359,7 @@ export function AppShell({
         })}
       </nav>
 
-      <DemoDrawer />
+      {!liveApi ? <DemoDrawer /> : null}
       <ToastLiveRegion toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

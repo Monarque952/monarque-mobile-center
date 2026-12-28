@@ -23,7 +23,7 @@ import { Button, StatusLabel, SurfaceCard } from '@/components/ui/primitives';
 import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state-views';
 
 export default function ClientDashboardPage() {
-  const { scenarioTick, setUnreadNotifications } = useApp();
+  const { scenarioTick, setUnreadNotifications, liveApi } = useApp();
   const [data, setData] = useState<DashboardSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -83,7 +83,7 @@ export default function ClientDashboardPage() {
             actionHref="/interventions/new"
             icon={<Smartphone className="w-6 h-6" />}
           />
-          <QuickAccessFooter />
+          <QuickAccessFooter liveApi={liveApi} />
         </div>
       ) : (
         <div className="space-y-8">
@@ -280,18 +280,20 @@ export default function ClientDashboardPage() {
             </div>
           </div>
 
-          <QuickAccessFooter />
+          <QuickAccessFooter liveApi={liveApi} />
         </div>
       )}
     </AppShell>
   );
 }
 
-function QuickAccessFooter() {
+function QuickAccessFooter({ liveApi }: { liveApi: boolean }) {
   return (
     <div className="pt-4 border-t border-[#E8DEF2] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5C5170]">
       <p>
-        Session pré-connectée en mode démonstration · Montants affichés exclusivement en USD.
+        {liveApi
+          ? 'Session sécurisée par l’API · Montants affichés exclusivement en USD.'
+          : 'Session pré-connectée en mode démonstration · Montants affichés exclusivement en USD.'}
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Link href="/messages" className="inline-flex items-center gap-1.5 font-medium text-[#25005B] hover:underline">

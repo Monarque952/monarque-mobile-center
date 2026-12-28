@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/state-views';
 
 export default function WarrantyPage() {
-  const { scenarioTick, announce } = useApp();
+  const { scenarioTick, announce, liveApi } = useApp();
   const [claims, setClaims] = useState<WarrantyClaim[]>([]);
   const [dossiers, setDossiers] = useState<DossierRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,15 +255,17 @@ export default function WarrantyPage() {
                   placeholder="Décrivez précisément le défaut constaté après intervention..."
                 />
               </div>
-              <div>
-                <FieldLabel htmlFor="war-file">Nom de la preuve jointe (simulation)</FieldLabel>
-                <TextInput
-                  id="war-file"
-                  value={evidenceFileName}
-                  onChange={(e) => setEvidenceFileName(e.target.value)}
-                  placeholder="ex. photo-ecran-apres-reparation.jpg"
-                />
-              </div>
+              {!liveApi ? (
+                <div>
+                  <FieldLabel htmlFor="war-file">Nom de la preuve (démo uniquement)</FieldLabel>
+                  <TextInput
+                    id="war-file"
+                    value={evidenceFileName}
+                    onChange={(e) => setEvidenceFileName(e.target.value)}
+                    placeholder="ex. photo-ecran-apres-reparation.jpg"
+                  />
+                </div>
+              ) : null}
               <div className="flex justify-end gap-2.5 pt-2">
                 <Button variant="outline" onClick={() => setFormOpen(false)}>
                   Annuler
