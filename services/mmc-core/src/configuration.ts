@@ -1,5 +1,5 @@
 export function validateConfiguration(config: Record<string, unknown>): Record<string, unknown> {
-  for (const key of ['DATABASE_URL', 'OIDC_ISSUER', 'OIDC_JWKS_URL', 'OIDC_AUDIENCE']) {
+  for (const key of ['DATABASE_URL']) {
     if (!config[key]) throw new Error(`${key} is required`);
   }
 

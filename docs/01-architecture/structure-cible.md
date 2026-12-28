@@ -43,7 +43,7 @@ monarque-mobile-center/
 - Monorepo backend d'abord, avec `services/mmc-core` comme déployable principal.
 - Node.js 26 LTS, TypeScript strict, NestJS 12.x et `NodeAdapter`.
 - PostgreSQL 18, Drizzle et migrations SQL versionnées.
-- OIDC/Keycloak pour l'identité externe ; autorisations canoniques dans MMC.
+- Module d'identité interne MMC ; aucune dépendance à un fournisseur d'identité ou microservice externe.
 - Outbox PostgreSQL et worker interne avant tout broker externe.
 - S3 privé/MinIO et médias en quarantaine avant distribution.
 - Frontends et Medusa intégrés uniquement après la porte de sortie backend.

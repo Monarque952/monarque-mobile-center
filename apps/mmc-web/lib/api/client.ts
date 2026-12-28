@@ -52,13 +52,14 @@ export const authApi = {
   },
   login(email: string, password: string, demoRole?: UserRole): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.login(email, demoRole);
-    void email;
-    void password;
-    throw new Error('La connexion est gérée par le fournisseur d’identité ; aucun endpoint de login n’est exposé par MMC API.');
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.authLogin, {
+      method: 'POST',
+      body: { email, password },
+    }).then(() => authApi.getSession());
   },
   logout(): Promise<void> {
     if (shouldUseMocks()) return Promise.resolve();
-    return Promise.resolve();
+    return httpRequest(OPENAPI_V1_ENDPOINTS.authLogout, { method: 'POST' }).then(() => undefined);
   },
 };
 

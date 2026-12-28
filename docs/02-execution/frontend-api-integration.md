@@ -22,7 +22,7 @@ Le frontend ne déduit jamais une permission, un prix, une éligibilité, une tr
 
 ## Blocages assumés
 
-Le backend actuel ne propose pas encore de login ni de cookie de session. Il exige un bearer token, mais aucun token ne doit être embarqué dans le bundle ou stocké par le frontend. Le mode réel reste donc non activé tant qu'un échange serveur sécurisé avec l'IdP n'est pas livré.
+Le backend MMC possède maintenant son propre module d'identité : inscription, connexion, cookie de session HttpOnly, révocation et logout. Aucun token bearer ni fournisseur d'identité externe n'est requis par le frontend. Restent la vérification email, la réinitialisation du mot de passe, le MFA et le rate limiting distribué.
 
 Les réponses de dossiers n'exposent pas encore la timeline, les actions autorisées ni les diagnostics dans la même vue. Le frontend ne les invente pas. Les devis et diagnostics sont chargés par routes dédiées lorsque l'écran le demande.
 

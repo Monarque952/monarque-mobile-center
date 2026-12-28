@@ -4,9 +4,6 @@ import { validateConfiguration } from '../src/configuration.js';
 
 const valid = {
   DATABASE_URL: 'postgresql://mmc:mmc@localhost:5432/mmc',
-  OIDC_ISSUER: 'https://identity.example.invalid/realms/mmc',
-  OIDC_JWKS_URL: 'https://identity.example.invalid/realms/mmc/protocol/openid-connect/certs',
-  OIDC_AUDIENCE: 'mmc-api',
 };
 
 describe('runtime configuration guard', () => {

@@ -1,4 +1,4 @@
-import { check, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const mmcSchema = pgSchema('mmc');
@@ -18,7 +18,9 @@ export const identityAccounts = mmcSchema.table('identity_accounts', {
   phone: text('phone'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
+}, (table) => ({
+  emailUnique: uniqueIndex('identity_accounts_email_unique').on(table.email),
+}));
 
 export const identitySubjects = mmcSchema.table('identity_subjects', {
   issuer: text('issuer').notNull(),
@@ -51,6 +53,30 @@ export const accountDelegations = mmcSchema.table('account_delegations', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const identityCredentials = mmcSchema.table('identity_credentials', {
+  accountId: text('account_id').primaryKey().references(() => identityAccounts.id),
+  passwordHash: text('password_hash').notNull(),
+  emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+  failedLoginCount: integer('failed_login_count').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
+  passwordChangedAt: timestamp('password_changed_at', { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const authSessions = mmcSchema.table('auth_sessions', {
+  id: text('id').primaryKey(),
+  accountId: text('account_id').notNull().references(() => identityAccounts.id),
+  tokenHash: text('token_hash').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).defaultNow().notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  tokenUnique: uniqueIndex('auth_sessions_token_hash_unique').on(table.tokenHash),
+  accountIndex: index('auth_sessions_account_id_idx').on(table.accountId),
+}));
 
 export const auditEvents = mmcSchema.table('audit_events', {
   id: text('id').primaryKey(),

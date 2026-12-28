@@ -20,9 +20,6 @@ try {
   if (-not $ready) { throw 'Local PostgreSQL did not become ready within 60 seconds.' }
 
   $env:DATABASE_URL = 'postgresql://mmc:mmc@localhost:5432/mmc'
-  $env:OIDC_ISSUER = 'https://identity.example.invalid/realms/mmc'
-  $env:OIDC_JWKS_URL = 'https://identity.example.invalid/realms/mmc/protocol/openid-connect/certs'
-  $env:OIDC_AUDIENCE = 'mmc-api'
   Invoke-Checked 'pnpm' @('backend:migrate')
   Invoke-Checked 'pnpm' @('backend:openapi:export')
   Invoke-Checked 'pnpm' @('backend:openapi:validate')

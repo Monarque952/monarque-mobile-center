@@ -3,9 +3,6 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.env.DATABASE_URL ??= 'postgresql://mmc:mmc@localhost:5432/mmc';
-process.env.OIDC_ISSUER ??= 'https://identity.example.invalid/realms/mmc';
-process.env.OIDC_JWKS_URL ??= 'https://identity.example.invalid/realms/mmc/protocol/openid-connect/certs';
-process.env.OIDC_AUDIENCE ??= 'mmc-api';
 process.env.OPENAPI_ENABLED = 'false';
 
 const { NestFactory } = await import('@nestjs/core');
@@ -21,7 +18,6 @@ try {
     .setTitle('MMC Core API')
     .setDescription('Versioned Full API services-first contract')
     .setVersion('1.0.0')
-    .addBearerAuth()
     .build());
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
