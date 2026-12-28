@@ -98,8 +98,8 @@ export default function AdminMessagesPage() {
         <MessageThread
           key={`${thread.id}-${role}-${scenarioTick}`}
           thread={thread}
-          onSendMessage={(body, idempotencyKey, attachmentName, simulateFail) =>
-            messagesApi.send(body, idempotencyKey, attachmentName, simulateFail, 'support', clientId)
+          onSendMessage={(body, idempotencyKey, attachment, simulateFail) =>
+            messagesApi.send(body, idempotencyKey, attachment, simulateFail, 'support', clientId)
           }
         />
       )}

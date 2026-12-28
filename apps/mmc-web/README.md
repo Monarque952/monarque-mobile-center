@@ -77,14 +77,14 @@ Sans backend connecté, vous pouvez basculer entre :
 
 La couche `lib/api/normalizers.ts` adapte les DTO réels `/v1` vers les modèles de présentation sans fabriquer de droits, prix ou transitions. Le contrôle `pnpm frontend:contract:check` vérifie la présence des routes principales dans l'OpenAPI et interdit les anciennes routes fictives.
 
-En mode réel (`NEXT_PUBLIC_API_BASE_URL` renseignée et `NEXT_PUBLIC_USE_MOCKS="false"`), le provider restaure la session par cookie HttpOnly au démarrage, la connexion exige le mot de passe réel et l'inscription client est disponible depuis `/login`. Les actions de vérification e-mail et de réinitialisation de mot de passe sont exposées par `authApi` pour les écrans de confirmation à brancher au lien reçu par e-mail. Aucun token ou secret n'est stocké dans le navigateur.
+En mode réel (`NEXT_PUBLIC_API_BASE_URL` renseignée et `NEXT_PUBLIC_USE_MOCKS="false"`), le provider restaure la session par cookie HttpOnly au démarrage, la connexion exige le mot de passe réel et l'inscription client est disponible depuis `/login`. Les actions de vérification e-mail et de réinitialisation de mot de passe sont disponibles dans l'écran `/auth-actions`. Aucun token ou secret n'est stocké dans le navigateur.
 
 Le shell masque automatiquement les contrôles `/demo`, les boutons de changement de rôle et les libellés de session fictive lorsque le mode réel est actif. Les deux expériences restent ainsi distinctes : démo isolée pour les scénarios UI, API réelle pour l’utilisation métier.
 
 Limites explicitement restantes avant production :
 
-1. **Authentification réelle** : inscription, connexion, restauration de session, logout et révocation sont intégrés. Les écrans de saisie du token de vérification e-mail et de réinitialisation de mot de passe restent une finition UI ; leurs appels API sont déjà disponibles dans la façade. Le MFA n'est pas dans le périmètre V1.
+1. **Authentification réelle** : inscription, connexion, restauration de session, logout, révocation, vérification e-mail et réinitialisation sont intégrés. Le MFA n'est pas dans le périmètre V1.
 2. **Historique et actions de dossier** : les routes actuelles renvoient le dossier brut. Les timelines et transitions autorisées restent donc vides jusqu'à l'exposition d'une vue enrichie serveur.
-3. **Pièces jointes** : l'upload et le scan existent côté API, mais il n'existe pas encore de route client de listing/téléchargement. Aucun fichier n'est simulé en mode réel.
+3. **Pièces jointes** : l'upload réel depuis la messagerie est intégré et les fichiers restent en quarantaine jusqu'au scan. Le téléchargement sécurisé et la liste administrative des pièces jointes restent à exposer dans l'interface.
 4. **Résolution SAV** : le client interne crée désormais une résolution serveur puis l'accepte ou la refuse via son identifiant réel. Les boutons restent soumis aux permissions de la session interne et aux transitions métier du serveur.
 5. **Actif logo officiel** et composition avancée des devis admin restent des tâches de finition produit.

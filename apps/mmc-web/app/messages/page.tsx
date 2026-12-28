@@ -55,8 +55,8 @@ export default function MessagesPage() {
         <MessageThread
           key={`${thread.id}-${scenarioTick}`}
           thread={thread}
-          onSendMessage={(body, idempotencyKey, attachmentName, simulateFail) =>
-            messagesApi.send(body, idempotencyKey, attachmentName, simulateFail)
+          onSendMessage={(body, idempotencyKey, attachment, simulateFail) =>
+            messagesApi.send(body, idempotencyKey, attachment, simulateFail)
           }
         />
       )}
