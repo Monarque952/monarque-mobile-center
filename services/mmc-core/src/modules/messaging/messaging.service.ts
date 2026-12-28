@@ -56,16 +56,16 @@ export class MessagingService {
     return this.sendMessage(actor, conversation.id, input);
   }
 
-  async uploadOwnAttachment(actor: Actor, mimeType: string, contentBase64: string) {
+  async uploadOwnAttachment(actor: Actor, mimeType: string, fileName: string, contentBase64: string) {
     const conversation = await this.getOrCreateConversation(actor.id);
-    return this.uploadAttachment(actor, conversation.id, mimeType, contentBase64);
+    return this.uploadAttachment(actor, conversation.id, mimeType, fileName, contentBase64);
   }
 
-  async uploadStaffAttachment(actor: Actor, clientAccountId: string, mimeType: string, contentBase64: string) {
+  async uploadStaffAttachment(actor: Actor, clientAccountId: string, mimeType: string, fileName: string, contentBase64: string) {
     this.authorization.requireMessagingStaff(actor);
     const conversation = await this.findConversation(clientAccountId);
     if (!conversation) throw new NotFoundException('Conversation not found');
-    return this.uploadAttachment(actor, conversation.id, mimeType, contentBase64);
+    return this.uploadAttachment(actor, conversation.id, mimeType, fileName, contentBase64);
   }
 
   async downloadOwnAttachment(actor: Actor, attachmentId: string): Promise<StreamableFile> {
@@ -84,7 +84,6 @@ export class MessagingService {
     const rows = await this.database.db.select().from(attachments).orderBy(asc(attachments.createdAt));
     return rows.map((row) => ({
       ...this.attachmentView(row),
-      fileName: row.id,
       senderName: 'Conversation client',
     }));
   }
@@ -159,10 +158,12 @@ export class MessagingService {
     return this.messageWithAttachments(created);
   }
 
-  private async uploadAttachment(actor: Actor, conversationId: string, mimeType: string, contentBase64: string) {
+  private async uploadAttachment(actor: Actor, conversationId: string, mimeType: string, fileName: string, contentBase64: string) {
     const conversation = await this.getConversation(conversationId);
     this.authorization.requireConversationAccess(actor, conversation.clientAccountId);
     if (!allowedMimeTypes.has(mimeType)) throw new ConflictException('MIME type is not allowed');
+    const normalizedFileName = fileName.trim();
+    if (!normalizedFileName || normalizedFileName.length > 255 || normalizedFileName.includes('/') || normalizedFileName.includes('\\')) throw new ConflictException('Attachment file name is invalid');
     if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(contentBase64)) throw new ConflictException('Invalid base64 attachment');
     let content: Buffer;
     try { content = Buffer.from(contentBase64, 'base64'); } catch { throw new ConflictException('Invalid base64 attachment'); }
@@ -171,9 +172,9 @@ export class MessagingService {
     const objectKey = `${randomUUID()}.bin`;
     const sha256 = createHash('sha256').update(content).digest('hex');
     await this.storage.put(objectKey, content);
-    await this.database.db.insert(attachments).values({ id, conversationId, objectKey, mimeType, byteSize: content.length, sha256, scanStatus: 'QUARANTINED' });
+    await this.database.db.insert(attachments).values({ id, conversationId, objectKey, fileName: normalizedFileName, mimeType, byteSize: content.length, sha256, scanStatus: 'QUARANTINED' });
     await this.audit.record({ actorAccountId: actor.id, action: 'ATTACHMENT_UPLOADED', subjectType: 'attachment', subjectId: id, outcome: 'SUCCESS', metadata: { conversationId, mimeType, byteSize: content.length, sha256 } });
-    return { id, mimeType, byteSize: content.length, sha256, scanStatus: 'QUARANTINED' as const };
+    return { id, fileName: normalizedFileName, mimeType, byteSize: content.length, sha256, scanStatus: 'QUARANTINED' as const };
   }
 
   private async getAttachmentForActor(actor: Actor, attachmentId: string) {
@@ -215,7 +216,7 @@ export class MessagingService {
   }
 
   private attachmentView(row: typeof attachments.$inferSelect): AttachmentView {
-    return { id: row.id, messageId: row.messageId, mimeType: row.mimeType, byteSize: row.byteSize, sha256: row.sha256, scanStatus: this.value(attachmentScanStatuses, row.scanStatus, 'attachment scan status'), createdAt: row.createdAt, scannedAt: row.scannedAt };
+    return { id: row.id, messageId: row.messageId, fileName: row.fileName, mimeType: row.mimeType, byteSize: row.byteSize, sha256: row.sha256, scanStatus: this.value(attachmentScanStatuses, row.scanStatus, 'attachment scan status'), createdAt: row.createdAt, scannedAt: row.scannedAt };
   }
 
   private value<const T extends readonly string[]>(values: T, value: string, label: string): T[number] {

@@ -306,7 +306,7 @@ export const messagesApi = {
       : OPENAPI_V1_ENDPOINTS.messageAttachments;
     return httpRequest<{ id: string; scanStatus: string }>(endpoint, {
       method: 'POST',
-      body: { mimeType: file.type, contentBase64: btoa(binary) },
+      body: { mimeType: file.type, fileName: file.name, contentBase64: btoa(binary) },
     });
   },
   async downloadAttachment(id: string, scope: 'client' | 'support' = 'client'): Promise<Blob> {

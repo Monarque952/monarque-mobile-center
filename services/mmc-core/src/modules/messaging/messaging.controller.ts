@@ -27,7 +27,7 @@ export class MessagingController {
 
   @Post('attachments')
   uploadAttachment(@CurrentActor() actor: Actor, @Body() body: UploadAttachmentDto) {
-    return this.messaging.uploadOwnAttachment(actor, body.mimeType, body.contentBase64);
+    return this.messaging.uploadOwnAttachment(actor, body.mimeType, body.fileName, body.contentBase64);
   }
 
   @Get('attachments/:attachmentId')

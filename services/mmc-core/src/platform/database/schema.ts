@@ -215,6 +215,7 @@ export const attachments = mmcSchema.table('attachments', {
   conversationId: text('conversation_id').notNull().references(() => conversations.id),
   messageId: text('message_id').references(() => messages.id),
   objectKey: text('object_key').notNull().unique(),
+  fileName: text('file_name').notNull().default('attachment'),
   mimeType: text('mime_type').notNull(),
   byteSize: integer('byte_size').notNull(),
   sha256: text('sha256').notNull(),

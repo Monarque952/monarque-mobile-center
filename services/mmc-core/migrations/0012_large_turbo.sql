@@ -1,0 +1,1 @@
+ALTER TABLE "mmc"."attachments" ADD COLUMN "file_name" text DEFAULT 'attachment' NOT NULL;
