@@ -8,6 +8,8 @@ Cette checklist prépare le premier déploiement contrôlé de MMC Core et MMC W
 - accès VPS : utiliser l'alias SSH local `ssh kit-service` au moment du déploiement ;
 - aucune clé privée, sortie SSH ou secret ne doit être ajoutée au dépôt ou copiée dans le rapport.
 
+Les fichiers de déploiement versionnés sont `deploy/mmc/docker-compose.production.yml` et `deploy/mmc/nginx.mmc.monarquegrp.com.conf`. Le fichier `/opt/mmc/.env.production` reste uniquement sur le VPS.
+
 ## API MMC Core
 
 Variables obligatoires en production :
