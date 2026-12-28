@@ -63,6 +63,9 @@ describe('devices and service cases integration', () => {
     assert.equal(created.statusCode, 201);
     caseId = created.json().id;
     assert.equal(created.json().state, 'REQUESTED');
+    assert.deepEqual(created.json().allowedNextStates, ['AWAITING_RECEPTION']);
+    assert.equal(created.json().timeline.length, 1);
+    assert.equal(created.json().timeline[0].toState, 'REQUESTED');
 
     const updatedCase = await app.inject({ method: 'PATCH', url: `/v1/service-cases/${caseId}`, body: { title: 'Updated screen issue' } });
     assert.equal(updatedCase.statusCode, 200);
@@ -85,6 +88,8 @@ describe('devices and service cases integration', () => {
     currentActor = admin;
     const awaitingReception = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'AWAITING_RECEPTION' } });
     assert.equal(awaitingReception.statusCode, 201);
+    assert.deepEqual(awaitingReception.json().allowedNextStates, ['RECEIVED']);
+    assert.equal(awaitingReception.json().timeline.at(-1).toState, 'AWAITING_RECEPTION');
     const missingEvidence = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'RECEIVED' } });
     assert.equal(missingEvidence.statusCode, 400);
     const received = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'RECEIVED', evidenceRef: 'deposit-proof-test' } });

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../../platform/database/database.service.js';
 import {
@@ -124,7 +124,7 @@ export class ServiceCaseService {
       : actor.roles.includes('TECHNICIAN')
         ? await this.database.db.select().from(serviceCases).where(eq(serviceCases.assignedTechnicianId, actor.id))
         : await this.database.db.select().from(serviceCases).where(eq(serviceCases.customerAccountId, actor.id));
-    return rows.map((row) => this.caseView(row));
+    return this.caseViews(rows);
   }
 
   async getCaseForActor(actor: Actor, caseId: string): Promise<ServiceCaseView> {
@@ -235,8 +235,40 @@ export class ServiceCaseService {
     return { id: row.id, ownerAccountId: row.ownerAccountId, category: this.value(deviceCategories, row.category, 'device category'), brand: row.brand, model: row.model, serialNumber: row.serialNumber, imei: row.imei, description: row.description, createdAt: row.createdAt, updatedAt: row.updatedAt };
   }
 
-  private caseView(row: typeof serviceCases.$inferSelect): ServiceCaseView {
-    return { ...row, caseType: this.value(serviceCaseTypes, row.caseType, 'service case type'), state: this.value(serviceCaseStates, row.state, 'service case state'), ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status') };
+  private async caseView(row: typeof serviceCases.$inferSelect): Promise<ServiceCaseView> {
+    const views = await this.caseViews([row]);
+    return views[0]!;
+  }
+
+  private async caseViews(rows: Array<typeof serviceCases.$inferSelect>): Promise<ServiceCaseView[]> {
+    if (rows.length === 0) return [];
+    const timelineRows = await this.database.db.select().from(serviceStateEvents)
+      .where(inArray(serviceStateEvents.caseId, rows.map((row) => row.id)))
+      .orderBy(asc(serviceStateEvents.createdAt));
+    const timelineByCase = new Map<string, typeof timelineRows>();
+    for (const event of timelineRows) {
+      const events = timelineByCase.get(event.caseId) ?? [];
+      events.push(event);
+      timelineByCase.set(event.caseId, events);
+    }
+
+    return rows.map((row) => this.toCaseView(row, timelineByCase.get(row.id) ?? []));
+  }
+
+  private toCaseView(row: typeof serviceCases.$inferSelect, timelineRows: Array<typeof serviceStateEvents.$inferSelect>): ServiceCaseView {
+    const state = this.value(serviceCaseStates, row.state, 'service case state');
+    return {
+      ...row,
+      caseType: this.value(serviceCaseTypes, row.caseType, 'service case type'),
+      state,
+      ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status'),
+      allowedNextStates: [...allowedTransitions[state]],
+      timeline: timelineRows.map((event) => ({
+        ...event,
+        fromState: event.fromState === null ? null : this.value(serviceCaseStates, event.fromState, 'service case timeline source state'),
+        toState: this.value(serviceCaseStates, event.toState, 'service case timeline target state'),
+      })),
+    };
   }
 
   private value<const T extends readonly string[]>(values: T, value: string, label: string): T[number] {
