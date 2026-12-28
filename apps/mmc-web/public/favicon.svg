@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="logo-title logo-desc" viewBox="18 200 522 559" width="64" height="64">
+  <title id="logo-title">MonarQue Mobile Center — Emblème seul — Violet et rose · aplats</title>
+  <desc id="logo-desc">Vente, réparation et solutions mobiles. Tracés vectoriels autonomes, sans image incorporée ni police requise.</desc>
+  <g id="icon-layer">
+    <path id="phone" d="M108 305 V289 C108 251 137.5 220.3 176 220.3 H383.5 C422.5 220.3 450.5 249.8 450.5 288.5 V305 L415.7 327 L416.9 291 C417.6 271.7 405.3 258.4 386 258.4 H174 C156.2 258.4 142.7 272.5 143.2 290.7 L144 327 Z" fill="#2A0172" fill-rule="evenodd"/>
+    <path id="speaker" d="M245 278 H313 C319.1 278 324 282.9 324 289 C324 295.1 319.1 300 313 300 H245 C238.9 300 234 295.1 234 289 C234 282.9 238.9 278 245 278 Z" fill="#2A0172" fill-rule="evenodd"/>
+    <path id="body-silhouette" d="M38.1 358.6 L107 316.7 L278.3 434 L450.7 316.7 L519.7 358.6 V575 C519.7 597.6 510.1 612.2 491 624.7 L301 739.2 V684.1 L461 586.8 V399.1 L278.3 525.7 L97 399.3 V585.8 L256 683.9 V739.2 L67 624.6 C47.8 612.7 38.1 597.9 38.1 575 Z" fill="#2A0172"/>
+    <path id="inner-left" d="M108 434.5 L164 470.7 V613 L108 579.8 Z" fill="#2A0172" fill-rule="evenodd"/>
+    <path id="inner-right" d="M449.7 434.3 V579.7 L393 613.1 V471 Z" fill="#2A0172" fill-rule="evenodd"/>
+    <path id="capsule" d="M278.7 568.5 C291 568.5 301 578.5 301 590.8 V658.3 C301 670.6 291 680.6 278.7 680.6 C266.4 680.6 256.4 670.6 256.4 658.3 V590.8 C256.4 578.5 266.4 568.5 278.7 568.5 Z" fill="#EA0154" fill-rule="evenodd"/>
+  </g>
+</svg>

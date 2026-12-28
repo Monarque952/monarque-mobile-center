@@ -1,0 +1,182 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="logo-title logo-desc" viewBox="0 0 600 600" width="600" height="600">
+  <title id="logo-title">MonarQue Mobile Center — Emblème seul — Dégradés de référence</title>
+  <desc id="logo-desc">Vente, réparation et solutions mobiles. Tracés vectoriels autonomes, sans image incorporée ni police requise.</desc>
+  <defs>
+    <linearGradient id="g-phone" gradientUnits="userSpaceOnUse" x1="354.828" y1="377.745" x2="235.628" y2="177.791">
+      <stop offset="0.0" stop-color="#290174"/>
+      <stop offset="0.125" stop-color="#2b0175"/>
+      <stop offset="0.25" stop-color="#2c0178"/>
+      <stop offset="0.375" stop-color="#2e017b"/>
+      <stop offset="0.5" stop-color="#2f017e"/>
+      <stop offset="0.625" stop-color="#300181"/>
+      <stop offset="0.75" stop-color="#320183"/>
+      <stop offset="0.875" stop-color="#330185"/>
+      <stop offset="1.0" stop-color="#340185"/>
+    </linearGradient>
+    <linearGradient id="g-speaker" gradientUnits="userSpaceOnUse" x1="309.837" y1="269.864" x2="248.315" y2="308.949">
+      <stop offset="0.0" stop-color="#26006e"/>
+      <stop offset="0.125" stop-color="#25006d"/>
+      <stop offset="0.25" stop-color="#24016c"/>
+      <stop offset="0.375" stop-color="#25016c"/>
+      <stop offset="0.5" stop-color="#25016d"/>
+      <stop offset="0.625" stop-color="#26016e"/>
+      <stop offset="0.75" stop-color="#26016e"/>
+      <stop offset="0.875" stop-color="#25006e"/>
+      <stop offset="1.0" stop-color="#24006c"/>
+    </linearGradient>
+    <linearGradient id="g-outer-left" gradientUnits="userSpaceOnUse" x1="88.529" y1="637.259" x2="47.06" y2="365.803">
+      <stop offset="0.0" stop-color="#4104a6"/>
+      <stop offset="0.125" stop-color="#490ab3"/>
+      <stop offset="0.25" stop-color="#510fc1"/>
+      <stop offset="0.375" stop-color="#5913cf"/>
+      <stop offset="0.5" stop-color="#6117dd"/>
+      <stop offset="0.625" stop-color="#681be9"/>
+      <stop offset="0.75" stop-color="#6e1df3"/>
+      <stop offset="0.875" stop-color="#731ffa"/>
+      <stop offset="1.0" stop-color="#7720fd"/>
+    </linearGradient>
+    <linearGradient id="g-lower-left" gradientUnits="userSpaceOnUse" x1="259.932" y1="673.94" x2="94.046" y2="653.242">
+      <stop offset="0.0" stop-color="#2e0079"/>
+      <stop offset="0.125" stop-color="#37048b"/>
+      <stop offset="0.25" stop-color="#4209a0"/>
+      <stop offset="0.375" stop-color="#4c0eb5"/>
+      <stop offset="0.5" stop-color="#5613ca"/>
+      <stop offset="0.625" stop-color="#5f19de"/>
+      <stop offset="0.75" stop-color="#681eee"/>
+      <stop offset="0.875" stop-color="#7022f9"/>
+      <stop offset="1.0" stop-color="#7626fe"/>
+    </linearGradient>
+    <linearGradient id="g-inner-left" gradientUnits="userSpaceOnUse" x1="176.752" y1="496.466" x2="95.258" y2="554.133">
+      <stop offset="0.0" stop-color="#280171"/>
+      <stop offset="0.125" stop-color="#290175"/>
+      <stop offset="0.25" stop-color="#2a0176"/>
+      <stop offset="0.375" stop-color="#2a0177"/>
+      <stop offset="0.5" stop-color="#2a0178"/>
+      <stop offset="0.625" stop-color="#2b0178"/>
+      <stop offset="0.75" stop-color="#2b0179"/>
+      <stop offset="0.875" stop-color="#2c017b"/>
+      <stop offset="1.0" stop-color="#2d017e"/>
+    </linearGradient>
+    <linearGradient id="g-fold-left-dark" gradientUnits="userSpaceOnUse" x1="134.946" y1="508.187" x2="139.747" y2="323.338">
+      <stop offset="0.0" stop-color="#350289"/>
+      <stop offset="0.125" stop-color="#37028c"/>
+      <stop offset="0.25" stop-color="#39028f"/>
+      <stop offset="0.375" stop-color="#3a0191"/>
+      <stop offset="0.5" stop-color="#3a0193"/>
+      <stop offset="0.625" stop-color="#3a0194"/>
+      <stop offset="0.75" stop-color="#3a0194"/>
+      <stop offset="0.875" stop-color="#3a0193"/>
+      <stop offset="1.0" stop-color="#3b0291"/>
+    </linearGradient>
+    <linearGradient id="g-fold-left-light" gradientUnits="userSpaceOnUse" x1="266.434" y1="413.464" x2="163.786" y2="449.407">
+      <stop offset="0.0" stop-color="#5e17de"/>
+      <stop offset="0.125" stop-color="#6119e5"/>
+      <stop offset="0.25" stop-color="#661cec"/>
+      <stop offset="0.375" stop-color="#6b1ff3"/>
+      <stop offset="0.5" stop-color="#6f22f8"/>
+      <stop offset="0.625" stop-color="#7425fc"/>
+      <stop offset="0.75" stop-color="#7726fd"/>
+      <stop offset="0.875" stop-color="#7926fc"/>
+      <stop offset="1.0" stop-color="#7a25f7"/>
+    </linearGradient>
+    <linearGradient id="g-fold-right-light" gradientUnits="userSpaceOnUse" x1="264.906" y1="445.292" x2="451.95" y2="399.077">
+      <stop offset="0.0" stop-color="#320088"/>
+      <stop offset="0.125" stop-color="#3c0695"/>
+      <stop offset="0.25" stop-color="#460ba7"/>
+      <stop offset="0.375" stop-color="#5111bb"/>
+      <stop offset="0.5" stop-color="#5b17d0"/>
+      <stop offset="0.625" stop-color="#651de4"/>
+      <stop offset="0.75" stop-color="#6e22f4"/>
+      <stop offset="0.875" stop-color="#7627ff"/>
+      <stop offset="1.0" stop-color="#7e2cff"/>
+    </linearGradient>
+    <linearGradient id="g-fold-right-mid" gradientUnits="userSpaceOnUse" x1="278.042" y1="450.524" x2="467.45" y2="391.243">
+      <stop offset="0.0" stop-color="#260072"/>
+      <stop offset="0.125" stop-color="#2f017d"/>
+      <stop offset="0.25" stop-color="#38058d"/>
+      <stop offset="0.375" stop-color="#4209a0"/>
+      <stop offset="0.5" stop-color="#4b0db5"/>
+      <stop offset="0.625" stop-color="#5513ca"/>
+      <stop offset="0.75" stop-color="#6019df"/>
+      <stop offset="0.875" stop-color="#6b21f3"/>
+      <stop offset="1.0" stop-color="#782aff"/>
+    </linearGradient>
+    <linearGradient id="g-fold-right-dark" gradientUnits="userSpaceOnUse" x1="502.197" y1="342.833" x2="444.816" y2="381.747">
+      <stop offset="0.0" stop-color="#280175"/>
+      <stop offset="0.125" stop-color="#280173"/>
+      <stop offset="0.25" stop-color="#280172"/>
+      <stop offset="0.375" stop-color="#290173"/>
+      <stop offset="0.5" stop-color="#2a0175"/>
+      <stop offset="0.625" stop-color="#2a0176"/>
+      <stop offset="0.75" stop-color="#2b0178"/>
+      <stop offset="0.875" stop-color="#2a0078"/>
+      <stop offset="1.0" stop-color="#290077"/>
+    </linearGradient>
+    <linearGradient id="g-outer-right" gradientUnits="userSpaceOnUse" x1="505.035" y1="631.145" x2="475.735" y2="371.881">
+      <stop offset="0.0" stop-color="#4408ae"/>
+      <stop offset="0.125" stop-color="#4a0db8"/>
+      <stop offset="0.25" stop-color="#5111c4"/>
+      <stop offset="0.375" stop-color="#5815d1"/>
+      <stop offset="0.5" stop-color="#5f19de"/>
+      <stop offset="0.625" stop-color="#661cea"/>
+      <stop offset="0.75" stop-color="#6d1ff4"/>
+      <stop offset="0.875" stop-color="#7323fb"/>
+      <stop offset="1.0" stop-color="#7726ff"/>
+    </linearGradient>
+    <linearGradient id="g-lower-right" gradientUnits="userSpaceOnUse" x1="294.057" y1="683.503" x2="468.721" y2="643.526">
+      <stop offset="0.0" stop-color="#2a0075"/>
+      <stop offset="0.125" stop-color="#350386"/>
+      <stop offset="0.25" stop-color="#3f079a"/>
+      <stop offset="0.375" stop-color="#490daf"/>
+      <stop offset="0.5" stop-color="#5312c4"/>
+      <stop offset="0.625" stop-color="#5c18d8"/>
+      <stop offset="0.75" stop-color="#661dea"/>
+      <stop offset="0.875" stop-color="#6e22f7"/>
+      <stop offset="1.0" stop-color="#7625ff"/>
+    </linearGradient>
+    <linearGradient id="g-inner-right" gradientUnits="userSpaceOnUse" x1="467.535" y1="457.477" x2="376.122" y2="591.969">
+      <stop offset="0.0" stop-color="#26016d"/>
+      <stop offset="0.125" stop-color="#27016f"/>
+      <stop offset="0.25" stop-color="#270170"/>
+      <stop offset="0.375" stop-color="#280172"/>
+      <stop offset="0.5" stop-color="#290172"/>
+      <stop offset="0.625" stop-color="#2a0173"/>
+      <stop offset="0.75" stop-color="#2a0174"/>
+      <stop offset="0.875" stop-color="#2b0176"/>
+      <stop offset="1.0" stop-color="#2b0178"/>
+    </linearGradient>
+    <linearGradient id="g-capsule" gradientUnits="userSpaceOnUse" x1="251.795" y1="631.782" x2="305.044" y2="617.615">
+      <stop offset="0.0" stop-color="#ea0153"/>
+      <stop offset="0.125" stop-color="#ea0154"/>
+      <stop offset="0.25" stop-color="#eb0155"/>
+      <stop offset="0.375" stop-color="#eb0256"/>
+      <stop offset="0.5" stop-color="#eb0256"/>
+      <stop offset="0.625" stop-color="#eb0256"/>
+      <stop offset="0.75" stop-color="#eb0256"/>
+      <stop offset="0.875" stop-color="#eb0257"/>
+      <stop offset="1.0" stop-color="#eb0257"/>
+    </linearGradient>
+    <clipPath id="body-clip">
+      <path d="M38.1 358.6 L107 316.7 L278.3 434 L450.7 316.7 L519.7 358.6 V575 C519.7 597.6 510.1 612.2 491 624.7 L301 739.2 V684.1 L461 586.8 V399.1 L278.3 525.7 L97 399.3 V585.8 L256 683.9 V739.2 L67 624.6 C47.8 612.7 38.1 597.9 38.1 575 Z"/>
+    </clipPath>
+  </defs>
+  <g id="icon-layer" transform="translate(48.99 -131.775) scale(0.9)">
+    <path id="phone" d="M108 305 V289 C108 251 137.5 220.3 176 220.3 H383.5 C422.5 220.3 450.5 249.8 450.5 288.5 V305 L415.7 327 L416.9 291 C417.6 271.7 405.3 258.4 386 258.4 H174 C156.2 258.4 142.7 272.5 143.2 290.7 L144 327 Z" fill="url(#g-phone)" fill-rule="evenodd"/>
+    <path id="speaker" d="M245 278 H313 C319.1 278 324 282.9 324 289 C324 295.1 319.1 300 313 300 H245 C238.9 300 234 295.1 234 289 C234 282.9 238.9 278 245 278 Z" fill="url(#g-speaker)" fill-rule="evenodd"/>
+    <g id="facets" clip-path="url(#body-clip)">
+      <path id="outer-left" d="M38.1 358.6 L97 399.3 V585.8 L97 643 L67 624.6 C47.8 612.7 38.1 597.9 38.1 575 Z" fill="url(#g-outer-left)" fill-rule="evenodd" stroke="url(#g-outer-left)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="lower-left" d="M97 585.8 L256 683.9 V739.2 L97 643 Z" fill="url(#g-lower-left)" fill-rule="evenodd" stroke="url(#g-lower-left)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="fold-left-dark" d="M38.1 358.6 L107 316.7 L278.3 525.7 Z" fill="url(#g-fold-left-dark)" fill-rule="evenodd" stroke="url(#g-fold-left-dark)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="fold-left-light" d="M107 316.7 L278.3 434 L278.3 525.7 Z" fill="url(#g-fold-left-light)" fill-rule="evenodd" stroke="url(#g-fold-left-light)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="fold-right-light" d="M278.3 434 L450.7 316.7 L278.3 525.7 Z" fill="url(#g-fold-right-light)" fill-rule="evenodd" stroke="url(#g-fold-right-light)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="fold-right-mid" d="M450.7 316.7 L450.7 406.8 L278.3 525.7 Z" fill="url(#g-fold-right-mid)" fill-rule="evenodd" stroke="url(#g-fold-right-mid)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="fold-right-dark" d="M450.7 316.7 L519.7 358.6 L450.7 406.8 Z" fill="url(#g-fold-right-dark)" fill-rule="evenodd" stroke="url(#g-fold-right-dark)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="outer-right" d="M519.7 358.6 V575 C519.7 597.6 510.1 612.2 491 624.7 L461 643.1 V399.1 Z" fill="url(#g-outer-right)" fill-rule="evenodd" stroke="url(#g-outer-right)" stroke-width="0.55" stroke-linejoin="miter"/>
+      <path id="lower-right" d="M461 586.8 V643.1 L301 739.2 V684.1 Z" fill="url(#g-lower-right)" fill-rule="evenodd" stroke="url(#g-lower-right)" stroke-width="0.55" stroke-linejoin="miter"/>
+    </g>
+    <path id="inner-left" d="M108 434.5 L164 470.7 V613 L108 579.8 Z" fill="url(#g-inner-left)" fill-rule="evenodd"/>
+    <path id="inner-right" d="M449.7 434.3 V579.7 L393 613.1 V471 Z" fill="url(#g-inner-right)" fill-rule="evenodd"/>
+    <path id="capsule" d="M278.7 568.5 C291 568.5 301 578.5 301 590.8 V658.3 C301 670.6 291 680.6 278.7 680.6 C266.4 680.6 256.4 670.6 256.4 658.3 V590.8 C256.4 578.5 266.4 568.5 278.7 568.5 Z" fill="url(#g-capsule)" fill-rule="evenodd"/>
+  </g>
+</svg>

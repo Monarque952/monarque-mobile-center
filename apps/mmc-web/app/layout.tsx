@@ -18,12 +18,19 @@ export const metadata: Metadata = {
     description:
       'Plateforme de services techniques pour smartphones en RDC : portail client et console interne.',
   },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    apple: '/icon-180.png',
+  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#25005B',
+  themeColor: '#2A0172',
 };
 
 export default function RootLayout({

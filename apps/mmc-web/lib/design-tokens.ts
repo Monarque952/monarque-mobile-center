@@ -1,13 +1,14 @@
 /**
  * Design tokens centralisés — MonarQue Mobile Center
  * Easily portable into another Next.js / React / Vite repository.
- * Replace LOGO_CONFIG.assetUrl with the official logo path when delivered.
+ * Official MonarQue Mobile Center SVG assets live in /public/brand.
  */
 
 export const LOGO_CONFIG = {
   textMark: 'MONARQUE MOBILE CENTER',
   shortMark: 'MONARQUE',
-  assetUrl: null as string | null,
+  assetUrl: '/brand/MMC_horizontal-simple_degrade.svg' as string | null,
+  compactAssetUrl: '/brand/MMC_embleme_degrade.svg',
   alt: 'Logo MonarQue Mobile Center',
 } as const;
 
@@ -19,10 +20,10 @@ export const COLOR_TOKENS = {
   ink: '#0D0920',
   inkMuted: '#5C5170',
   inkSubtle: '#7A6E8F',
-  brandDeep: '#25005B',
-  brandDeepHover: '#1A0042',
+  brandDeep: '#2A0172',
+  brandDeepHover: '#210058',
   brandElectric: '#6D00D9',
-  brandMagenta: '#F50057',
+  brandMagenta: '#EA0154',
   accentCyan: '#008A96',
   accentCyanSoft: '#E6F7F8',
   borderSoft: '#E8DEF2',
@@ -37,7 +38,7 @@ export const COLOR_TOKENS = {
 } as const;
 
 export const GRADIENT_TOKENS = {
-  primaryCta: 'linear-gradient(125deg, #6D00D9 0%, #B80097 55%, #F50057 100%)',
+  primaryCta: 'linear-gradient(125deg, #2A0172 0%, #8A0BAF 55%, #EA0154 100%)',
   softSurface: 'linear-gradient(145deg, #FFFFFF 0%, #FBF6FF 55%, #F7ECFF 100%)',
 } as const;
 
