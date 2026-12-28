@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    env_file:
+      - /opt/mmc/.env.production
+    volumes:
+      - mmc_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [mmc-private]
+
+  api:
+    image: mmc-core:${MMC_RELEASE_SHA:?MMC_RELEASE_SHA is required}
+    restart: unless-stopped
+    env_file:
+      - /opt/mmc/.env.production
+    environment:
+      DATABASE_URL: ${MMC_DATABASE_URL:?MMC_DATABASE_URL is required}
+    ports:
+      - "127.0.0.1:3801:3000"
+    volumes:
+      - mmc_private_objects:/var/lib/mmc/private-storage
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health/live',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks: [mmc-private]
+
+  web:
+    image: mmc-web:${MMC_RELEASE_SHA:?MMC_RELEASE_SHA is required}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3800:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks: [mmc-private]
+
+volumes:
+  mmc_db_data:
+  mmc_private_objects:
+
+networks:
+  mmc-private:
+    driver: bridge
