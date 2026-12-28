@@ -51,18 +51,21 @@ export class ServiceCaseService {
     @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
-  async createDevice(actor: Actor, input: { category: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; description?: string }): Promise<{ id: string }> {
+  async createDevice(actor: Actor, input: { category: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; storage?: string; color?: string; purchaseYear?: number; description?: string }): Promise<{ id: string }> {
+    this.authorization.requireClient(actor);
     const id = randomUUID();
     await this.database.db.insert(customerDevices).values({ id, ownerAccountId: actor.id, ...input });
     return { id };
   }
 
   async listDevices(actor: Actor) {
+    this.authorization.requireClient(actor);
     const rows = await this.database.db.select().from(customerDevices).where(and(eq(customerDevices.ownerAccountId, actor.id), isNull(customerDevices.archivedAt)));
     return rows.map((row) => this.deviceView(row));
   }
 
   async getDevice(actor: Actor, deviceId: string) {
+    this.authorization.requireClient(actor);
     const rows = await this.database.db.select().from(customerDevices).where(eq(customerDevices.id, deviceId)).limit(1);
     const row = rows[0];
     if (!row) throw new NotFoundException('Device not found');
@@ -72,7 +75,8 @@ export class ServiceCaseService {
     return this.deviceView(row);
   }
 
-  async updateDevice(actor: Actor, deviceId: string, input: { category?: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; description?: string }) {
+  async updateDevice(actor: Actor, deviceId: string, input: { category?: DeviceCategory; brand?: string; model?: string; serialNumber?: string; imei?: string; storage?: string; color?: string; purchaseYear?: number; description?: string }) {
+    this.authorization.requireClient(actor);
     const row = await this.requireOwnedDevice(actor, deviceId);
       if (!Object.values(input).some((value) => value !== undefined)) throw new BadRequestException('At least one editable field is required');
     const result = await this.database.db.update(customerDevices)
@@ -83,6 +87,7 @@ export class ServiceCaseService {
   }
 
   async archiveDevice(actor: Actor, deviceId: string) {
+    this.authorization.requireClient(actor);
     const row = await this.requireOwnedDevice(actor, deviceId);
     const result = await this.database.db.update(customerDevices)
       .set({ archivedAt: new Date(), updatedAt: new Date() })
@@ -93,6 +98,7 @@ export class ServiceCaseService {
   }
 
   async createCase(actor: Actor, input: { deviceId: string; caseType: ServiceCaseType; title: string; problemDescription: string }): Promise<ServiceCaseView> {
+    this.authorization.requireClient(actor);
     const deviceRows = await this.database.db.select({ id: customerDevices.id, ownerAccountId: customerDevices.ownerAccountId }).from(customerDevices).where(and(eq(customerDevices.id, input.deviceId), isNull(customerDevices.archivedAt))).limit(1);
     const device = deviceRows[0];
     if (!device || device.ownerAccountId !== actor.id) throw new NotFoundException('Device not found');
@@ -124,7 +130,7 @@ export class ServiceCaseService {
       : actor.roles.includes('TECHNICIAN')
         ? await this.database.db.select().from(serviceCases).where(eq(serviceCases.assignedTechnicianId, actor.id))
         : await this.database.db.select().from(serviceCases).where(eq(serviceCases.customerAccountId, actor.id));
-    return this.caseViews(rows);
+    return this.caseViews(rows, actor);
   }
 
   async getCaseForActor(actor: Actor, caseId: string): Promise<ServiceCaseView> {
@@ -132,10 +138,11 @@ export class ServiceCaseService {
     const row = rows[0];
     if (!row) throw new NotFoundException('Service case not found');
     this.authorization.requireCaseRead(actor, row.customerAccountId, row.assignedTechnicianId);
-    return this.caseView(row);
+    return this.caseView(row, actor);
   }
 
   async updateCase(actor: Actor, caseId: string, input: { title?: string; problemDescription?: string }): Promise<ServiceCaseView> {
+    this.authorization.requireClient(actor);
     const rows = await this.database.db.select().from(serviceCases).where(eq(serviceCases.id, caseId)).limit(1);
     const row = rows[0];
     if (!row) throw new NotFoundException('Service case not found');
@@ -232,15 +239,15 @@ export class ServiceCaseService {
   }
 
   private deviceView(row: typeof customerDevices.$inferSelect) {
-    return { id: row.id, ownerAccountId: row.ownerAccountId, category: this.value(deviceCategories, row.category, 'device category'), brand: row.brand, model: row.model, serialNumber: row.serialNumber, imei: row.imei, description: row.description, createdAt: row.createdAt, updatedAt: row.updatedAt };
+    return { id: row.id, ownerAccountId: row.ownerAccountId, category: this.value(deviceCategories, row.category, 'device category'), brand: row.brand, model: row.model, serialNumber: row.serialNumber, imei: row.imei, storage: row.storage, color: row.color, purchaseYear: row.purchaseYear, description: row.description, createdAt: row.createdAt, updatedAt: row.updatedAt };
   }
 
-  private async caseView(row: typeof serviceCases.$inferSelect): Promise<ServiceCaseView> {
-    const views = await this.caseViews([row]);
+  private async caseView(row: typeof serviceCases.$inferSelect, actor?: Actor): Promise<ServiceCaseView> {
+    const views = await this.caseViews([row], actor);
     return views[0]!;
   }
 
-  private async caseViews(rows: Array<typeof serviceCases.$inferSelect>): Promise<ServiceCaseView[]> {
+  private async caseViews(rows: Array<typeof serviceCases.$inferSelect>, actor?: Actor): Promise<ServiceCaseView[]> {
     if (rows.length === 0) return [];
     const timelineRows = await this.database.db.select().from(serviceStateEvents)
       .where(inArray(serviceStateEvents.caseId, rows.map((row) => row.id)))
@@ -252,17 +259,20 @@ export class ServiceCaseService {
       timelineByCase.set(event.caseId, events);
     }
 
-    return rows.map((row) => this.toCaseView(row, timelineByCase.get(row.id) ?? []));
+    return rows.map((row) => this.toCaseView(row, timelineByCase.get(row.id) ?? [], actor));
   }
 
-  private toCaseView(row: typeof serviceCases.$inferSelect, timelineRows: Array<typeof serviceStateEvents.$inferSelect>): ServiceCaseView {
+  private toCaseView(row: typeof serviceCases.$inferSelect, timelineRows: Array<typeof serviceStateEvents.$inferSelect>, actor?: Actor): ServiceCaseView {
     const state = this.value(serviceCaseStates, row.state, 'service case state');
+    const allowedNextStates: ServiceCaseState[] = actor?.kind === 'CLIENT'
+      ? (state === 'QUOTED' ? ['APPROVED', 'DECLINED'] : [])
+      : [...allowedTransitions[state]];
     return {
       ...row,
       caseType: this.value(serviceCaseTypes, row.caseType, 'service case type'),
       state,
       ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status'),
-      allowedNextStates: [...allowedTransitions[state]],
+      allowedNextStates,
       timeline: timelineRows.map((event) => ({
         ...event,
         fromState: event.fromState === null ? null : this.value(serviceCaseStates, event.fromState, 'service case timeline source state'),

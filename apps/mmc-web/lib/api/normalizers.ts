@@ -23,7 +23,7 @@ function text(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
-function date(value: unknown, fallback = new Date(0).toISOString()): string {
+function date(value: unknown, fallback = ''): string {
   return text(value, fallback);
 }
 
@@ -69,10 +69,10 @@ export function normalizeDevice(raw: unknown): DeviceRecord {
     ownerId: text(source.ownerAccountId),
     brand: text(source.brand),
     model: text(source.model),
-    storage: '',
-    color: '',
+    storage: text(source.storage),
+    color: text(source.color),
     serialOrImei: text(source.imei, text(source.serialNumber)),
-    purchaseYear: 0,
+    purchaseYear: number(source.purchaseYear),
     notes: text(source.description),
     archived: false,
     createdAt: date(source.createdAt),
@@ -91,8 +91,8 @@ function serviceType(value: unknown): DossierRecord['serviceType'] {
 
 function dossierStatus(value: unknown): DossierRecord['status'] {
   switch (value) {
-    case 'REQUESTED':
-    case 'AWAITING_RECEPTION': return 'DRAFT_DEPOSIT';
+    case 'REQUESTED': return 'DRAFT_DEPOSIT';
+    case 'AWAITING_RECEPTION': return 'AWAITING_RECEPTION';
     case 'RECEIVED': return 'RECEIVED';
     case 'DIAGNOSIS': return 'DIAGNOSING';
     case 'QUOTED': return 'AWAITING_QUOTE_ACCEPTANCE';
@@ -141,7 +141,7 @@ export function normalizeDossier(raw: unknown): DossierRecord {
     clientName: '',
     deviceId: text(source.deviceId),
     deviceLabel: text(source.deviceId),
-    deviceImei: '',
+    deviceImei: text(source.deviceImei, text(source.imei)),
     serviceType: serviceType(source.caseType),
     title: text(source.title),
     description: text(source.problemDescription),

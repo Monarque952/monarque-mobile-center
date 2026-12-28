@@ -96,6 +96,7 @@ export class QuoteService {
   }
 
   private async decideQuote(actor: Actor, caseId: string, quoteId: string, decision: 'ACCEPTED' | 'DECLINED') {
+    this.authorization.requireClient(actor);
     const serviceCase = await this.getCase(caseId);
     if (actor.id !== serviceCase.customerAccountId) throw new ForbiddenException('Only the customer can decide this quote');
     const rows = await this.database.db.select().from(serviceQuotes).where(and(eq(serviceQuotes.id, quoteId), eq(serviceQuotes.serviceCaseId, caseId))).limit(1);

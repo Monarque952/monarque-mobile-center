@@ -139,7 +139,7 @@ export default function ClientDashboardPage() {
                 {data.unreadNotifications.length}
               </p>
               <p className="mt-1 text-xs text-[#5C5170]">
-                {data.unreadMessagesCount} message non lu en messagerie
+                {data.unreadMessagesCount} message non lu en messagerie · {data.unreadNotifications.length} alerte(s) non lue(s)
               </p>
             </SurfaceCard>
           </div>

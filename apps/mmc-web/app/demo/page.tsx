@@ -120,7 +120,7 @@ export default function DemoControlCenterPage() {
                   { href: '/devices', label: 'Appareils' },
                   { href: '/interventions', label: 'Dossiers' },
                   { href: '/interventions/new', label: 'Nouvelle intervention' },
-                  { href: '/interventions/dos-204', label: 'Détail MQ-2026-0204' },
+                  { href: '/demo', label: 'Détail MQ-2026-0204 (mode démo)' },
                   { href: '/quotes', label: 'Devis USD' },
                   { href: '/messages', label: 'Messagerie' },
                   { href: '/notifications', label: 'Notifications' },
