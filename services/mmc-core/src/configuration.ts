@@ -11,6 +11,10 @@ export function validateConfiguration(config: Record<string, unknown>): Record<s
     for (const key of ['MMC_SMTP_HOST', 'MMC_SMTP_USER', 'MMC_SMTP_PASSWORD', 'MMC_SMTP_FROM']) {
       if (!config[key]) throw new Error(`${key} is required when SMTP is enabled`);
     }
+
+    if (config.NODE_ENV === 'production' && !config.MMC_PUBLIC_APP_URL) {
+      throw new Error('MMC_PUBLIC_APP_URL is required when SMTP is enabled in production');
+    }
   }
 
   if (config.MMC_WHATSAPP_ENABLED === 'true') {

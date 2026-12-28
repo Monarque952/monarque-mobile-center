@@ -3,6 +3,9 @@ import { after, before, describe, it } from 'node:test';
 import { Test } from '@nestjs/testing';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 import { AppModule } from '../src/app.module.js';
+import { DatabaseService } from '../src/platform/database/database.service.js';
+import { outboxEvents } from '../src/platform/database/schema.js';
+import { desc, eq } from 'drizzle-orm';
 
 describe('internal MMC authentication', () => {
   let app: NestNodeApplication;
@@ -21,6 +24,25 @@ describe('internal MMC authentication', () => {
     const response = await app.inject({ method: 'POST', url: '/v1/auth/register', body: { displayName: 'Local Client', email, password } });
     assert.equal(response.statusCode, 201);
     assert.equal(response.json().email, email);
+    assert.equal(response.json().emailVerificationRequired, true);
+  });
+
+  it('requires and confirms email ownership before login', async () => {
+    const blocked = await app.inject({ method: 'POST', url: '/v1/auth/login', body: { email, password } });
+    assert.equal(blocked.statusCode, 403);
+
+    const database = app.get(DatabaseService);
+    const events = await database.db.select().from(outboxEvents)
+      .where(eq(outboxEvents.eventType, 'AUTH_EMAIL_VERIFICATION_REQUESTED'))
+      .orderBy(desc(outboxEvents.createdAt)).limit(1);
+    const emailBody = String((events[0]?.payload as Record<string, unknown> | undefined)?.emailBody ?? '');
+    const link = emailBody.match(/https?:\/\/[^\s]+/)?.[0];
+    assert.ok(link);
+    const token = new URL(link).searchParams.get('token');
+    assert.ok(token);
+    const confirmed = await app.inject({ method: 'POST', url: '/v1/auth/email-verification/confirm', body: { token } });
+    assert.equal(confirmed.statusCode, 201);
+    assert.equal(confirmed.json().verified, true);
   });
 
   it('rejects weak passwords and duplicate emails', async () => {
@@ -56,5 +78,30 @@ describe('internal MMC authentication', () => {
     assert.equal(wrong.statusCode, 401);
     assert.equal(missing.statusCode, 401);
     assert.equal(wrong.json().message, missing.json().message);
+  });
+
+  it('resets a password through a single-use expiring email action', async () => {
+    const requested = await app.inject({ method: 'POST', url: '/v1/auth/password-reset/request', body: { email } });
+    const unknown = await app.inject({ method: 'POST', url: '/v1/auth/password-reset/request', body: { email: 'unknown@example.test' } });
+    assert.equal(requested.statusCode, 201);
+    assert.deepEqual(requested.json(), unknown.json());
+
+    const database = app.get(DatabaseService);
+    const events = await database.db.select().from(outboxEvents)
+      .where(eq(outboxEvents.eventType, 'AUTH_PASSWORD_RESET_REQUESTED'))
+      .orderBy(desc(outboxEvents.createdAt)).limit(1);
+    const emailBody = String((events[0]?.payload as Record<string, unknown> | undefined)?.emailBody ?? '');
+    const link = emailBody.match(/https?:\/\/[^\s]+/)?.[0];
+    assert.ok(link);
+    const token = new URL(link).searchParams.get('token');
+    assert.ok(token);
+    const nextPassword = 'A-reset-password-2026!';
+    const reset = await app.inject({ method: 'POST', url: '/v1/auth/password-reset/confirm', body: { token, password: nextPassword } });
+    assert.equal(reset.statusCode, 201);
+    assert.equal(reset.json().reset, true);
+    const reused = await app.inject({ method: 'POST', url: '/v1/auth/password-reset/confirm', body: { token, password: nextPassword } });
+    assert.equal(reused.statusCode, 401);
+    const login = await app.inject({ method: 'POST', url: '/v1/auth/login', body: { email, password: nextPassword } });
+    assert.equal(login.statusCode, 201);
   });
 });
