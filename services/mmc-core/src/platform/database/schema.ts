@@ -81,6 +81,13 @@ export const authActionTokens = mmcSchema.table('auth_action_tokens', {
   accountPurposeIndex: index('auth_action_tokens_account_purpose_idx').on(table.accountId, table.purpose),
 }));
 
+export const rateLimitBuckets = mmcSchema.table('rate_limit_buckets', {
+  bucketKey: text('bucket_key').primaryKey(),
+  windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull(),
+  hits: integer('hits').notNull().default(0),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const authSessions = mmcSchema.table('auth_sessions', {
   id: text('id').primaryKey(),
   accountId: text('account_id').notNull().references(() => identityAccounts.id),

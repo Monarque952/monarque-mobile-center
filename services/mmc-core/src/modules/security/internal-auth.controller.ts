@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Inject, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiProperty, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { InternalAuthService } from './internal-auth.service.js';
 import { EmailActionRequestDto, LoginDto, PasswordResetConfirmDto, RegisterDto, TokenConfirmationDto } from './internal-auth.dto.js';
+import { AuthRateLimitGuard } from './auth-rate-limit.guard.js';
 
 type RequestWithCookie = IncomingMessage & { actor?: unknown };
 
@@ -53,6 +54,7 @@ class PasswordResetResponse {
 
 @Controller('v1/auth')
 @ApiTags('Auth')
+@UseGuards(AuthRateLimitGuard)
 export class InternalAuthController {
   constructor(@Inject(InternalAuthService) private readonly auth: InternalAuthService) {}
 

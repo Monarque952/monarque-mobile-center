@@ -41,4 +41,4 @@ Les tables `identity_accounts`, `identity_credentials`, `auth_sessions`, `identi
 
 ## Limites explicites
 
-B1 fournit désormais la vérification email et la réinitialisation de mot de passe par tokens à usage unique, expirants, hashés en base, délivrés par l'outbox SMTP et avec révocation des sessions lors d'une réinitialisation. Le MFA personnel et le rate limiting distribué restent à livrer dans une tranche séparée sans contourner cette frontière d'autorisation.
+B1 fournit désormais la vérification email et la réinitialisation de mot de passe par tokens à usage unique, expirants, hashés en base, délivrés par l'outbox SMTP et avec révocation des sessions lors d'une réinitialisation. Les routes d'authentification sont protégées par un rate limiting distribué PostgreSQL, partagé entre les instances du monolithe, avec clés IP et email hashé. Le MFA personnel reste à livrer dans une tranche séparée sans contourner cette frontière d'autorisation.
