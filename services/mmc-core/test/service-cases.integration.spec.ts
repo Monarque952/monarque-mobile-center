@@ -50,7 +50,7 @@ describe('devices and service cases integration', () => {
 
   it('creates an owned device and service case without any stock field', async () => {
     currentActor = clientA;
-    const device = await app.inject({ method: 'POST', url: '/v1/devices', body: { category: 'SMARTPHONE', brand: 'Test', model: 'A1', serialNumber: 'SERIAL-TEST', description: 'Synthetic device' } });
+    const device = await app.inject({ method: 'POST', url: '/v1/devices', body: { category: 'SMARTPHONE', brand: 'Test', model: 'A1', serialNumber: 'SERIAL-TEST', imei: 'IMEI-TEST', description: 'Synthetic device' } });
     assert.equal(device.statusCode, 201);
     deviceId = device.json().id;
     assert.equal(Object.hasOwn(device.json(), 'quantity'), false);
@@ -63,6 +63,9 @@ describe('devices and service cases integration', () => {
     assert.equal(created.statusCode, 201);
     caseId = created.json().id;
     assert.equal(created.json().state, 'REQUESTED');
+    assert.equal(created.json().deviceBrand, 'Test');
+    assert.equal(created.json().deviceModel, 'A1-Pro');
+    assert.equal(created.json().deviceImei, 'IMEI-TEST');
     assert.deepEqual(created.json().allowedNextStates, []);
     assert.equal(created.json().timeline.length, 1);
     assert.equal(created.json().timeline[0].toState, 'REQUESTED');

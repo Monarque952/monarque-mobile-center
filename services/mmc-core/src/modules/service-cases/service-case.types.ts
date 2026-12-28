@@ -15,6 +15,12 @@ export interface ServiceCaseView {
   id: string;
   customerAccountId: string;
   deviceId: string;
+  deviceBrand: string | null;
+  deviceModel: string | null;
+  deviceStorage: string | null;
+  deviceColor: string | null;
+  deviceImei: string | null;
+  devicePurchaseYear: number | null;
   caseType: ServiceCaseType;
   state: ServiceCaseState;
   title: string;
