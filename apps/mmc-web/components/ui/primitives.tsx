@@ -32,7 +32,7 @@ export function BrandLogo({
     <img
       src={assetUrl}
       alt={LOGO_CONFIG.alt}
-      className={cn(compact ? 'h-9 w-9' : 'h-12 w-auto max-w-[220px]', 'object-contain', className)}
+      className={cn(compact ? 'h-9 w-9' : 'h-16 w-auto max-w-[220px]', 'object-contain', className)}
       referrerPolicy="no-referrer"
     />
   ) : (
