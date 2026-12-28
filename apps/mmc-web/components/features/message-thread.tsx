@@ -11,9 +11,11 @@ import { AvatarMonogram, Button, StatusLabel, SurfaceCard, TextArea } from '@/co
 export function MessageThread({
   thread,
   onSendMessage,
+  onDownloadAttachment,
 }: {
   thread: PrivateThread;
     onSendMessage: (body: string, idempotencyKey: string, attachment?: File, simulateFail?: boolean) => Promise<ThreadMessage>;
+  onDownloadAttachment?: (id: string, fileName: string) => Promise<void>;
 }) {
   const [messages, setMessages] = useState<ThreadMessage[]>(thread.messages);
   const [draft, setDraft] = useState('');
@@ -162,7 +164,12 @@ export function MessageThread({
                                 ({formatBytes(att.sizeBytes)})
                               </span>
                             </span>
-                            <StatusLabel label={scanMeta.label} tone={scanMeta.tone} />
+                            <span className="inline-flex items-center gap-2">
+                              <StatusLabel label={scanMeta.label} tone={scanMeta.tone} />
+                              {onDownloadAttachment && att.scanStatus === 'CLEAN' ? (
+                                <button type="button" onClick={() => void onDownloadAttachment(att.id, att.fileName)} className="font-semibold text-[#6D00D9] hover:underline">Télécharger</button>
+                              ) : null}
+                            </span>
                           </div>
                         );
                       })}

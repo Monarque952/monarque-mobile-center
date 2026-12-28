@@ -103,6 +103,13 @@ describe('private messaging and attachments integration', () => {
     const scanDenied = await app.inject({ method: 'POST', url: `/v1/staff/attachments/${attachmentId}/scan`, body: { scanStatus: 'SAFE' } });
     assert.equal(scanDenied.statusCode, 403);
     currentActor = admin;
+    const listed = await app.inject({ method: 'GET', url: '/v1/staff/attachments' });
+    assert.equal(listed.statusCode, 200);
+    assert.ok(listed.json().some((item: { id: string }) => item.id === attachmentId));
+    currentActor = technician;
+    const listDenied = await app.inject({ method: 'GET', url: '/v1/staff/attachments' });
+    assert.equal(listDenied.statusCode, 403);
+    currentActor = admin;
     const scanned = await app.inject({ method: 'POST', url: `/v1/staff/attachments/${attachmentId}/scan`, body: { scanStatus: 'SAFE' } });
     assert.equal(scanned.statusCode, 201);
     currentActor = support;

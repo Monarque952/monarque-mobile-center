@@ -462,6 +462,7 @@ export const OPENAPI_V1_ENDPOINTS = {
   messagesThread: '/v1/me/conversation',
   messages: '/v1/me/conversation/messages',
   messageAttachments: '/v1/me/conversation/attachments',
+  messageAttachment: (id: string) => `/v1/me/conversation/attachments/${id}`,
   staffMessagesThread: (accountId: string) => `/v1/staff/customers/${accountId}/conversation`,
   staffMessages: (accountId: string) => `/v1/staff/customers/${accountId}/conversation/messages`,
   staffMessageAttachments: (accountId: string) => `/v1/staff/customers/${accountId}/conversation/attachments`,
@@ -476,5 +477,7 @@ export const OPENAPI_V1_ENDPOINTS = {
   staffAccounts: '/v1/staff/accounts',
   staffAccount: (id: string) => `/v1/staff/accounts/${id}`,
   staffAttachments: (id: string) => `/v1/staff/attachments/${id}`,
+  staffAttachmentsList: '/v1/staff/attachments',
+  staffAttachmentScan: (id: string) => `/v1/staff/attachments/${id}/scan`,
   staffOutbox: '/v1/staff/outbox/status',
 } as const;

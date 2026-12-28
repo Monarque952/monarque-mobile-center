@@ -1,11 +1,12 @@
 import { shouldUseMocks } from './config';
-import { httpRequest } from './http-client';
+import { httpDownload, httpRequest } from './http-client';
 import { mockHandlers } from '@/lib/mocks/mock-adapter';
 import {
   normalizeClient,
   normalizeConversation,
   normalizeDevice,
   normalizeDossier,
+  normalizeAttachment,
   normalizeNotification,
   normalizeQuote,
   normalizeSession,
@@ -308,6 +309,10 @@ export const messagesApi = {
       body: { mimeType: file.type, contentBase64: btoa(binary) },
     });
   },
+  async downloadAttachment(id: string, scope: 'client' | 'support' = 'client'): Promise<Blob> {
+    if (shouldUseMocks()) throw new Error('Le téléchargement réel est disponible avec l’API configurée.');
+    return httpDownload(scope === 'support' ? OPENAPI_V1_ENDPOINTS.staffAttachments(id) : OPENAPI_V1_ENDPOINTS.messageAttachment(id));
+  },
 };
 
 function messageKindForMime(mimeType = ''): 'IMAGE' | 'DOCUMENT' | 'VOICE' {
@@ -407,7 +412,18 @@ export const adminApi = {
   },
   listAttachments(): Promise<MessageAttachment[]> {
     if (shouldUseMocks()) return mockHandlers.listAttachments();
-    return Promise.resolve([]);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAttachmentsList).then((items) => items.map((item) => ({
+      ...normalizeAttachment(item),
+      senderName: String((item as { senderName?: string }).senderName ?? 'Conversation client'),
+    })));
+  },
+  scanAttachment(id: string, scanStatus: 'SAFE' | 'REJECTED'): Promise<MessageAttachment> {
+    if (shouldUseMocks()) return Promise.resolve({
+      id, fileName: id, sizeBytes: 0, mimeType: 'application/octet-stream', scanStatus: scanStatus === 'SAFE' ? 'CLEAN' : 'BLOCKED', uploadedAt: new Date().toISOString(), senderName: 'Conversation client',
+    });
+    return httpRequest<{ id: string; scanStatus: string }>(OPENAPI_V1_ENDPOINTS.staffAttachmentScan(id), {
+      method: 'POST', body: { scanStatus },
+    }).then((result) => normalizeAttachment({ id: result.id, scanStatus: result.scanStatus, createdAt: new Date().toISOString(), mimeType: 'application/octet-stream', byteSize: 0 }));
   },
   listOutbox(): Promise<OutboxRecord[]> {
     if (shouldUseMocks()) return mockHandlers.listOutbox();

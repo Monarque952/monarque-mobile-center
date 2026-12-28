@@ -101,6 +101,15 @@ export default function AdminMessagesPage() {
           onSendMessage={(body, idempotencyKey, attachment, simulateFail) =>
             messagesApi.send(body, idempotencyKey, attachment, simulateFail, 'support', clientId)
           }
+          onDownloadAttachment={async (attachmentId, fileName) => {
+            const blob = await messagesApi.downloadAttachment(attachmentId, 'support');
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(url);
+          }}
         />
       )}
     </AppShell>

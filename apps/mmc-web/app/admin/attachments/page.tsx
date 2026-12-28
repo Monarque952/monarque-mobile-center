@@ -8,14 +8,15 @@ import type { MessageAttachment } from '@/lib/types/openapi-v1';
 import { SCAN_STATUS_META, formatBytes } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
 import { AppShell } from '@/components/shell/app-shell';
-import { StatusLabel, SurfaceCard } from '@/components/ui/primitives';
+import { Button, StatusLabel, SurfaceCard } from '@/components/ui/primitives';
 import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state-views';
 
 export default function AdminAttachmentsPage() {
-  const { scenarioTick } = useApp();
+  const { scenarioTick, announce } = useApp();
   const [items, setItems] = useState<MessageAttachment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -36,6 +37,19 @@ export default function AdminAttachmentsPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load, scenarioTick]);
+
+  const scan = async (id: string, scanStatus: 'SAFE' | 'REJECTED') => {
+    setBusyId(id);
+    try {
+      const updated = await adminApi.scanAttachment(id, scanStatus);
+      setItems((previous) => previous.map((item) => item.id === id ? { ...item, ...updated } : item));
+      announce({ tone: 'success', title: 'Résultat de scan enregistré', description: scanStatus === 'SAFE' ? 'La pièce jointe est maintenant téléchargeable.' : 'La pièce jointe reste bloquée.' });
+    } catch (err) {
+      announce({ tone: 'error', title: 'Scan non enregistré', description: err instanceof Error ? err.message : 'Erreur serveur.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
     <AppShell
@@ -90,7 +104,15 @@ export default function AdminAttachmentsPage() {
                       {formatBytes(att.sizeBytes)}
                     </td>
                     <td className="py-3.5 px-5">
-                      <StatusLabel label={meta.label} tone={meta.tone} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusLabel label={meta.label} tone={meta.tone} />
+                        {att.scanStatus === 'QUARANTINED' ? (
+                          <>
+                            <Button size="sm" variant="outline" loading={busyId === att.id} onClick={() => void scan(att.id, 'SAFE')}>Autoriser</Button>
+                            <Button size="sm" variant="danger" loading={busyId === att.id} onClick={() => void scan(att.id, 'REJECTED')}>Bloquer</Button>
+                          </>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 );
