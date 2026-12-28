@@ -22,6 +22,7 @@
     "frontend:typecheck": "pnpm --filter @mmc/mmc-web typecheck",
     "frontend:build": "pnpm --filter @mmc/mmc-web build",
     "frontend:contract:check": "node scripts/ci/validate-frontend-api.mjs",
+    "local:full-stack-smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/full-stack-smoke.ps1",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
     "local:verify:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1 -StopDatabase"
   },
