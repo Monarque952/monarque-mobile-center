@@ -1,0 +1,115 @@
+import { ConflictException, HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { createHash, randomBytes, randomUUID, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import { DatabaseService } from '../../platform/database/database.service.js';
+import { accountRoles, authSessions, identityAccounts, identityCredentials } from '../../platform/database/schema.js';
+import { IdentityService } from './identity.service.js';
+import type { Actor } from './security.types.js';
+
+const scrypt = promisify(nodeScrypt) as unknown as (password: string | Buffer, salt: string | Buffer, keylen: number, options: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
+const SESSION_COOKIE = 'mmc_session';
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
+const LOCK_MS = 1000 * 60 * 15;
+
+export interface RegisterInput { displayName: string; email: string; password: string; phone?: string; }
+export interface LoginResult { actor: Actor; token: string; expiresAt: Date; }
+
+@Injectable()
+export class InternalAuthService {
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(IdentityService) private readonly identity: IdentityService,
+    @Inject(ConfigService) private readonly config: ConfigService,
+  ) {}
+
+  async register(input: RegisterInput): Promise<{ id: string; displayName: string; email: string }> {
+    const email = input.email.trim().toLowerCase();
+    const existing = await this.identity.getAccountByEmail(email);
+    if (existing) throw new ConflictException('An account already exists for this email');
+    const id = randomUUID();
+    const hash = await this.hashPassword(input.password);
+    await this.database.db.transaction(async (transaction) => {
+      await transaction.insert(identityAccounts).values({ id, kind: 'CLIENT', status: 'ACTIVE', displayName: input.displayName.trim(), email, phone: input.phone?.trim() });
+      await transaction.insert(identityCredentials).values({ accountId: id, passwordHash: hash });
+      await transaction.insert(accountRoles).values({ accountId: id, role: 'CLIENT' });
+    });
+    return { id, displayName: input.displayName.trim(), email };
+  }
+
+  async login(emailInput: string, password: string): Promise<LoginResult> {
+    const email = emailInput.trim().toLowerCase();
+    const account = await this.identity.getAccountByEmail(email);
+    if (!account) throw new UnauthorizedException('Invalid email or password');
+    const credentials = await this.database.db.select().from(identityCredentials).where(eq(identityCredentials.accountId, account.id)).limit(1);
+    const credential = credentials[0];
+    if (!credential) throw new UnauthorizedException('Invalid email or password');
+    const now = new Date();
+    if (credential.lockedUntil && credential.lockedUntil > now) throw new HttpException('Too many failed login attempts', HttpStatus.TOO_MANY_REQUESTS);
+    if (account.status !== 'ACTIVE') throw new UnauthorizedException('Account is not active');
+    const valid = await this.verifyPassword(password, credential.passwordHash);
+    if (!valid) {
+      const failures = credential.failedLoginCount + 1;
+      await this.database.db.update(identityCredentials).set({
+        failedLoginCount: failures >= 5 ? 0 : failures,
+        lockedUntil: failures >= 5 ? new Date(Date.now() + LOCK_MS) : null,
+        updatedAt: now,
+      }).where(eq(identityCredentials.accountId, account.id));
+      throw new UnauthorizedException('Invalid email or password');
+    }
+    await this.database.db.update(identityCredentials).set({ failedLoginCount: 0, lockedUntil: null, updatedAt: now }).where(eq(identityCredentials.accountId, account.id));
+    const actor = await this.identity.resolveAccountActor(account.id);
+    if (!actor) throw new UnauthorizedException('Account is not available');
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    await this.database.db.insert(authSessions).values({ id: randomUUID(), accountId: account.id, tokenHash: this.hashToken(token), expiresAt });
+    return { actor, token, expiresAt };
+  }
+
+  async resolveSession(token: string): Promise<Actor | null> {
+    if (!token) return null;
+    const rows = await this.database.db.select({ session: authSessions, account: identityAccounts })
+      .from(authSessions)
+      .innerJoin(identityAccounts, eq(identityAccounts.id, authSessions.accountId))
+      .where(and(eq(authSessions.tokenHash, this.hashToken(token)), isNull(authSessions.revokedAt), gt(authSessions.expiresAt, new Date())))
+      .limit(1);
+    const row = rows[0];
+    if (!row || row.account.status !== 'ACTIVE') return null;
+    await this.database.db.update(authSessions).set({ lastSeenAt: new Date() }).where(eq(authSessions.id, row.session.id));
+    return this.identity.resolveAccountActor(row.account.id);
+  }
+
+  async revokeSession(token: string): Promise<void> {
+    if (!token) return;
+    await this.database.db.update(authSessions).set({ revokedAt: new Date() }).where(eq(authSessions.tokenHash, this.hashToken(token)));
+  }
+
+  cookieHeader(token: string, expiresAt: Date): string {
+    const secure = this.config.get<string>('NODE_ENV') === 'production' ? '; Secure' : '';
+    return `${SESSION_COOKIE}=${token}; Max-Age=${Math.floor((expiresAt.getTime() - Date.now()) / 1000)}; Path=/; HttpOnly; SameSite=Lax${secure}`;
+  }
+
+  clearCookieHeader(): string {
+    return `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`;
+  }
+
+  static cookieName(): string { return SESSION_COOKIE; }
+
+  private async hashPassword(password: string): Promise<string> {
+    if (password.length < 12) throw new ConflictException('Password must contain at least 12 characters');
+    const salt = randomBytes(16);
+    const derived = await scrypt(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+    return `scrypt$32768$8$1$${salt.toString('base64url')}$${derived.toString('base64url')}`;
+  }
+
+  private async verifyPassword(password: string, encoded: string): Promise<boolean> {
+    const [algorithm, n, r, p, saltText, digestText] = encoded.split('$');
+    if (algorithm !== 'scrypt' || !n || !r || !p || !saltText || !digestText) return false;
+    const expected = Buffer.from(digestText, 'base64url');
+    const actual = await scrypt(password, Buffer.from(saltText, 'base64url'), expected.length, { N: Number(n), r: Number(r), p: Number(p), maxmem: 64 * 1024 * 1024 });
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  }
+
+  private hashToken(token: string): string { return createHash('sha256').update(token).digest('hex'); }
+}

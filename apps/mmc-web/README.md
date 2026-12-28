@@ -38,7 +38,7 @@ Copiez `.env.example` vers `.env.local` pour configurer l'accès à l'API `/v1` 
 | `NEXT_PUBLIC_USE_MOCKS` | `"true"` | `"false"` pour désactiver les mocks dès que `NEXT_PUBLIC_API_BASE_URL` est renseigné. |
 | `NEXT_PUBLIC_API_TIMEOUT_MS` | `12000` | Délai maximal avant affichage de l'état connexion lente + retry. |
 
-Aucun token, mot de passe ou clé API ne doit être placé côté navigateur. Le client HTTP est prêt pour des cookies `HttpOnly`, mais le backend actuel n'émet pas encore de session navigateur et exige un bearer token. Le mode réel reste donc volontairement bloqué tant qu'un fournisseur d'identité et un échange serveur sécurisé ne sont pas raccordés.
+Aucun token, mot de passe ou clé API ne doit être placé côté navigateur. MMC émet désormais une session serveur opaque dans un cookie `HttpOnly`; le frontend utilise exclusivement `credentials: 'include'`.
 
 ---
 
@@ -79,7 +79,7 @@ La couche `lib/api/normalizers.ts` adapte maintenant les DTO réels `/v1` vers l
 
 Limites explicitement restantes avant production :
 
-1. **Authentification réelle** : l'API expose `/v1/me`, mais aucun endpoint de login ni cookie de session n'existe encore. Il faut raccorder l'IdP et l'échange serveur avant de désactiver les mocks.
+1. **Authentification réelle** : inscription, connexion, logout et révocation sont intégrés localement. Restent la vérification email, la réinitialisation de mot de passe, le MFA et le rate limiting distribué.
 2. **Historique et actions de dossier** : les routes actuelles renvoient le dossier brut. Les timelines et transitions autorisées restent donc vides jusqu'à l'exposition d'une vue enrichie serveur.
 3. **Pièces jointes** : l'upload et le scan existent côté API, mais il n'existe pas encore de route client de listing/téléchargement. Aucun fichier n'est simulé en mode réel.
 4. **Résolution SAV** : l'API exige `resolutionId`; l'écran legacy ne l'expose pas encore et ne prétend pas résoudre une demande réelle.

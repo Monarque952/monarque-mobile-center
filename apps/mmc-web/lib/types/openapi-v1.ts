@@ -423,6 +423,9 @@ export interface ProfileUpdatePayload {
  * Facilite la vérification de parité avec le backend lors du branchement.
  */
 export const OPENAPI_V1_ENDPOINTS = {
+  authRegister: '/v1/auth/register',
+  authLogin: '/v1/auth/login',
+  authLogout: '/v1/auth/logout',
   authSession: '/v1/me',
   permissions: '/v1/me/permissions',
   profile: '/v1/me/profile',

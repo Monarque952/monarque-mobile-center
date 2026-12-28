@@ -1,7 +1,6 @@
 import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import { IdentityService } from './identity.service.js';
-import { OidcTokenVerifier } from './oidc-token-verifier.service.js';
+import { InternalAuthService } from './internal-auth.service.js';
 import type { Actor } from './security.types.js';
 
 export type AuthenticatedRequest = IncomingMessage & { actor?: Actor };
@@ -9,20 +8,20 @@ export type AuthenticatedRequest = IncomingMessage & { actor?: Actor };
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
-    @Inject(OidcTokenVerifier) private readonly verifier: OidcTokenVerifier,
-    @Inject(IdentityService) private readonly identity: IdentityService,
+    @Inject(InternalAuthService) private readonly auth: InternalAuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const header = request.headers.authorization;
-    if (!header?.startsWith('Bearer ')) throw new UnauthorizedException('Bearer token required');
-    const token = header.slice('Bearer '.length).trim();
-    if (!token) throw new UnauthorizedException('Bearer token required');
-    const principal = await this.verifier.verify(token);
-    const actor = await this.identity.resolveActor(principal.issuer, principal.subject);
+    const token = this.cookieValue(request.headers.cookie, InternalAuthService.cookieName());
+    const actor = await this.auth.resolveSession(token);
     if (!actor || actor.status !== 'ACTIVE') throw new UnauthorizedException('Identity is not active or linked');
     request.actor = actor;
     return true;
+  }
+
+  private cookieValue(header: string | undefined, name: string): string {
+    const value = header?.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
+    return value ? decodeURIComponent(value.slice(name.length + 1)) : '';
   }
 }

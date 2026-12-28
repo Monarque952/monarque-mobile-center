@@ -12,6 +12,7 @@ const endpoints = fs.readFileSync(endpointsPath, 'utf8');
 const paths = new Set(Object.keys(contract.paths ?? {}));
 
 const required = [
+  '/v1/auth/register', '/v1/auth/login', '/v1/auth/logout',
   '/v1/me', '/v1/me/permissions', '/v1/me/profile', '/v1/me/account',
   '/v1/devices', '/v1/service-cases', '/v1/notifications', '/v1/warranty-cases',
   '/v1/staff/accounts', '/v1/staff/outbox/status',
@@ -20,7 +21,7 @@ const required = [
 const missing = required.filter((item) => !paths.has(item));
 if (missing.length) throw new Error(`Contrat OpenAPI incomplet: ${missing.join(', ')}`);
 
-const forbidden = ['/v1/auth', '/v1/dashboard', '/v1/dossiers', '/v1/quotes', '/v1/admin'];
+const forbidden = ['/v1/dashboard', '/v1/dossiers', '/v1/quotes', '/v1/admin'];
 const stale = forbidden.filter((item) => client.includes(`'${item}`) || endpoints.includes(`'${item}`));
 if (stale.length) throw new Error(`Anciennes routes frontend encore référencées: ${stale.join(', ')}`);
 

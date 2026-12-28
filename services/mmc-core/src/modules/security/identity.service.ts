@@ -59,6 +59,43 @@ export class IdentityService {
     };
   }
 
+  async resolveAccountActor(accountId: string): Promise<Actor | null> {
+    const rows = await this.database.db
+      .select({
+        id: identityAccounts.id,
+        kind: identityAccounts.kind,
+        status: identityAccounts.status,
+        displayName: identityAccounts.displayName,
+      })
+      .from(identityAccounts)
+      .where(eq(identityAccounts.id, accountId))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return null;
+    const roleRows = await this.database.db
+      .select({ role: accountRoles.role })
+      .from(accountRoles)
+      .where(and(eq(accountRoles.accountId, row.id), isNull(accountRoles.revokedAt)));
+    return {
+      ...row,
+      issuer: 'mmc-internal',
+      subject: row.id,
+      kind: this.assertValue(accountKind, row.kind, 'account kind'),
+      status: this.assertValue(accountStatus, row.status, 'account status'),
+      roles: roleRows.map((item) => this.assertValue(roles, item.role, 'role')),
+    };
+  }
+
+  async getAccountByEmail(email: string): Promise<{ id: string; email: string | null; status: AccountStatus } | null> {
+    const rows = await this.database.db
+      .select({ id: identityAccounts.id, email: identityAccounts.email, status: identityAccounts.status })
+      .from(identityAccounts)
+      .where(eq(identityAccounts.email, email.toLowerCase()))
+      .limit(1);
+    const row = rows[0];
+    return row ? { ...row, status: this.assertValue(accountStatus, row.status, 'account status') } : null;
+  }
+
   async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string; email: string | null; phone: string | null } | null> {
     const rows = await this.database.db
       .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone })

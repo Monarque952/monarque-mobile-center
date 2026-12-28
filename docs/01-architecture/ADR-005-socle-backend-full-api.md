@@ -21,7 +21,7 @@ Le premier produit technique est donc **MMC Core Full API**, et non une maquette
 | API | REST JSON `/v1` + OpenAPI | Aucun client public ne parle directement à Medusa |
 | Base | PostgreSQL 18 | Source d'autorité transactionnelle du MMC Core |
 | Accès SQL | Drizzle ORM + SQL explicite | Migrations générées, relues, versionnées et exécutées ; jamais `push` en environnement partagé |
-| Identité | OIDC ; Keycloak pour l'environnement de référence | MMC conserve son mapping et ses autorisations métier |
+| Identité | Module interne MMC avec sessions serveur HttpOnly | Aucun microservice externe ; MMC conserve credentials, sessions, rôles et autorisations |
 | Tests | Node test runner via `tsx`, Nest Testing, tests HTTP, PostgreSQL réel | Chemins heureux et chemins négatifs obligatoires |
 | Fichiers | S3 privé ; MinIO local | Quarantaine, scan et URL courte après ACL |
 | Asynchrone | Outbox PostgreSQL + worker interne | Broker externe uniquement après preuve de besoin |
@@ -80,7 +80,7 @@ Chaque module possède `domain`, `application`, `infrastructure` et `http`. Les 
 
 ## 6. Identité et autorisation
 
-Keycloak fournit les tokens OIDC. MMC vérifie l'issuer, l'audience, la signature, l'expiration et le contexte approprié, puis résout un mapping unique `(issuer, subject)` vers le compte MMC.
+MMC gère directement l'inscription, le hash des mots de passe, les sessions opaques, leur expiration et leur révocation. Le navigateur reçoit uniquement un cookie `HttpOnly`, `Secure` en production et `SameSite=Lax`. Le garde serveur résout ensuite le compte, son statut et ses rôles depuis PostgreSQL.
 
 L'autorisation ne repose jamais sur le token seul :
 
@@ -115,5 +115,4 @@ Cette approche permet de rester monolithique tout en préparant une extraction f
 - PostgreSQL versioning : https://www.postgresql.org/support/versioning/
 - Drizzle migrations : https://orm.drizzle.team/docs/migrations
 - Drizzle transactions : https://orm.drizzle.team/docs/transactions
-- Keycloak OIDC : https://www.keycloak.org/securing-apps/oidc-layers
 - OpenTelemetry JavaScript : https://opentelemetry.io/docs/languages/js/

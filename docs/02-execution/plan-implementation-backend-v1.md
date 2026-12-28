@@ -74,7 +74,7 @@ Porte de sortie : le backend démarre localement et en CI sans frontend.
 
 Livrables :
 
-- vérification OIDC/JWKS ;
+- sessions internes HttpOnly, rotation et révocation ;
 - mapping unique `(issuer, subject)` ;
 - comptes clients et personnel ;
 - rôles MMC et permissions explicites ;
