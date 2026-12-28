@@ -22,7 +22,7 @@ Le frontend ne déduit jamais une permission, un prix, une éligibilité, une tr
 
 ## Blocages assumés
 
-Le backend MMC possède maintenant son propre module d'identité : inscription, vérification email, récupération de mot de passe, connexion, cookie de session HttpOnly, révocation et logout. Aucun token bearer ni fournisseur d'identité externe n'est requis par le frontend. Restent le MFA et le rate limiting distribué.
+Le backend MMC possède maintenant son propre module d'identité : inscription, vérification email, récupération de mot de passe, connexion, cookie de session HttpOnly, révocation et logout. Aucun token bearer ni fournisseur d'identité externe n'est requis par le frontend. Le rate limiting distribué protège les routes d'authentification ; le MFA reste à livrer.
 
 Les réponses de dossiers n'exposent pas encore la timeline, les actions autorisées ni les diagnostics dans la même vue. Le frontend ne les invente pas. Les devis et diagnostics sont chargés par routes dédiées lorsque l'écran le demande.
 
