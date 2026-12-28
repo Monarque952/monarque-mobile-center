@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, Edit3, Eye, Plus, Smartphone, X } from 'lucide-react';
+import { Archive, Edit3, Eye, Plus, Smartphone, X } from 'lucide-react';
 import { devicesApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
 import { ApiClientError, type DevicePayload, type DeviceRecord } from '@/lib/types/openapi-v1';
@@ -38,8 +38,6 @@ export default function DevicesPage() {
   const [devices, setDevices] = useState<DeviceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
-  const [filter, setFilter] = useState<'active' | 'archived' | 'all'>('active');
-
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<DeviceRecord | null>(null);
   const [detailDevice, setDetailDevice] = useState<DeviceRecord | null>(null);
@@ -67,12 +65,6 @@ export default function DevicesPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load, scenarioTick]);
-
-  const filtered = devices.filter((d) => {
-    if (filter === 'active') return !d.archived;
-    if (filter === 'archived') return d.archived;
-    return true;
-  });
 
   const openCreate = () => {
     setEditing(null);
@@ -130,12 +122,11 @@ export default function DevicesPage() {
     if (!archiveTarget) return;
     setSubmitting(true);
     try {
-      const next = !archiveTarget.archived;
-      const updated = await devicesApi.setArchived(archiveTarget.id, next);
+      const updated = await devicesApi.setArchived(archiveTarget.id, true);
       setDevices((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       announce({
         tone: 'success',
-        title: next ? 'Appareil archivé (non destructif)' : 'Appareil restauré',
+        title: 'Appareil archivé (non destructif)',
       });
       setArchiveTarget(null);
     } catch (err) {
@@ -174,37 +165,13 @@ export default function DevicesPage() {
         />
       ) : (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F7ECFF] rounded-xl w-fit">
-            {[
-              { id: 'active', label: `Actifs (${devices.filter((d) => !d.archived).length})` },
-              { id: 'archived', label: `Archivés (${devices.filter((d) => d.archived).length})` },
-              { id: 'all', label: `Tous (${devices.length})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id as 'active' | 'archived' | 'all')}
-                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                  filter === tab.id
-                    ? 'bg-white text-[#25005B] shadow-sm font-semibold'
-                    : 'text-[#5C5170] hover:text-[#25005B]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E8DEF2] bg-[#FBF8FE] px-4 py-3 text-xs text-[#5C5170]">
+            <span>{devices.length} appareil{devices.length > 1 ? 's' : ''} actif{devices.length > 1 ? 's' : ''}</span>
+            <span className="text-right">Les appareils archivés restent liés à leur historique.</span>
           </div>
 
-          {filtered.length === 0 ? (
-            <EmptyStateView
-              title="Aucun appareil dans ce filtre"
-              description="Changez d’onglet pour consulter vos appareils actifs ou archivés."
-              onAction={() => setFilter('all')}
-              actionLabel="Afficher tous les appareils"
-            />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((dev) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {devices.map((dev) => (
                 <SurfaceCard key={dev.id} className="flex flex-col justify-between gap-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -244,20 +211,15 @@ export default function DevicesPage() {
                       size="sm"
                       onClick={() => setArchiveTarget(dev)}
                       iconLeft={
-                        dev.archived ? (
-                          <ArchiveRestore className="w-3.5 h-3.5" />
-                        ) : (
-                          <Archive className="w-3.5 h-3.5" />
-                        )
+                        <Archive className="w-3.5 h-3.5" />
                       }
                     >
-                      {dev.archived ? 'Restaurer' : 'Archiver'}
+                      Archiver
                     </Button>
                   </div>
                 </SurfaceCard>
               ))}
             </div>
-          )}
         </div>
       )}
 
@@ -433,13 +395,11 @@ export default function DevicesPage() {
 
       <ConfirmModal
         open={Boolean(archiveTarget)}
-        title={archiveTarget?.archived ? 'Restaurer l’appareil' : 'Archiver l’appareil'}
+        title="Archiver l’appareil"
         description={
-          archiveTarget?.archived
-            ? 'Cet appareil redeviendra sélectionnable pour vos nouvelles demandes d’intervention.'
-            : 'L’archivage est non destructif : les dossiers passés restent liés et consultables.'
+          'L’archivage est non destructif : les dossiers passés restent liés et consultables. Cette action ne peut pas être annulée depuis le portail client.'
         }
-        confirmLabel={archiveTarget?.archived ? 'Restaurer' : 'Archiver'}
+        confirmLabel="Archiver"
         variant="primary"
         loading={submitting}
         onClose={() => setArchiveTarget(null)}
