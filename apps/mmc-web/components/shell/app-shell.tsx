@@ -113,7 +113,7 @@ export function AppShell({
         aria-label={mode === 'admin' ? 'Navigation console interne' : 'Navigation portail client'}
         className="hidden lg:flex lg:w-[264px] lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 bg-[#FBF8FE] border-r border-[#E8DEF2] z-30"
       >
-        <div className="h-[68px] px-5 flex items-center border-b border-[#E8DEF2]">
+        <div className="h-[84px] px-5 flex items-center border-b border-[#E8DEF2]">
           <BrandLogo href={mode === 'admin' ? '/admin' : '/'} />
         </div>
 

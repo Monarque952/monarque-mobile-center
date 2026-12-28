@@ -32,7 +32,7 @@ export function BrandLogo({
     <img
       src={assetUrl}
       alt={LOGO_CONFIG.alt}
-      className={cn(compact ? 'h-8 w-8' : 'h-8 w-auto max-w-[220px]', 'object-contain', className)}
+      className={cn(compact ? 'h-9 w-9' : 'h-12 w-auto max-w-[220px]', 'object-contain', className)}
       referrerPolicy="no-referrer"
     />
   ) : (
@@ -51,7 +51,10 @@ export function BrandLogo({
     <Link
       href={href}
       aria-label="Accueil MonarQue Mobile Center"
-      className="inline-flex items-center min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#6D00D9] focus-visible:outline-offset-2 rounded-lg whitespace-nowrap shrink-0"
+      className={cn(
+        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#6D00D9] focus-visible:outline-offset-2 rounded-lg whitespace-nowrap shrink-0',
+        compact ? 'min-h-[44px]' : 'min-h-[56px]'
+      )}
     >
       {content}
     </Link>
