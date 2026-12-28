@@ -267,24 +267,54 @@ export const messagesApi = {
   send(
     body: string,
     idempotencyKey: string,
-    attachmentName?: string,
+    attachment?: File,
     simulateFail = false,
     scope: 'client' | 'support' = 'client',
     accountId?: string,
   ): Promise<ThreadMessage> {
-    if (shouldUseMocks()) return mockHandlers.sendMessage(body, idempotencyKey, attachmentName, simulateFail);
+    if (shouldUseMocks()) return mockHandlers.sendMessage(body, idempotencyKey, attachment?.name, simulateFail);
     if (scope === 'support' && !accountId) {
       return Promise.reject(new Error('Un identifiant client est requis pour envoyer un message support.'));
     }
     const endpoint = scope === 'support'
       ? OPENAPI_V1_ENDPOINTS.staffMessages(accountId as string)
       : OPENAPI_V1_ENDPOINTS.messages;
-    return httpRequest<unknown>(endpoint, {
+    const upload = attachment
+      ? messagesApi.uploadAttachment(attachment, scope, accountId)
+      : Promise.resolve<{ id: string } | undefined>(undefined);
+    return upload.then((uploaded) => httpRequest<unknown>(endpoint, {
       method: 'POST',
-      body: { kind: 'TEXT', clientMessageId: idempotencyKey, body },
-    }).then((message) => normalizeConversation({ conversation: {}, messages: [message] }).messages[0]);
+      body: {
+        kind: uploaded ? messageKindForMime(attachment?.type) : 'TEXT',
+        clientMessageId: idempotencyKey,
+        body,
+        ...(uploaded ? { attachmentIds: [uploaded.id] } : {}),
+      },
+    })).then((message) => normalizeConversation({ conversation: {}, messages: [message] }).messages[0]);
+  },
+  async uploadAttachment(file: File, scope: 'client' | 'support' = 'client', accountId?: string): Promise<{ id: string; scanStatus: string }> {
+    if (shouldUseMocks()) return { id: `mock-${file.name}`, scanStatus: 'QUARANTINED' };
+    if (scope === 'support' && !accountId) {
+      throw new Error('Un identifiant client est requis pour téléverser une pièce jointe support.');
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    const endpoint = scope === 'support'
+      ? OPENAPI_V1_ENDPOINTS.staffMessageAttachments(accountId as string)
+      : OPENAPI_V1_ENDPOINTS.messageAttachments;
+    return httpRequest<{ id: string; scanStatus: string }>(endpoint, {
+      method: 'POST',
+      body: { mimeType: file.type, contentBase64: btoa(binary) },
+    });
   },
 };
+
+function messageKindForMime(mimeType = ''): 'IMAGE' | 'DOCUMENT' | 'VOICE' {
+  if (mimeType.startsWith('image/')) return 'IMAGE';
+  if (mimeType.startsWith('audio/')) return 'VOICE';
+  return 'DOCUMENT';
+}
 
 export const notificationsApi = {
   list(): Promise<NotificationItem[]> {

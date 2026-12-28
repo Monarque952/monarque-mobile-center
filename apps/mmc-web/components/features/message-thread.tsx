@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Paperclip, RefreshCw, Send, ShieldAlert } from 'lucide-react';
+import { shouldUseMocks } from '@/lib/api/config';
 import type { PrivateThread, ThreadMessage } from '@/lib/types/openapi-v1';
 import { SCAN_STATUS_META, formatBytes } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
@@ -12,15 +13,15 @@ export function MessageThread({
   onSendMessage,
 }: {
   thread: PrivateThread;
-  onSendMessage: (body: string, idempotencyKey: string, attachmentName?: string, simulateFail?: boolean) => Promise<ThreadMessage>;
+    onSendMessage: (body: string, idempotencyKey: string, attachment?: File, simulateFail?: boolean) => Promise<ThreadMessage>;
 }) {
   const [messages, setMessages] = useState<ThreadMessage[]>(thread.messages);
   const [draft, setDraft] = useState('');
-  const [attachmentName, setAttachmentName] = useState('');
+  const [attachment, setAttachment] = useState<File | undefined>();
   const [simulateNextFail, setSimulateNextFail] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const sendWithKey = async (body: string, idempotencyKey: string, fileName?: string, failOnce = false) => {
+  const sendWithKey = async (body: string, idempotencyKey: string, file?: File, failOnce = false) => {
     const optimisticId = `tmp-${idempotencyKey}`;
     setMessages((prev) => {
       const exists = prev.some((m) => m.idempotencyKey === idempotencyKey);
@@ -44,13 +45,13 @@ export function MessageThread({
           createdAt: new Date().toISOString(),
           deliveryStatus: 'SENDING',
           idempotencyKey,
-          attachments: fileName
+          attachments: file
             ? [
                 {
                   id: `tmp-att-${idempotencyKey}`,
-                  fileName,
-                  sizeBytes: 245760,
-                  mimeType: 'application/octet-stream',
+                  fileName: file.name,
+                  sizeBytes: file.size,
+                  mimeType: file.type,
                   scanStatus: 'QUARANTINED',
                   uploadedAt: new Date().toISOString(),
                   senderName: 'Vous',
@@ -63,7 +64,7 @@ export function MessageThread({
 
     setSending(true);
     try {
-      const sent = await onSendMessage(body, idempotencyKey, fileName, failOnce);
+      const sent = await onSendMessage(body, idempotencyKey, file, failOnce);
       setMessages((prev) =>
         prev.map((m) => (m.idempotencyKey === idempotencyKey ? sent : m))
       );
@@ -92,10 +93,10 @@ export function MessageThread({
     const cleaned = draft.trim();
     if (!cleaned) return;
     const key = `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    const file = attachmentName.trim() || undefined;
+    const file = attachment;
     const failOnce = simulateNextFail;
     setDraft('');
-    setAttachmentName('');
+    setAttachment(undefined);
     setSimulateNextFail(false);
     await sendWithKey(cleaned, key, file, failOnce);
   };
@@ -183,7 +184,7 @@ export function MessageThread({
                           sendWithKey(
                             msg.body,
                             msg.idempotencyKey,
-                            msg.attachments[0]?.fileName,
+                            undefined,
                             false
                           )
                         }
@@ -224,23 +225,25 @@ export function MessageThread({
                 className="sr-only"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  setAttachmentName(f ? f.name : '');
+                  setAttachment(f);
                 }}
               />
               <span className="hover:underline">
-                {attachmentName ? `Joint : ${attachmentName}` : 'Joindre un fichier (quarantaine)'}
+                {attachment ? `Joint : ${attachment.name}` : 'Joindre un fichier (quarantaine)'}
               </span>
             </label>
-            <label className="inline-flex items-center gap-1.5 text-xs text-[#5C5170] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={simulateNextFail}
-                onChange={(e) => setSimulateNextFail(e.target.checked)}
-                className="rounded border-[#D4C2E8]"
-              />
-              <ShieldAlert className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
-              <span>Simuler un échec réseau</span>
-            </label>
+            {shouldUseMocks() ? (
+              <label className="inline-flex items-center gap-1.5 text-xs text-[#5C5170] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={simulateNextFail}
+                  onChange={(e) => setSimulateNextFail(e.target.checked)}
+                  className="rounded border-[#D4C2E8]"
+                />
+                <ShieldAlert className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
+                <span>Simuler un échec réseau</span>
+              </label>
+            ) : null}
           </div>
           <Button
             type="submit"

@@ -292,6 +292,10 @@ export default function LoginPage() {
           </div> : (
             <p className="pt-5 border-t border-[#E8DEF2] text-xs leading-relaxed text-[#5C5170]">
               En mode API réel, utilisez les identifiants créés par l’inscription. La session est conservée dans un cookie HttpOnly et aucun secret n’est enregistré dans le navigateur.
+              <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                <Link href="/auth-actions" className="font-semibold text-[#6D00D9] hover:underline">Vérifier l’e-mail</Link>
+                <Link href="/auth-actions" className="font-semibold text-[#6D00D9] hover:underline">Mot de passe oublié</Link>
+              </span>
             </p>
           )}
         </SurfaceCard>
