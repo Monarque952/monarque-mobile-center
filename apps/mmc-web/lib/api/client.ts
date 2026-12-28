@@ -397,11 +397,13 @@ export const adminApi = {
   },
   listClients(): Promise<ClientSummary[]> {
     if (shouldUseMocks()) return mockHandlers.listClients();
-    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts).then((items) => items.map(normalizeClient));
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts)
+      .then((items) => items.filter((item) => (item as { kind?: string }).kind === 'CLIENT').map(normalizeClient));
   },
   listTechnicians(): Promise<TechnicianSummary[]> {
     if (shouldUseMocks()) return mockHandlers.listTechnicians();
-    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts).then((items) => items.map(normalizeTechnician));
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.staffAccounts)
+      .then((items) => items.filter((item) => Array.isArray((item as { roles?: unknown[] }).roles) && ((item as { roles: unknown[] }).roles).includes('TECHNICIAN')).map(normalizeTechnician));
   },
   assignTechnician(dossierId: string, technicianId: string): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.assignTechnician(dossierId, technicianId);

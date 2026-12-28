@@ -85,7 +85,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 
 ## Statut d'implémentation
 
-Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique ; B7 ajoute les canaux externes et le durcissement opérationnel ; B8 formalise les contrats, l'observabilité et la preuve de restauration. Aucun frontend ne doit commencer avant la porte de sortie B8.
+Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique ; B7 ajoute les canaux externes et le durcissement opérationnel ; B8 formalise les contrats, l'observabilité et la preuve de restauration. Le frontend MMC est maintenant intégré sur le contrat API ; la priorité courante est sa qualification live et la préparation contrôlée de la préproduction.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 

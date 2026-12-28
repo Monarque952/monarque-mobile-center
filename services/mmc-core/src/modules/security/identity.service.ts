@@ -108,7 +108,18 @@ export class IdentityService {
 
   async listAccounts() {
     const rows = await this.database.db.select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone }).from(identityAccounts);
-    return rows.map((row) => ({ ...row, kind: this.assertValue(accountKind, row.kind, 'account kind'), status: this.assertValue(accountStatus, row.status, 'account status') }));
+    return Promise.all(rows.map(async (row) => {
+      const roleRows = await this.database.db
+        .select({ role: accountRoles.role })
+        .from(accountRoles)
+        .where(and(eq(accountRoles.accountId, row.id), isNull(accountRoles.revokedAt)));
+      return {
+        ...row,
+        kind: this.assertValue(accountKind, row.kind, 'account kind'),
+        status: this.assertValue(accountStatus, row.status, 'account status'),
+        roles: roleRows.map((item) => this.assertValue(roles, item.role, 'role')),
+      };
+    }));
   }
 
   async updateAccount(accountId: string, input: { displayName?: string; email?: string; phone?: string }) {

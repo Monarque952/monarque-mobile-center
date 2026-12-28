@@ -13,7 +13,9 @@ RUN pnpm deploy --legacy --filter @mmc/mmc-core --prod /out
 FROM node:26.15.1-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+ENV PRIVATE_STORAGE_ROOT=/var/lib/mmc/private-storage
 RUN groupadd --system mmc && useradd --system --gid mmc mmc
+RUN mkdir -p /var/lib/mmc/private-storage && chown -R mmc:mmc /var/lib/mmc
 COPY --from=build /out ./
 COPY --from=build /workspace/services/mmc-core/dist ./dist
 COPY --from=build /workspace/services/mmc-core/migrations ./migrations
