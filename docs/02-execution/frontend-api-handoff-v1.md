@@ -1,12 +1,12 @@
 # Handoff API vers les clients — V1 RC1
 
-**Statut : prêt pour le démarrage des clients, écrans non implémentés.**
+**Statut : contrat intégré par MMC Web ; qualification live et couverture navigateur encore requises avant préproduction.**
 
 ## Contrat de référence
 
 - Contrat source : `services/mmc-core/api-contracts/openapi-v1.json`.
 - Version de handoff : `1.0.0-rc.1`.
-- Nombre de routes validées : 47.
+- Nombre de routes validées : 56.
 - Types TypeScript : `packages/mmc-api-contract/src/generated.d.ts`.
 - Génération : `pnpm api:types`.
 - Toute modification d’API doit modifier le contrat, régénérer les types et passer la CI.
@@ -33,7 +33,7 @@
 - Le client ne conserve aucune donnée sensible dans un stockage persistant non sécurisé.
 - Le compte clôturé ne doit plus pouvoir s’authentifier ; son historique métier reste consultable selon les règles d’accès.
 
-## Critères de démarrage des écrans
+## Critères de qualification des écrans intégrés
 
 - importer `@mmc/api-contract` ou le fichier généré équivalent ;
 - brancher les écrans sur des réponses API réelles ou des fixtures explicitement marquées ;

@@ -89,7 +89,7 @@ describe('identity and authorization API integration', () => {
     currentActor = admin;
     const list = await app.inject({ method: 'GET', url: '/v1/staff/accounts' });
     assert.equal(list.statusCode, 200);
-    assert.ok(list.json().some((account: { id: string }) => account.id === clientA.id));
+    assert.ok(list.json().some((account: { id: string; roles?: string[] }) => account.id === clientA.id && account.roles?.includes('CLIENT')));
     const detail = await app.inject({ method: 'GET', url: `/v1/staff/accounts/${clientA.id}` });
     assert.equal(detail.statusCode, 200);
     const granted = await app.inject({ method: 'POST', url: `/v1/staff/accounts/${clientA.id}/roles`, body: { role: 'SUPPORT' } });

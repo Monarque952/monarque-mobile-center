@@ -2,7 +2,7 @@
 
 **Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
-**État du projet : phases B0 à B9 livrées, socle backend local validé.** La qualification de préproduction reste à faire ; le frontend reste explicitement bloqué jusqu'à la porte de sortie backend complète.
+**État du projet : phases B0 à B9 livrées, frontend MMC intégré sur le contrat API, qualification de préproduction à réaliser.** Le frontend n'est pas la source de vérité métier : il consomme l'API publique MMC et reste soumis aux contrôles live, sécurité et responsive avant préproduction.
 
 ## Ordre de livraison validé
 
@@ -32,7 +32,7 @@ Livrables :
 
 ## Phase 1 — Socle MMC Core et sécurité
 
-La phase 1 est développée selon le [plan d'implémentation backend Full API](plan-implementation-backend-v1.md) et l'[ADR-005](../01-architecture/ADR-005-socle-backend-full-api.md). Aucun frontend n'est construit pendant les phases B0 à B8.
+La phase 1 a été développée selon le [plan d'implémentation backend Full API](plan-implementation-backend-v1.md) et l'[ADR-005](../01-architecture/ADR-005-socle-backend-full-api.md). Le frontend est construit séparément sur le contrat stabilisé, sans déplacer de logique métier dans l'interface.
 
 - initialiser le monorepo et les contrôles qualité ;
 - définir les contrats API MMC ;
@@ -62,11 +62,9 @@ La phase 1 est développée selon le [plan d'implémentation backend Full API](p
 
 **Porte de sortie P2 :** parcours complet d'une intervention démontré, depuis la demande jusqu'à la restitution, avec contrôle des autorisations et historique vérifiable.
 
-## Phase 3 — Interfaces et administration de lancement — prochaine phase
+## Phase 3 — Interfaces et administration de lancement — intégrée, à qualifier
 
-Cette phase ne peut commencer qu'après la porte de sortie B8 : API fonctionnelle sans interface, contrats stabilisés, tests de sécurité verts, préproduction et restauration vérifiées.
-
-La porte de sortie backend locale est maintenant atteinte avec B9. Le handoff API V1 RC1 est disponible ; la construction des interfaces peut commencer sur le contrat généré, tandis que la qualification préproduction reste une étape distincte.
+La porte de sortie backend locale a été atteinte avec B9. Le handoff API V1 RC1 est intégré ; il reste à qualifier les parcours navigateur en mode API réelle, la responsive, l'accessibilité et les erreurs réseau avant préproduction.
 
 - interface web responsive ;
 - PWA si elle apporte une valeur immédiate ;
@@ -124,7 +122,9 @@ Elle couvrira notamment :
 ## État de suivi
 
 - Phase 0 : **clôturée pour l'implémentation**.
-- Phase 1 : **B0 à B5 livrés ; B6 en clôture CI ; B7 prochaine étape**.
-- Phases 2–4 : **non démarrées**.
+- Phase 1 : **B0 à B9 livrés et CI backend verte**.
+- Phase 2 : **fonctionnalités backend livrées ; validation métier et parcours préproduction encore requis**.
+- Phase 3 : **frontend intégré ; qualification live, responsive et accessibilité restantes**.
+- Phase 4 : **préproduction non ouverte : infrastructure, secrets, sauvegardes/alertes et validations humaines restantes**.
 - Phase 5 vente : **reportée**.
 - Backend exécutable et tests automatisés présents ; les tests d'intégration nécessitent PostgreSQL et sont exécutés par la CI.
