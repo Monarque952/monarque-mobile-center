@@ -79,6 +79,16 @@ export class MessagingService {
     return this.download(attachment);
   }
 
+  async listStaffAttachments(actor: Actor) {
+    this.authorization.requireMessagingStaff(actor);
+    const rows = await this.database.db.select().from(attachments).orderBy(asc(attachments.createdAt));
+    return rows.map((row) => ({
+      ...this.attachmentView(row),
+      fileName: row.id,
+      senderName: 'Conversation client',
+    }));
+  }
+
   async setScanResult(actor: Actor, attachmentId: string, scanStatus: AttachmentScanStatus) {
     if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN'].includes(role))) throw new ForbiddenException('Attachment scanning is restricted');
     const current = await this.database.db.select().from(attachments).where(eq(attachments.id, attachmentId)).limit(1);

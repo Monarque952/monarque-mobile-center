@@ -10,6 +10,11 @@ import { MessagingService } from './messaging.service.js';
 export class MessagingStaffController {
   constructor(@Inject(MessagingService) private readonly messaging: MessagingService) {}
 
+  @Get('attachments')
+  listAttachments(@CurrentActor() actor: Actor) {
+    return this.messaging.listStaffAttachments(actor);
+  }
+
   @Get('customers/:accountId/conversation')
   getConversation(@CurrentActor() actor: Actor, @Param('accountId') accountId: string) {
     return this.messaging.getStaffConversation(actor, accountId);

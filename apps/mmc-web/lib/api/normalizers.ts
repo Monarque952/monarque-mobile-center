@@ -109,9 +109,30 @@ function dossierStatus(value: unknown): DossierRecord['status'] {
   }
 }
 
+function transitionLabel(state: string): string {
+  const labels: Record<string, string> = {
+    RECEIVED: 'Marquer réceptionné',
+    DIAGNOSIS: 'Démarrer le diagnostic',
+    QUOTED: 'Publier le devis',
+    APPROVED: 'Valider le dossier',
+    DECLINED: 'Refuser le dossier',
+    IN_PROGRESS: 'Démarrer la réparation',
+    PAUSED: 'Mettre en pause',
+    BLOCKED: 'Bloquer le dossier',
+    QUALITY_CHECK: 'Lancer le contrôle qualité',
+    REWORK: 'Demander une reprise',
+    READY_FOR_RETURN: 'Préparer la restitution',
+    RETURNED: 'Confirmer la restitution',
+    CLOSED: 'Clôturer le dossier',
+  };
+  return labels[state] ?? `Passer à ${state}`;
+}
+
 export function normalizeDossier(raw: unknown): DossierRecord {
   const source = raw as Raw;
   const createdAt = date(source.createdAt);
+  const rawTimeline = Array.isArray(source.timeline) ? source.timeline as Raw[] : [];
+  const rawTransitions = Array.isArray(source.allowedNextStates) ? source.allowedNextStates.map(String) : [];
   return {
     id: text(source.id),
     reference: text(source.id),
@@ -124,13 +145,29 @@ export function normalizeDossier(raw: unknown): DossierRecord {
     title: text(source.title),
     description: text(source.problemDescription),
     status: dossierStatus(source.state),
-    revision: number(source.revision, 0),
+    revision: number(source.revision, rawTimeline.length),
     assignedTechnicianId: text(source.assignedTechnicianId) || undefined,
     intakeLocation: '',
     createdAt,
     updatedAt: date(source.updatedAt),
-    allowedTransitions: [],
-    timeline: [],
+    allowedTransitions: rawTransitions.map((state) => ({
+      action: state,
+      label: transitionLabel(state),
+      targetStatus: dossierStatus(state),
+      requiresConfirmation: state === 'DECLINED' || state === 'CLOSED',
+      confirmationText: state === 'DECLINED' ? 'Le dossier sera refusé côté serveur.' : undefined,
+      variant: state === 'DECLINED' || state === 'BLOCKED' ? 'danger' as const : state === 'CLOSED' || state === 'RETURNED' ? 'secondary' as const : 'primary' as const,
+    })),
+    timeline: rawTimeline.map((event, index) => ({
+      id: text(event.id, `${text(source.id)}-event-${index}`),
+      dossierId: text(source.id),
+      status: dossierStatus(event.toState),
+      title: `État : ${dossierStatus(event.toState)}`,
+      description: text(event.reason, text(event.evidenceRef, 'Mise à jour enregistrée par le serveur.')),
+      actorName: text(event.actorAccountId, 'Système MMC'),
+      actorRole: 'system' as const,
+      createdAt: date(event.createdAt),
+    })),
     evidences: [],
     diagnostics: [],
     quotes: [],

@@ -125,3 +125,29 @@ export async function httpRequest<T>(
     clearTimeout(timer);
   }
 }
+
+export async function httpDownload(path: string): Promise<Blob> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_CONFIG.timeoutMs);
+  try {
+    const response = await fetch(`${API_CONFIG.baseUrl}${path}`, {
+      credentials: 'include',
+      headers: { Accept: '*/*' },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new ApiClientError({
+        status: response.status,
+        code: response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : response.status === 404 ? 'NOT_FOUND' : 'SERVER_ERROR',
+        message: response.status === 409 ? 'La pièce jointe est encore en quarantaine.' : 'Le téléchargement de la pièce jointe a échoué.',
+        retryable: response.status >= 500,
+      });
+    }
+    return response.blob();
+  } catch (error) {
+    if (error instanceof ApiClientError) throw error;
+    throw new ApiClientError({ status: 503, code: 'SERVER_ERROR', message: 'Impossible de télécharger la pièce jointe.', retryable: true });
+  } finally {
+    clearTimeout(timer);
+  }
+}
