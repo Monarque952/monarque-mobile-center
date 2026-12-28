@@ -21,6 +21,12 @@ export class AuthorizationService {
     if (!allowed.some((role) => actor.roles.includes(role))) throw new ForbiddenException('Insufficient role');
   }
 
+  requireClient(actor: Actor): void {
+    if (actor.kind !== 'CLIENT' || !actor.roles.includes('CLIENT')) {
+      throw new ForbiddenException('Client account required');
+    }
+  }
+
   permissions(actor: Actor): string[] {
     return [...new Set(actor.roles.flatMap((role) => rolePermissions[role]))].sort();
   }

@@ -144,14 +144,14 @@ export const devicesApi = {
     if (shouldUseMocks()) return mockHandlers.createDevice(payload);
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.devices, {
       method: 'POST',
-      body: { category: 'SMARTPHONE', brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, description: payload.notes },
+      body: { category: 'SMARTPHONE', brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, storage: payload.storage, color: payload.color, purchaseYear: payload.purchaseYear, description: payload.notes },
     }).then(normalizeDevice);
   },
   update(id: string, payload: DevicePayload): Promise<DeviceRecord> {
     if (shouldUseMocks()) return mockHandlers.updateDevice(id, payload);
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
       method: 'PATCH',
-      body: { brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, description: payload.notes },
+      body: { brand: payload.brand, model: payload.model, serialNumber: payload.serialOrImei, imei: payload.serialOrImei, storage: payload.storage, color: payload.color, purchaseYear: payload.purchaseYear, description: payload.notes },
     }).then(normalizeDevice);
   },
   setArchived(id: string, archived: boolean): Promise<DeviceRecord> {
@@ -435,9 +435,9 @@ export const adminApi = {
         channel: 'IN_APP' as const,
         recipientLabel: 'Outbox MMC',
         template: status,
-        status: status === 'FAILED' ? 'FAILED' as const : status === 'DISPATCHED' ? 'DISPATCHED' as const : status === 'RETRYING' ? 'RETRYING' as const : 'QUEUED' as const,
+        status: status === 'FAILED' ? 'FAILED' as const : status === 'DELIVERED' ? 'DELIVERED' as const : status === 'DISPATCHED' ? 'DISPATCHED' as const : status === 'RETRYING' ? 'RETRYING' as const : 'QUEUED' as const,
         attempts,
-        lastAttemptAt: result.oldestPendingAt ?? new Date(0).toISOString(),
+        lastAttemptAt: result.oldestPendingAt ?? '',
       })));
   },
 };

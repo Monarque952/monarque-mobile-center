@@ -16,6 +16,7 @@ export const DOSSIER_STATUS_META: Record<
   { label: string; tone: StatusTone }
 > = {
   DRAFT_DEPOSIT: { label: 'Dépôt enregistré', tone: 'neutral' },
+  AWAITING_RECEPTION: { label: 'En attente de réception', tone: 'warning' },
   RECEIVED: { label: 'Réceptionné', tone: 'cyan' },
   DIAGNOSING: { label: 'Diagnostic en cours', tone: 'brand' },
   AWAITING_QUOTE_ACCEPTANCE: { label: 'En attente de devis', tone: 'warning' },
@@ -71,6 +72,7 @@ export const OUTBOX_STATUS_META: Record<
 > = {
   QUEUED: { label: 'En file d’attente', tone: 'neutral' },
   DISPATCHED: { label: 'Distribué', tone: 'success' },
+  DELIVERED: { label: 'Livré', tone: 'success' },
   RETRYING: { label: 'Nouvelle tentative', tone: 'warning' },
   FAILED: { label: 'Échec', tone: 'danger' },
 };

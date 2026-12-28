@@ -63,13 +63,26 @@ describe('devices and service cases integration', () => {
     assert.equal(created.statusCode, 201);
     caseId = created.json().id;
     assert.equal(created.json().state, 'REQUESTED');
-    assert.deepEqual(created.json().allowedNextStates, ['AWAITING_RECEPTION']);
+    assert.deepEqual(created.json().allowedNextStates, []);
     assert.equal(created.json().timeline.length, 1);
     assert.equal(created.json().timeline[0].toState, 'REQUESTED');
 
     const updatedCase = await app.inject({ method: 'PATCH', url: `/v1/service-cases/${caseId}`, body: { title: 'Updated screen issue' } });
     assert.equal(updatedCase.statusCode, 200);
     assert.equal(updatedCase.json().title, 'Updated screen issue');
+
+    const clientOperationalTransition = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'AWAITING_RECEPTION' } });
+    assert.equal(clientOperationalTransition.statusCode, 403);
+  });
+
+  it('rejects staff actors from client device and service-case creation', async () => {
+    currentActor = admin;
+    const device = await app.inject({ method: 'POST', url: '/v1/devices', body: { category: 'SMARTPHONE', brand: 'Staff must fail', model: 'Synthetic' } });
+    assert.equal(device.statusCode, 403);
+    const serviceCase = await app.inject({ method: 'POST', url: '/v1/service-cases', body: { deviceId: 'not-a-client-device', caseType: 'REPAIR', title: 'Staff must fail', problemDescription: 'Synthetic' } });
+    assert.equal(serviceCase.statusCode, 403);
+    const update = await app.inject({ method: 'PATCH', url: `/v1/service-cases/${caseId}`, body: { title: 'Staff must fail' } });
+    assert.equal(update.statusCode, 403);
   });
 
   it('blocks cross-client access to the device and service case', async () => {

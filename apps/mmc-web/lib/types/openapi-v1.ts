@@ -161,6 +161,7 @@ export type ServiceType =
 
 export type DossierStatus =
   | 'DRAFT_DEPOSIT'
+  | 'AWAITING_RECEPTION'
   | 'RECEIVED'
   | 'DIAGNOSING'
   | 'AWAITING_QUOTE_ACCEPTANCE'
@@ -381,7 +382,7 @@ export interface OutboxRecord {
   channel: 'IN_APP' | 'SMS' | 'EMAIL';
   recipientLabel: string;
   template: string;
-  status: 'QUEUED' | 'DISPATCHED' | 'FAILED' | 'RETRYING';
+  status: 'QUEUED' | 'DISPATCHED' | 'DELIVERED' | 'FAILED' | 'RETRYING';
   attempts: number;
   lastAttemptAt: string;
   errorSummary?: string;

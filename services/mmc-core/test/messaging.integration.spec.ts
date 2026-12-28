@@ -65,6 +65,14 @@ describe('private messaging and attachments integration', () => {
     assert.equal(own.json().messages.length, 1);
   });
 
+  it('rejects staff actors from client-owned conversation endpoints', async () => {
+    currentActor = admin;
+    const conversation = await app.inject({ method: 'GET', url: '/v1/me/conversation' });
+    assert.equal(conversation.statusCode, 403);
+    const message = await app.inject({ method: 'POST', url: '/v1/me/conversation/messages', body: { kind: 'TEXT', clientMessageId: 'staff-must-fail', body: 'Synthetic' } });
+    assert.equal(message.statusCode, 403);
+  });
+
   it('allows support but denies technician access to client conversations', async () => {
     currentActor = technician;
     const denied = await app.inject({ method: 'GET', url: `/v1/staff/customers/${clientA.id}/conversation` });

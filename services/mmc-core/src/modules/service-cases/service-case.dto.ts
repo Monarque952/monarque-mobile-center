@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
 import { deviceCategories, serviceCaseStates, serviceCaseTypes } from '../../platform/database/schema.js';
 
 export class CreateDeviceDto {
@@ -9,6 +9,9 @@ export class CreateDeviceDto {
   @IsOptional() @IsString() model?: string;
   @IsOptional() @IsString() serialNumber?: string;
   @IsOptional() @IsString() imei?: string;
+  @IsOptional() @IsString() storage?: string;
+  @IsOptional() @IsString() color?: string;
+  @IsOptional() @IsInt() @Min(1900) @Max(2100) purchaseYear?: number;
   @IsOptional() @IsString() description?: string;
 }
 
@@ -25,6 +28,9 @@ export class UpdateDeviceDto {
   @IsOptional() @IsString() model?: string;
   @IsOptional() @IsString() serialNumber?: string;
   @IsOptional() @IsString() imei?: string;
+  @IsOptional() @IsString() storage?: string;
+  @IsOptional() @IsString() color?: string;
+  @IsOptional() @IsInt() @Min(1900) @Max(2100) purchaseYear?: number;
   @IsOptional() @IsString() description?: string;
 }
 

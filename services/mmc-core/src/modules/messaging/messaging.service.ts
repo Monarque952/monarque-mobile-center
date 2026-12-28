@@ -33,6 +33,7 @@ export class MessagingService {
   ) {}
 
   async getOwnConversation(actor: Actor): Promise<{ conversation: ConversationView; messages: MessageView[] }> {
+    this.authorization.requireClient(actor);
     const conversation = await this.getOrCreateConversation(actor.id);
     return { conversation: this.conversationView(conversation), messages: await this.listMessages(actor, conversation.id) };
   }
@@ -45,6 +46,7 @@ export class MessagingService {
   }
 
   async sendOwnMessage(actor: Actor, input: { kind: MessageKind; clientMessageId: string; body?: string; attachmentIds?: string[] }) {
+    this.authorization.requireClient(actor);
     const conversation = await this.getOrCreateConversation(actor.id);
     return this.sendMessage(actor, conversation.id, input);
   }
@@ -57,6 +59,7 @@ export class MessagingService {
   }
 
   async uploadOwnAttachment(actor: Actor, mimeType: string, fileName: string, contentBase64: string) {
+    this.authorization.requireClient(actor);
     const conversation = await this.getOrCreateConversation(actor.id);
     return this.uploadAttachment(actor, conversation.id, mimeType, fileName, contentBase64);
   }

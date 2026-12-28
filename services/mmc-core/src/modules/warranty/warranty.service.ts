@@ -45,6 +45,7 @@ export class WarrantyService {
   ) {}
 
   async create(actor: Actor, input: { serviceCaseId?: string; externalOrderId?: string; title: string; description: string }): Promise<WarrantyCaseView> {
+    this.authorization.requireClient(actor);
     const hasServiceCase = Boolean(input.serviceCaseId);
     const hasExternalOrder = Boolean(input.externalOrderId);
     if (hasServiceCase === hasExternalOrder) throw new BadRequestException('Exactly one serviceCaseId or externalOrderId is required');

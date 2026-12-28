@@ -56,14 +56,21 @@ export function AppShell({
   const { user, role, unreadNotifications, toasts, dismissToast, liveApi, authLoading } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const canAccessInternal = !liveApi || user.permissions?.includes('profile:read:any') === true;
+  const canAccessClient = !liveApi || role === 'client' || pathname === '/profile';
 
   useEffect(() => {
     if (liveApi && mode === 'admin' && !authLoading && !canAccessInternal) {
       router.replace('/login');
     }
-  }, [authLoading, canAccessInternal, liveApi, mode, router]);
+    if (liveApi && mode === 'client' && !authLoading && !canAccessClient) {
+      router.replace('/admin');
+    }
+  }, [authLoading, canAccessClient, canAccessInternal, liveApi, mode, router]);
 
   if (liveApi && mode === 'admin' && !authLoading && !canAccessInternal) {
+    return null;
+  }
+  if (liveApi && mode === 'client' && !authLoading && !canAccessClient) {
     return null;
   }
 
