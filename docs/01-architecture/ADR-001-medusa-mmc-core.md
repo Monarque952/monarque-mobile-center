@@ -50,7 +50,7 @@ Aucune écriture directe depuis MMC Core dans les tables internes Medusa ; privi
 - Opérations monétaires idempotentes ; vérifier les signatures des notifications du prestataire ; réconcilier les états.
 - Journaux d'audit sur les changements de prix, statut commercial, devis, commandes, remboursements, messages sensibles et permissions.
 - Ne jamais exposer les secrets ou les informations fournisseur à l'interface publique.
-- Séparer développement, préproduction et production ; sauvegardes et exercices de restauration avant lancement.
+- Pour le premier lancement, utiliser un cycle de production contrôlée avec sauvegardes et exercice de restauration avant ouverture publique ; après ouverture, séparer obligatoirement développement, préproduction et production pour toute mise à jour.
 - Réduire le couplage entre MMC Core et les représentations internes de Medusa par des contrats API stables, des événements documentés et des tests de compatibilité.
 
 ## Solutions envisagées, non encore validées

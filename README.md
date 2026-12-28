@@ -4,7 +4,7 @@ Plateforme de services techniques et, à terme, de vente d'appareils électroniq
 
 > **Orientation actuelle : Mobile Center Services.** Le lancement commercial initial se concentre sur les services techniques à Lubumbashi. La vente d'appareils est conservée comme phase future et n'est pas activée dans le premier lancement.
 
-> **État du projet : B0 à B9 livrés, handoff API/frontend V1 RC1 prêt.** La préproduction reste à qualifier ; le backend fonctionne sans frontend et les écrans peuvent maintenant être construits sur le contrat OpenAPI gelé.
+> **État du projet : B0 à B9 livrés, frontend intégré, CI verte sur `main`.** Le premier lancement suivra un cycle de production contrôlée ; une préproduction séparée sera introduite après l'ouverture publique pour sécuriser les mises à jour.
 
 ## Orientation stratégique actuelle
 
@@ -85,7 +85,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 
 ## Statut d'implémentation
 
-Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique ; B7 ajoute les canaux externes et le durcissement opérationnel ; B8 formalise les contrats, l'observabilité et la preuve de restauration. Le frontend MMC est maintenant intégré sur le contrat API ; la priorité courante est sa qualification live et la préparation contrôlée de la préproduction.
+Le backend MMC Core est initialisé sous `services/mmc-core`, avec migrations PostgreSQL, health checks, CI et tests. B1 établit la frontière d'identité et d'autorisation ; B2 ajoute les appareils et dossiers techniques ; B3 ajoute les diagnostics et devis versionnés ; B4 ajoute la messagerie et les médias privés ; B5 ajoute l'outbox, les notifications et les retries ; B6 ajoute le cycle SAV sans inventer de politique juridique ; B7 ajoute les canaux externes et le durcissement opérationnel ; B8 formalise les contrats, l'observabilité et la preuve de restauration. Le frontend MMC est intégré sur le contrat API ; la priorité courante est la qualification live et la préparation du premier lancement direct en production.
 
 Les décisions techniques non validées sont explicitement signalées comme propositions dans les documents ; elles ne sont pas des engagements de livraison.
 

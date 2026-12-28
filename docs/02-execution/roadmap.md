@@ -2,14 +2,14 @@
 
 **Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
-**État du projet : phases B0 à B9 livrées, frontend MMC intégré sur le contrat API, qualification de préproduction à réaliser.** Le frontend n'est pas la source de vérité métier : il consomme l'API publique MMC et reste soumis aux contrôles live, sécurité et responsive avant préproduction.
+**État du projet : phases B0 à B9 livrées, frontend MMC intégré sur le contrat API, qualification live à réaliser avant le premier lancement en production contrôlée.** Le frontend n'est pas la source de vérité métier : il consomme l'API publique MMC et reste soumis aux contrôles live, sécurité et responsive. Une préproduction séparée sera ajoutée après l'ouverture publique pour les mises à jour ultérieures.
 
 ## Ordre de livraison validé
 
 1. Socle MMC Core et sécurité.
 2. Services techniques et gestion des interventions.
 3. Interfaces et administration nécessaires au lancement.
-4. Préproduction et lancement des services à Lubumbashi.
+4. Premier lancement direct en production contrôlée à Lubumbashi.
 5. Commerce de produits, paiements de vente et logistique, dans une phase ultérieure.
 
 Cette réorganisation ne supprime pas les fonctions de vente du périmètre global ; elle empêche simplement la vente de bloquer le premier lancement.
@@ -64,7 +64,7 @@ La phase 1 a été développée selon le [plan d'implémentation backend Full AP
 
 ## Phase 3 — Interfaces et administration de lancement — intégrée, à qualifier
 
-La porte de sortie backend locale a été atteinte avec B9. Le handoff API V1 RC1 est intégré ; il reste à qualifier les parcours navigateur en mode API réelle, la responsive, l'accessibilité et les erreurs réseau avant préproduction.
+La porte de sortie backend locale a été atteinte avec B9. Le handoff API V1 RC1 est intégré ; il reste à qualifier les parcours navigateur en mode API réelle, la responsive, l'accessibilité et les erreurs réseau avant le premier lancement en production contrôlée.
 
 - interface web responsive ;
 - PWA si elle apporte une valeur immédiate ;
@@ -79,18 +79,18 @@ Les applications iOS et Android natives pourront suivre lorsque le parcours web/
 
 **Porte de sortie P3 :** équipe capable de gérer les dossiers réels ; expérience client compréhensible ; parité fonctionnelle sur les interfaces retenues.
 
-## Phase 4 — Préproduction et lancement à Lubumbashi
+## Phase 4 — Premier lancement direct en production contrôlée à Lubumbashi
 
-- tests de bout en bout ;
+- tests de bout en bout sur données synthétiques avant ouverture publique ;
 - tests de sécurité, permissions et fichiers ;
 - sauvegarde et restauration ;
 - monitoring et alertes ;
 - procédures de support et d'incident ;
 - validation des politiques de déverrouillage, garanties et données personnelles ;
 - préparation de l'offre commerciale de services ;
-- lancement contrôlé à Lubumbashi.
+- ouverture publique contrôlée à Lubumbashi, puis observation et corrections rapides.
 
-**Porte de sortie P4 :** aucun défaut bloquant connu sur les services lancés ; procédures opérationnelles documentées ; équipe prête à traiter les demandes.
+**Porte de sortie P4 :** aucun défaut bloquant connu sur les services lancés ; procédures opérationnelles documentées ; équipe prête à traiter les demandes ; règle de passage par préproduction activée pour les versions suivantes.
 
 ## Phase 5 — Réactivation progressive de la vente
 
@@ -123,8 +123,8 @@ Elle couvrira notamment :
 
 - Phase 0 : **clôturée pour l'implémentation**.
 - Phase 1 : **B0 à B9 livrés et CI backend verte**.
-- Phase 2 : **fonctionnalités backend livrées ; validation métier et parcours préproduction encore requis**.
+- Phase 2 : **fonctionnalités backend livrées ; validation métier et parcours de production contrôlée encore requis**.
 - Phase 3 : **frontend intégré ; qualification live, responsive et accessibilité restantes**.
-- Phase 4 : **préproduction non ouverte : infrastructure, secrets, sauvegardes/alertes et validations humaines restantes**.
+- Phase 4 : **premier lancement direct non réalisé : infrastructure, secrets, sauvegardes/alertes, smoke live et validations humaines restantes**.
 - Phase 5 vente : **reportée**.
 - Backend exécutable et tests automatisés présents ; les tests d'intégration nécessitent PostgreSQL et sont exécutés par la CI.

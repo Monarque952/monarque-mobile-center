@@ -225,7 +225,7 @@ Porte de sortie : le code ne prétend pas définir une politique juridique non a
 
 ### Phase B7 — Durcissement opérationnel
 
-**But :** rendre le backend déployable en préproduction.
+**But :** rendre le backend déployable pour le premier lancement direct en production contrôlée.
 
 Livrables :
 
@@ -244,7 +244,7 @@ Livrables :
 - SBOM, audit dépendances et CodeQL ;
 - tests de charge ciblés sur API et DB.
 
-Porte de sortie : préproduction reproductible et restauration démontrée.
+Porte de sortie : déploiement de production contrôlée reproductible et restauration démontrée.
 
 ### Phase B8 — Porte de sortie backend
 
@@ -259,10 +259,10 @@ La phase backend est terminée uniquement si :
 - les parcours dossier/devis/restitution sont démontrés ;
 - l'audit et l'observabilité sont actifs ;
 - sauvegarde et restauration ont été exécutées ;
-- la préproduction est stable ;
+- le premier lancement en production contrôlée est stable ;
 - les limites restantes sont explicites.
 
-Seulement après cette porte, une phase frontend peut commencer.
+Le frontend peut être qualifié sur le contrat stabilisé ; l'ouverture publique reste conditionnée à cette porte.
 
 ## 4. Évolutivité vers les microservices
 

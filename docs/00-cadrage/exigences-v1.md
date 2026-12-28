@@ -70,7 +70,7 @@ Codes : **MUST** = obligatoire en V1 ; **OPEN** = règle métier détaillée à 
 | OPS-01 | MUST | Aucun compte/portail/fiche fournisseur en V1. |
 | OPS-02 | MUST | Zones initiales Kolwezi et Lubumbashi, logistique variable selon région et méthode. |
 | SEC-01 | MUST | Tout changement d'état sensible est autorisé et validé côté serveur ; tests négatifs obligatoires (accès inter-clients, variante inactive, double paiement). |
-| REL-01 | MUST | Tests automatisés unitaires, intégration et parcours critiques ; sauvegarde/restauration et environnement de préproduction avant lancement. |
+| REL-01 | MUST | Tests automatisés unitaires, intégration et parcours critiques ; sauvegarde/restauration et production contrôlée avant le premier lancement. Une préproduction devient obligatoire avant les mises à jour après ouverture publique. |
 
 ## Cas de test transversaux indispensables
 

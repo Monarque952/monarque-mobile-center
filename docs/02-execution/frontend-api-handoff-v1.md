@@ -1,6 +1,6 @@
 # Handoff API vers les clients — V1 RC1
 
-**Statut : contrat intégré par MMC Web ; qualification live et couverture navigateur encore requises avant préproduction.**
+**Statut : contrat intégré par MMC Web ; qualification live et couverture navigateur encore requises avant le premier lancement en production contrôlée.**
 
 ## Contrat de référence
 
