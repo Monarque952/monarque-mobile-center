@@ -13,6 +13,8 @@ const paths = new Set(Object.keys(contract.paths ?? {}));
 
 const required = [
   '/v1/auth/register', '/v1/auth/login', '/v1/auth/logout',
+  '/v1/auth/email-verification/request', '/v1/auth/email-verification/confirm',
+  '/v1/auth/password-reset/request', '/v1/auth/password-reset/confirm',
   '/v1/me', '/v1/me/permissions', '/v1/me/profile', '/v1/me/account',
   '/v1/devices', '/v1/service-cases', '/v1/notifications', '/v1/warranty-cases',
   '/v1/staff/accounts', '/v1/staff/outbox/status',

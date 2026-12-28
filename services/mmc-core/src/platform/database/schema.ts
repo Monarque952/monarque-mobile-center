@@ -65,6 +65,22 @@ export const identityCredentials = mmcSchema.table('identity_credentials', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const authActionPurposes = ['EMAIL_VERIFICATION', 'PASSWORD_RESET'] as const;
+export type AuthActionPurpose = typeof authActionPurposes[number];
+
+export const authActionTokens = mmcSchema.table('auth_action_tokens', {
+  id: text('id').primaryKey(),
+  accountId: text('account_id').notNull().references(() => identityAccounts.id),
+  purpose: text('purpose').notNull(),
+  tokenHash: text('token_hash').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  tokenUnique: uniqueIndex('auth_action_tokens_token_hash_unique').on(table.tokenHash),
+  accountPurposeIndex: index('auth_action_tokens_account_purpose_idx').on(table.accountId, table.purpose),
+}));
+
 export const authSessions = mmcSchema.table('auth_sessions', {
   id: text('id').primaryKey(),
   accountId: text('account_id').notNull().references(() => identityAccounts.id),

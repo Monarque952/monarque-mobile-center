@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { SecurityModule } from '../security/security.module.js';
 import { NotificationController } from './outbox.controller.js';
 import { OutboxAdminController } from './outbox-admin.controller.js';
@@ -11,7 +11,7 @@ import nodemailer from 'nodemailer';
 import { WhatsAppBusinessAdapter } from './whatsapp-business.adapter.js';
 
 @Module({
-  imports: [SecurityModule],
+  imports: [forwardRef(() => SecurityModule)],
   controllers: [NotificationController, OutboxAdminController],
   providers: [
     NotificationService,
