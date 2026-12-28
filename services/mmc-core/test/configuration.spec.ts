@@ -11,6 +11,15 @@ describe('runtime configuration guard', () => {
     assert.throws(() => validateConfiguration({ ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'true' }), /OPENAPI_ENABLED=false/);
   });
 
+  it('requires explicit production browser and public URL boundaries', () => {
+    const production = { ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'false' };
+    assert.throws(() => validateConfiguration(production), /CORS_ORIGIN is required/);
+    assert.throws(() => validateConfiguration({ ...production, CORS_ORIGIN: '*' }), /CORS_ORIGIN cannot contain/);
+    assert.throws(() => validateConfiguration({ ...production, CORS_ORIGIN: 'https://app.mmc.test' }), /MMC_PUBLIC_APP_URL is required/);
+    assert.throws(() => validateConfiguration({ ...production, CORS_ORIGIN: 'https://app.mmc.test', MMC_PUBLIC_APP_URL: 'https://app.mmc.test', MMC_RATE_LIMIT_ENABLED: 'false' }), /MMC_RATE_LIMIT_ENABLED/);
+    assert.doesNotThrow(() => validateConfiguration({ ...production, CORS_ORIGIN: 'https://app.mmc.test', MMC_PUBLIC_APP_URL: 'https://app.mmc.test', MMC_RATE_LIMIT_ENABLED: 'true' }));
+  });
+
   it('rejects partially configured SMTP', () => {
     assert.throws(() => validateConfiguration({ ...valid, MMC_SMTP_ENABLED: 'true' }), /MMC_SMTP_HOST/);
   });
@@ -25,10 +34,10 @@ describe('runtime configuration guard', () => {
     };
 
     assert.throws(
-      () => validateConfiguration({ ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'false', ...smtp }),
-      /MMC_PUBLIC_APP_URL is required when SMTP is enabled in production/,
+      () => validateConfiguration({ ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'false', CORS_ORIGIN: 'https://app.mmc.test', ...smtp }),
+      /MMC_PUBLIC_APP_URL is required in production/,
     );
-    assert.doesNotThrow(() => validateConfiguration({ ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'false', MMC_PUBLIC_APP_URL: 'https://mmc.example', ...smtp }));
+    assert.doesNotThrow(() => validateConfiguration({ ...valid, NODE_ENV: 'production', OPENAPI_ENABLED: 'false', CORS_ORIGIN: 'https://app.mmc.test', MMC_PUBLIC_APP_URL: 'https://app.mmc.test', MMC_RATE_LIMIT_ENABLED: 'true', ...smtp }));
   });
 
   it('rejects partially configured WhatsApp', () => {

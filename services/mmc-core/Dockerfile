@@ -3,9 +3,11 @@ WORKDIR /workspace
 RUN npm install --global pnpm@11.25.0
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY services/mmc-core/package.json services/mmc-core/package.json
-RUN pnpm install --frozen-lockfile
+COPY packages/mmc-api-contract/package.json packages/mmc-api-contract/package.json
+COPY apps/mmc-web/package.json apps/mmc-web/package.json
+RUN pnpm install --frozen-lockfile --prod=false --filter @mmc/mmc-core...
 COPY services/mmc-core services/mmc-core
-RUN pnpm --filter @mmc/mmc-core build
+RUN pnpm --filter @mmc/mmc-core exec tsc -p tsconfig.build.json
 RUN pnpm deploy --legacy --filter @mmc/mmc-core --prod /out
 
 FROM node:26.15.1-bookworm-slim AS runtime
@@ -17,4 +19,5 @@ COPY --from=build /workspace/services/mmc-core/dist ./dist
 COPY --from=build /workspace/services/mmc-core/migrations ./migrations
 USER mmc
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "require('http').get('http://127.0.0.1:3000/health/live', response => process.exit(response.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
 CMD ["node", "dist/main.js"]
