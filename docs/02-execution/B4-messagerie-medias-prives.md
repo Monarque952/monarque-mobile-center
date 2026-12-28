@@ -33,4 +33,4 @@
 
 ## Limites explicites
 
-B4 ne déploie pas encore de fournisseur antivirus, de S3/MinIO partagé ni de WebSocket. Le stockage privé local et le résultat de scan sont des ports/adaptateurs de développement testables ; l'adaptateur antivirus et l'objet storage de préproduction devront être validés avant données réelles. Le temps réel viendra seulement après validation des mêmes ACL HTTP.
+B4 ne déploie pas encore de fournisseur antivirus, de S3/MinIO partagé ni de WebSocket. Le stockage privé local et le résultat de scan sont des ports/adaptateurs testables ; l'adaptateur antivirus et l'objet storage de production devront être validés avant données réelles. Le temps réel viendra seulement après validation des mêmes ACL HTTP.

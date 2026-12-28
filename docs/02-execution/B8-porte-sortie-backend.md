@@ -1,8 +1,8 @@
 # B8 — Porte de sortie backend
 
-**Statut : socle local validé ; qualification préproduction restante ; frontend toujours bloqué.**
+**Statut : socle local validé ; frontend intégré ; qualification live avant le premier lancement direct restante.**
 
-Cette porte vérifie que le backend peut être utilisé et exploité sans interface graphique. Elle ne remplace pas la validation métier, légale ou opérationnelle nécessaire avant une préproduction réelle.
+Cette porte vérifie que le backend peut être utilisé et exploité sans interface graphique. Elle ne remplace pas la validation métier, légale ou opérationnelle nécessaire avant une ouverture publique en production contrôlée.
 
 ## Preuves automatisées
 
@@ -55,10 +55,10 @@ $env:ALLOW_DATABASE_RESTORE = 'true'
 
 ## État et limites honnêtes
 
-- La stabilité d'une préproduction déployée n'est pas encore démontrée dans ce dépôt : aucun environnement de préproduction ni parcours réel n'est déclaré stable par cette PR.
+- La stabilité d'une production ouverte au public n'est pas encore démontrée dans ce dépôt : aucun déploiement public ni parcours réel n'est déclaré stable par cette PR.
 - L'activation WhatsApp Business reste reportée. L'adaptateur serveur existe mais aucun secret ou numéro réel n'est stocké dans Git.
 - SMTP a été vérifié sans envoi de message ; la délivrabilité réelle, le DNS et la rotation des secrets doivent être qualifiés séparément.
 - Le rate limiting partagé des routes d'authentification est maintenant fourni localement par PostgreSQL, avec limites atomiques partagées entre les instances du monolithe. La configuration `MMC_TRUST_PROXY=true` ne doit être activée que derrière un proxy maîtrisé.
 - Les alertes externes et le tracing distribué restent à qualifier avec l'environnement d'exploitation final ; les métriques locales ne sont pas un remplacement d'une plateforme de supervision.
 
-La porte B8 locale est verte. La porte B8 globale ne pourra être déclarée pleinement verte qu'après preuve de préproduction stable, qualification des fournisseurs externes et validation des décisions opérationnelles restantes. Tant que ces éléments manquent, aucune interface frontend ne doit commencer.
+La porte B8 locale est verte. La porte B8 globale ne pourra être déclarée pleinement verte qu'après preuve du premier lancement contrôlé, qualification des fournisseurs externes et validation des décisions opérationnelles restantes. Le frontend est désormais intégré, mais ne doit être ouvert au public qu'après ces preuves.

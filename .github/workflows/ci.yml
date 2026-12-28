@@ -116,5 +116,5 @@ jobs:
       - name: Build frontend container in explicit live mode
         run: >-
           docker build --file apps/mmc-web/Dockerfile --tag mmc-web:ci
-          --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.preproduction.invalid
+          --build-arg NEXT_PUBLIC_API_BASE_URL=https://mmc.monarquegrp.com
           --build-arg NEXT_PUBLIC_USE_MOCKS=false .
