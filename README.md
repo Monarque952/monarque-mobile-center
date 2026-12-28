@@ -118,6 +118,14 @@ pnpm --filter @mmc/mmc-web dev
 
 Cette configuration permet de distinguer correctement une session absente (`401`) d'une indisponibilité API (`5xx`) dans le navigateur. Les tests automatisés restent exécutables sans données réelles ni prestataire externe.
 
+Après avoir démarré PostgreSQL, l'API et le frontend, le smoke test full-stack authentifié rejoue les opérations principales avec un compte synthétique `example.invalid`, puis le clôture :
+
+```powershell
+pnpm local:full-stack-smoke
+```
+
+Il vérifie également les routes frontend publiques et protégées, sans envoyer d'email réel, de SMS ou de message WhatsApp.
+
 ---
 
 Documentation initiale — 12 octobre 2026.
