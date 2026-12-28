@@ -13,6 +13,7 @@
 - Les opérations d'identité, de rôle et de suspension sont auditables.
 - Cinq échecs consécutifs déclenchent un verrouillage temporaire ; les sessions sont révocables et expirent.
 - La création du premier administrateur est une commande locale `identity:bootstrap`, protégée par variables d'environnement et refusée si un `SUPER_ADMIN` existe déjà. Aucun bootstrap HTTP n'existe.
+- Pour le premier lancement avec l'authentification interne MMC, `identity:bootstrap:internal` crée un compte `SUPER_ADMIN` avec email vérifié et mot de passe fourni uniquement par l'environnement d'exécution ; la commande est refusée si un `SUPER_ADMIN` existe déjà.
 
 ## API livrée
 
