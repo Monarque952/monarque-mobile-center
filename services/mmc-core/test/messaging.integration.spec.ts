@@ -88,10 +88,11 @@ describe('private messaging and attachments integration', () => {
   it('keeps attachments private, quarantined until scan, and rejects unsafe results', async () => {
     const pdf = Buffer.from('%PDF-1.4\n').toString('base64');
     currentActor = clientA;
-    const uploaded = await app.inject({ method: 'POST', url: '/v1/me/conversation/attachments', body: { mimeType: 'application/pdf', contentBase64: pdf } });
+    const uploaded = await app.inject({ method: 'POST', url: '/v1/me/conversation/attachments', body: { mimeType: 'application/pdf', fileName: 'preuve-diagnostic.pdf', contentBase64: pdf } });
     assert.equal(uploaded.statusCode, 201);
     attachmentId = uploaded.json().id;
     assert.equal(uploaded.json().scanStatus, 'QUARANTINED');
+    assert.equal(uploaded.json().fileName, 'preuve-diagnostic.pdf');
     const quarantined = await app.inject({ method: 'GET', url: `/v1/me/conversation/attachments/${attachmentId}` });
     assert.equal(quarantined.statusCode, 409);
 
@@ -105,7 +106,7 @@ describe('private messaging and attachments integration', () => {
     currentActor = admin;
     const listed = await app.inject({ method: 'GET', url: '/v1/staff/attachments' });
     assert.equal(listed.statusCode, 200);
-    assert.ok(listed.json().some((item: { id: string }) => item.id === attachmentId));
+    assert.ok(listed.json().some((item: { id: string; fileName: string }) => item.id === attachmentId && item.fileName === 'preuve-diagnostic.pdf'));
     currentActor = technician;
     const listDenied = await app.inject({ method: 'GET', url: '/v1/staff/attachments' });
     assert.equal(listDenied.statusCode, 403);
@@ -118,7 +119,7 @@ describe('private messaging and attachments integration', () => {
     assert.match(downloaded.headers['content-type'] ?? '', /^application\/pdf/);
 
     currentActor = clientA;
-    const unsafeUpload = await app.inject({ method: 'POST', url: '/v1/me/conversation/attachments', body: { mimeType: 'application/pdf', contentBase64: pdf } });
+    const unsafeUpload = await app.inject({ method: 'POST', url: '/v1/me/conversation/attachments', body: { mimeType: 'application/pdf', fileName: 'fichier-suspect.pdf', contentBase64: pdf } });
     const unsafeId = unsafeUpload.json().id;
     currentActor = admin;
     const rejected = await app.inject({ method: 'POST', url: `/v1/staff/attachments/${unsafeId}/scan`, body: { scanStatus: 'REJECTED' } });

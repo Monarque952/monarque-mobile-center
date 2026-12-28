@@ -32,7 +32,7 @@ export class MessagingStaffController {
 
   @Post('customers/:accountId/conversation/attachments')
   uploadAttachment(@CurrentActor() actor: Actor, @Param('accountId') accountId: string, @Body() body: UploadAttachmentDto) {
-    return this.messaging.uploadStaffAttachment(actor, accountId, body.mimeType, body.contentBase64);
+    return this.messaging.uploadStaffAttachment(actor, accountId, body.mimeType, body.fileName, body.contentBase64);
   }
 
   @Get('attachments/:attachmentId')

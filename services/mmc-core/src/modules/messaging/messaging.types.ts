@@ -23,6 +23,7 @@ export interface MessageView {
 export interface AttachmentView {
   id: string;
   messageId: string | null;
+  fileName: string;
   mimeType: string;
   byteSize: number;
   sha256: string;

@@ -85,6 +85,6 @@ Limites explicitement restantes avant production :
 
 1. **Authentification réelle** : inscription, connexion, restauration de session, logout, révocation, vérification e-mail et réinitialisation sont intégrés. Le MFA n'est pas dans le périmètre V1.
 2. **Historique et actions de dossier** : les routes actuelles renvoient le dossier brut. Les timelines et transitions autorisées restent donc vides jusqu'à l'exposition d'une vue enrichie serveur.
-3. **Pièces jointes** : l'upload réel depuis la messagerie est intégré et les fichiers restent en quarantaine jusqu'au scan. Le téléchargement sécurisé, la liste administrative et les actions d'autorisation/blocage sont intégrés ; les noms affichés côté administration restent les identifiants techniques tant que le nom d'origine n'est pas ajouté au modèle de stockage.
+3. **Pièces jointes** : l'upload réel depuis la messagerie est intégré et les fichiers restent en quarantaine jusqu'au scan. Le téléchargement sécurisé, la liste administrative, le nom d'origine et les actions d'autorisation/blocage sont intégrés.
 4. **Résolution SAV** : le client interne crée désormais une résolution serveur puis l'accepte ou la refuse via son identifiant réel. Les boutons restent soumis aux permissions de la session interne et aux transitions métier du serveur.
 5. **Actif logo officiel** et composition avancée des devis admin restent des tâches de finition produit.
