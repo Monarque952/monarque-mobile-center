@@ -95,6 +95,29 @@ Les décisions techniques non validées sont explicitement signalées comme prop
 - [Medusa — Plugins](https://docs.medusajs.com/learn/fundamentals/plugins)
 - [Medusa — Workflows](https://docs.medusajs.com/learn/fundamentals/workflows)
 
+## Vérification locale full-stack
+
+Le parcours navigateur réel utilise PostgreSQL local, MMC Core sur le port `3001` et MMC Web sur le port `3000`. Les mocks frontend doivent être désactivés pour cette vérification.
+
+```powershell
+docker compose -f infra/local/docker-compose.yml up -d postgres
+$env:DATABASE_URL = 'postgresql://mmc:mmc@localhost:5432/mmc'
+$env:CORS_ORIGIN = 'http://localhost:3000'
+$env:PORT = '3001'
+pnpm backend:migrate
+pnpm --filter @mmc/mmc-core start:dev
+```
+
+Dans un second terminal :
+
+```powershell
+$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:3001'
+$env:NEXT_PUBLIC_USE_MOCKS = 'false'
+pnpm --filter @mmc/mmc-web dev
+```
+
+Cette configuration permet de distinguer correctement une session absente (`401`) d'une indisponibilité API (`5xx`) dans le navigateur. Les tests automatisés restent exécutables sans données réelles ni prestataire externe.
+
 ---
 
 Documentation initiale — 12 octobre 2026.
