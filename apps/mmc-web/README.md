@@ -79,6 +79,8 @@ La couche `lib/api/normalizers.ts` adapte les DTO réels `/v1` vers les modèles
 
 En mode réel (`NEXT_PUBLIC_API_BASE_URL` renseignée et `NEXT_PUBLIC_USE_MOCKS="false"`), le provider restaure la session par cookie HttpOnly au démarrage, la connexion exige le mot de passe réel et l'inscription client est disponible depuis `/login`. Les actions de vérification e-mail et de réinitialisation de mot de passe sont exposées par `authApi` pour les écrans de confirmation à brancher au lien reçu par e-mail. Aucun token ou secret n'est stocké dans le navigateur.
 
+Le shell masque automatiquement les contrôles `/demo`, les boutons de changement de rôle et les libellés de session fictive lorsque le mode réel est actif. Les deux expériences restent ainsi distinctes : démo isolée pour les scénarios UI, API réelle pour l’utilisation métier.
+
 Limites explicitement restantes avant production :
 
 1. **Authentification réelle** : inscription, connexion, restauration de session, logout et révocation sont intégrés. Les écrans de saisie du token de vérification e-mail et de réinitialisation de mot de passe restent une finition UI ; leurs appels API sont déjà disponibles dans la façade. Le MFA n'est pas dans le périmètre V1.
