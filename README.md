@@ -48,6 +48,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [Orientation stratégique — services](docs/00-cadrage/orientation-strategique-services.md)
 - [Décisions P0 — services à domicile](docs/00-cadrage/P0-decisions-services-domicile.md)
 - [P1 — Catalogue et demandes](docs/02-execution/P1-catalogue-et-demandes.md)
+- [P2 — Lieux, créneaux, dispatch et visites](docs/02-execution/P2-lieux-creneaux-dispatch-visites.md)
 - [Exigences et critères d'acceptation](docs/00-cadrage/exigences-v1.md)
 - [Décisions validées / blocages réels](docs/00-cadrage/decisions-ouvertes.md)
 - [Parcours et états métier](docs/00-cadrage/parcours-et-etats-metier-v1.md)

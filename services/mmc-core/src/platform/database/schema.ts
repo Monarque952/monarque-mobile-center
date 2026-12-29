@@ -145,11 +145,50 @@ export const serviceCatalog = mmcSchema.table('service_catalog', {
   codeUnique: uniqueIndex('service_catalog_code_unique').on(table.code),
 }));
 
+export const serviceZones = mmcSchema.table('service_zones', {
+  id: text('id').primaryKey(),
+  code: text('code').notNull(),
+  city: text('city').notNull(),
+  name: text('name').notNull(),
+  centerLatitude: numeric('center_latitude', { precision: 10, scale: 7 }).notNull(),
+  centerLongitude: numeric('center_longitude', { precision: 10, scale: 7 }).notNull(),
+  radiusMeters: integer('radius_meters').notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  codeUnique: uniqueIndex('service_zones_code_unique').on(table.code),
+}));
+
+export const serviceLocations = mmcSchema.table('service_locations', {
+  id: text('id').primaryKey(),
+  customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
+  zoneId: text('zone_id').references(() => serviceZones.id),
+  label: text('label').notNull(),
+  addressLine: text('address_line').notNull(),
+  city: text('city').notNull(),
+  landmark: text('landmark'),
+  latitude: numeric('latitude', { precision: 10, scale: 7 }).notNull(),
+  longitude: numeric('longitude', { precision: 10, scale: 7 }).notNull(),
+  accuracyMeters: numeric('accuracy_meters', { precision: 10, scale: 2 }).notNull(),
+  source: text('source').notNull(),
+  capturedAt: timestamp('captured_at', { withTimezone: true }).notNull(),
+  consentVersion: text('consent_version').notNull(),
+  consentedAt: timestamp('consented_at', { withTimezone: true }).notNull(),
+  coverageStatus: text('coverage_status').notNull(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  customerActiveIndex: index('service_locations_customer_active_idx').on(table.customerAccountId, table.archivedAt),
+}));
+
 export const serviceRequests = mmcSchema.table('service_requests', {
   id: text('id').primaryKey(),
   customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
   serviceId: text('service_id').notNull().references(() => serviceCatalog.id),
   deviceId: text('device_id').references(() => customerDevices.id),
+  serviceLocationId: text('service_location_id').references(() => serviceLocations.id),
   channel: text('channel').notNull(),
   title: text('title').notNull(),
   problemDescription: text('problem_description').notNull(),
@@ -182,6 +221,66 @@ export const serviceCases = mmcSchema.table('service_cases', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   closedAt: timestamp('closed_at', { withTimezone: true }),
+});
+
+export const appointments = mmcSchema.table('appointments', {
+  id: text('id').primaryKey(),
+  serviceRequestId: text('service_request_id').notNull().references(() => serviceRequests.id),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+  state: text('state').notNull(),
+  reason: text('reason'),
+  requestedBy: text('requested_by').notNull().references(() => identityAccounts.id),
+  confirmedBy: text('confirmed_by').references(() => identityAccounts.id),
+  revision: integer('revision').notNull().default(1),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+}, (table) => ({
+  requestIndex: index('appointments_request_idx').on(table.serviceRequestId, table.state),
+}));
+
+export const technicianAvailability = mmcSchema.table('technician_availability', {
+  id: text('id').primaryKey(),
+  technicianAccountId: text('technician_account_id').notNull().references(() => identityAccounts.id),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+  state: text('state').notNull(),
+  createdBy: text('created_by').notNull().references(() => identityAccounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  technicianWindowIndex: index('technician_availability_window_idx').on(table.technicianAccountId, table.startsAt, table.endsAt),
+}));
+
+export const fieldAssignments = mmcSchema.table('field_assignments', {
+  id: text('id').primaryKey(),
+  serviceRequestId: text('service_request_id').notNull().references(() => serviceRequests.id),
+  appointmentId: text('appointment_id').notNull().references(() => appointments.id),
+  technicianAccountId: text('technician_account_id').notNull().references(() => identityAccounts.id),
+  state: text('state').notNull(),
+  assignedBy: text('assigned_by').notNull().references(() => identityAccounts.id),
+  assignedAt: timestamp('assigned_at', { withTimezone: true }).defaultNow().notNull(),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  arrivedAt: timestamp('arrived_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  completionReport: text('completion_report'),
+  revision: integer('revision').notNull().default(1),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  activeRequestUnique: uniqueIndex('field_assignments_active_request_unique').on(table.serviceRequestId),
+  technicianStateIndex: index('field_assignments_technician_state_idx').on(table.technicianAccountId, table.state),
+}));
+
+export const fieldVisitEvents = mmcSchema.table('field_visit_events', {
+  id: text('id').primaryKey(),
+  assignmentId: text('assignment_id').notNull().references(() => fieldAssignments.id),
+  eventType: text('event_type').notNull(),
+  actorAccountId: text('actor_account_id').notNull().references(() => identityAccounts.id),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  report: text('report'),
+  evidenceRef: text('evidence_ref'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const serviceStateEvents = mmcSchema.table('service_state_events', {
@@ -363,6 +462,13 @@ export const warrantyResolutions = mmcSchema.table('warranty_resolutions', {
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
 export const serviceCatalogCategories = ['SMARTPHONE', 'COMPUTER', 'SURVEILLANCE', 'SOFTWARE', 'OTHER'] as const;
 export const serviceChannels = ['HOME', 'STORE', 'DROP_OFF'] as const;
+export const serviceLocationSources = ['DEVICE_GPS', 'MAP_PIN', 'MANUAL'] as const;
+export const serviceLocationCoverageStatuses = ['COVERED', 'OUT_OF_ZONE', 'NEEDS_CONFIRMATION'] as const;
+export const serviceZoneStates = ['ACTIVE', 'INACTIVE'] as const;
+export const appointmentStates = ['REQUESTED', 'PROPOSED', 'CONFIRMED', 'RESCHEDULED', 'CANCELLED', 'COMPLETED', 'NO_SHOW'] as const;
+export const availabilityStates = ['AVAILABLE', 'UNAVAILABLE'] as const;
+export const fieldAssignmentStates = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
+export const fieldVisitEventTypes = ['EN_ROUTE', 'ARRIVED', 'STARTED', 'COMPLETED', 'CANCELLED'] as const;
 export const serviceRequestPriorities = ['NORMAL', 'URGENT'] as const;
 export const serviceRequestSources = ['DIRECT', 'REFERRAL', 'CAMPAIGN', 'STAFF'] as const;
 export const serviceRequestStates = ['DRAFT', 'SUBMITTED', 'QUALIFYING', 'NEEDS_INFORMATION', 'QUOTED', 'ACCEPTED', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED', 'DECLINED', 'CANCELLED', 'OUT_OF_ZONE', 'NO_SLOT', 'BLOCKED', 'REWORK'] as const;
@@ -395,6 +501,12 @@ export type Role = typeof roles[number];
 export type ServiceCaseType = typeof serviceCaseTypes[number];
 export type ServiceCatalogCategory = typeof serviceCatalogCategories[number];
 export type ServiceChannel = typeof serviceChannels[number];
+export type ServiceLocationSource = typeof serviceLocationSources[number];
+export type ServiceLocationCoverageStatus = typeof serviceLocationCoverageStatuses[number];
+export type AppointmentState = typeof appointmentStates[number];
+export type AvailabilityState = typeof availabilityStates[number];
+export type FieldAssignmentState = typeof fieldAssignmentStates[number];
+export type FieldVisitEventType = typeof fieldVisitEventTypes[number];
 export type ServiceRequestPriority = typeof serviceRequestPriorities[number];
 export type ServiceRequestSource = typeof serviceRequestSources[number];
 export type ServiceRequestState = typeof serviceRequestStates[number];

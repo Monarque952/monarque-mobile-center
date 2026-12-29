@@ -89,4 +89,14 @@ export class AuthorizationService {
   requireServiceRequestStaff(actor: Actor): void {
     if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Service request staff role required');
   }
+
+  requireFieldOperations(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'FIELD_COORDINATOR'].includes(role))) throw new ForbiddenException('Field operations role required');
+  }
+
+  requireFieldRead(actor: Actor, technicianAccountId?: string): void {
+    if (actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'FIELD_COORDINATOR'].includes(role))) return;
+    if (actor.roles.includes('TECHNICIAN') && actor.id === technicianAccountId) return;
+    throw new ForbiddenException('Field operation access denied');
+  }
 }

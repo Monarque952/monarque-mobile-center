@@ -17,6 +17,12 @@ Cette matrice définit le CRUD réel du backend sans confondre une modification 
 | Garantie/SAV | `POST` dossier/résolution | liste/détail | Transitions et décisions | Non | Machine d’état et décisions conservées.
 | Notifications | outbox interne, `GET` client | liste/marquage lu | statut de lecture | Non | Les événements de livraison sont idempotents et conservés.
 | Comptes/roles | staff `POST` liaison/rôle | compte courant/profil autorisé | suspension/rôle | Non | Les changements de droits sont auditables et révocables sans effacer l’historique.
+| Zones de service | staff `POST` | public actif, staff complet | `PATCH` ; `DELETE` désactive | Désactivation logique | Les coordonnées internes ne sont pas exposées par la liste publique.
+| Localisation d’intervention | client `POST` | client/staff selon ACL | Non, nouvelle capture | `DELETE` archive | WGS84, précision, source, capture et consentement ; la localisation exacte reste privée.
+| Rendez-vous | client `POST` ; staff décisions | client propriétaire, équipe | replanification historisée | annulation métier | Fenêtres futures sans chevauchement ; domicile confirmé seulement si couvert.
+| Disponibilité technicien | staff `POST` | équipe terrain | Non en P2 | Non | Une plage doit couvrir le rendez-vous affecté.
+| Affectation terrain | staff `POST` | équipe autorisée/technicien affecté | événements de visite | annulation événementielle | Verrou transactionnel contre le double dispatch.
+| Événement de visite | technicien/coordination `POST` | mission autorisée | Non | Non | Transitions contrôlées ; clôture avec compte rendu obligatoire.
 
 ## Conclusion
 
