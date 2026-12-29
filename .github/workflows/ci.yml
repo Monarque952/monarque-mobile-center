@@ -120,6 +120,8 @@ jobs:
 
       - name: Validate frontend F3 appointment and mission flow
         run: pnpm frontend:f3:check
+      - name: Validate frontend F4 operations console
+        run: pnpm frontend:f4:check
 
       - name: Lint frontend
         run: pnpm frontend:lint

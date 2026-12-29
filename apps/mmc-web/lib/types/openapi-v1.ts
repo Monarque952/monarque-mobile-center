@@ -544,6 +544,8 @@ export interface OperationsOverview {
     channel: string;
     priority: string;
     title: string;
+    deviceId: string | null;
+    serviceCaseId: string | null;
     serviceLocationId: string | null;
     appointmentId: string | null;
     fieldAssignmentId: string | null;
@@ -572,6 +574,50 @@ export interface OperationsOverview {
     location: { label: string; city: string } | null;
   }>;
   technicians: Array<{ id: string; fullName: string; activeAssignments: number }>;
+}
+
+export interface ServiceZoneRecord {
+  id: string;
+  code: string;
+  city: string;
+  name: string;
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusMeters: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TechnicianAvailabilityRecord {
+  id: string;
+  technicianAccountId: string;
+  startsAt: string;
+  endsAt: string;
+  state: 'AVAILABLE' | 'BLOCKED' | string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface FieldAssignmentDetail {
+  id: string;
+  serviceRequestId: string;
+  appointmentId: string;
+  technicianAccountId: string;
+  state: string;
+  assignedAt: string;
+  startedAt: string | null;
+  arrivedAt: string | null;
+  completedAt: string | null;
+  completionReport: string | null;
+  location: {
+    label: string;
+    addressLine: string;
+    city: string;
+    latitude: number;
+    longitude: number;
+    accuracyMeters: number;
+  } | null;
 }
 
 export interface TechnicianSummary {
@@ -675,9 +721,14 @@ export const OPENAPI_V1_ENDPOINTS = {
   staffOperationsOverview: '/v1/staff/operations/overview',
   staffServiceRequestQualify: (id: string) => `/v1/staff/service-requests/${id}/qualify`,
   staffServiceRequestReject: (id: string) => `/v1/staff/service-requests/${id}/reject`,
+  staffServiceRequestConvert: (id: string) => `/v1/staff/service-requests/${id}/convert-to-case`,
   staffAppointmentConfirm: (id: string) => `/v1/staff/appointments/${id}/confirm`,
   staffAppointmentReschedule: (id: string) => `/v1/staff/appointments/${id}/reschedule`,
   staffAppointmentCancel: (id: string) => `/v1/staff/appointments/${id}/cancel`,
   staffFieldAssignments: '/v1/staff/field-assignments',
   staffFieldAssignmentEvents: (id: string) => `/v1/staff/field-assignments/${id}/events`,
+  staffFieldAssignment: (id: string) => `/v1/staff/field-assignments/${id}`,
+  staffServiceZones: '/v1/staff/service-zones',
+  staffServiceZone: (id: string) => `/v1/staff/service-zones/${id}`,
+  staffTechnicianAvailability: '/v1/staff/technician-availability',
 } as const;
