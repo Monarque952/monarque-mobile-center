@@ -16,6 +16,9 @@ de la politique SAV ou de la délivrabilité SMTP.
   trop anciens et verrous expirés : `scripts/ops/outbox-health.sh`.
 - Exercice de sauvegarde/restauration vers une base explicitement isolée :
   `scripts/ops/backup-restore-drill.sh`.
+- Smoke authentifié production avec deux clients synthétiques, preuve d'ACL
+  inter-clients, clôture des comptes et lecture du ledger SMTP :
+  `scripts/ops/production-auth-smoke.mjs`.
 - Compose de production avec worker outbox explicitement activé et métriques
   Prometheus bloquées sur l'URL publique.
 - Procédure opérationnelle complète dans [OPERATIONS.md](../../deploy/mmc/OPERATIONS.md).
