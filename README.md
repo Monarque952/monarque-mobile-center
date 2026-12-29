@@ -46,6 +46,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 
 - [Périmètre V1](docs/00-cadrage/perimetre-v1.md)
 - [Orientation stratégique — services](docs/00-cadrage/orientation-strategique-services.md)
+- [Décisions P0 — services à domicile](docs/00-cadrage/P0-decisions-services-domicile.md)
 - [Exigences et critères d'acceptation](docs/00-cadrage/exigences-v1.md)
 - [Décisions validées / blocages réels](docs/00-cadrage/decisions-ouvertes.md)
 - [Parcours et états métier](docs/00-cadrage/parcours-et-etats-metier-v1.md)

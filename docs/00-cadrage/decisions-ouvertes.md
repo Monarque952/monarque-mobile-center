@@ -1,6 +1,6 @@
 # Registre des décisions — V1
 
-**Mise à jour : 18 décembre 2026.** Le registre distingue les décisions techniques prises, les décisions conditionnelles et les vérifications externes obligatoires.
+**Mise à jour : 29 décembre 2026.** Le registre distingue les décisions techniques prises, les décisions conditionnelles et les vérifications externes obligatoires.
 
 ## Décision stratégique validée
 
@@ -10,6 +10,29 @@
 | D-22 | Priorité fonctionnelle | **RETENU** | Prioriser MMC Core, dossiers d'intervention, diagnostics, devis, réparations, déverrouillage légalement autorisé, maintenance, systèmes de surveillance, messagerie, notifications, garanties et SAV. |
 | D-23 | Présentation commerciale initiale | **RETENU** | Avant réactivation de la vente, Mobile Center est présenté comme un service technique et de réparation, non comme une boutique d'appareils opérationnelle. |
 | D-24 | Zone prioritaire de lancement | **RETENU** | Lubumbashi est la priorité commerciale initiale. Kolwezi reste dans la trajectoire du projet et pourra être activée selon la capacité opérationnelle. |
+
+## Décisions P0 — services à domicile
+
+Les décisions suivantes sont retenues pour rendre l'implémentation du domicile
+déterministe. Les validations commerciales, opérationnelles et juridiques encore
+requises restent indiquées comme telles ; elles ne doivent pas être déduites d'un
+simple statut `RETENU`.
+
+| ID | Sujet | Statut | Décision |
+|---|---|---|---|
+| D-25 | Canal prioritaire | **RETENU** | `HOME` est le canal principal ; `STORE` est secondaire et `DROP_OFF` est sa variante de dépôt. |
+| D-26 | Qualification de l'offre | **RETENU** | Service standard pour diagnostics/réparations smartphone et maintenance informatique ; devis manuel pour travaux complexes, surveillance et interventions personnalisées ; déblocage dans un parcours restreint. |
+| D-27 | Couverture | **RETENU / À CONFIGURER** | Lubumbashi est la seule ville active au lancement. Les zones et quartiers sont configurables ; Kolwezi est désactivée par défaut et aucune intervention hors zone active n'est promise. |
+| D-28 | Horaires et créneaux | **RETENU / À CONFIRMER** | Fuseau `Africa/Lubumbashi`, lundi-samedi 08:00-18:00 par défaut, dimanche fermé. Le client demande un créneau ; l'équipe confirme ou propose une alternative. |
+| D-29 | Frais de déplacement | **RETENU / BARÈME À VALIDER** | Aucun frais caché ou calcul silencieux. Tout frais configuré par zone est une ligne de devis explicitement affichée et snapshotée avant approbation. |
+| D-30 | Compte client obligatoire | **RETENU / BLOQUANT** | Toute demande est reliée à un compte client MMC. Aucun dossier opérationnel, message, rendez-vous ou intervention ne peut exister sans propriétaire. |
+| D-31 | Localisation et rétention | **BASE TECHNIQUE RETENUE / VALIDATION LÉGALE REQUISE** | Adresse minimale, accès restreint au besoin opérationnel, audit des accès, aucune adresse exacte dans les logs ; valeur technique provisoire de rétention : 12 mois après clôture pour l'adresse et 24 mois pour les métadonnées d'audit. |
+| D-32 | Déblocage | **RETENU / VALIDATION PROCÉDURE REQUISE** | Revue manuelle, preuve de propriété ou autorisation, identifiants et consentement ; aucun contournement de mécanisme de sécurité et aucun travail avant vérification. |
+| D-33 | Garantie et SAV | **RETENU / POLITIQUE À FORMALISER** | SAV rattaché à un service terminé et restitué ; preuves, triage et résolution versionnée ; aucune durée ou promesse de garantie affichée avant validation. |
+| D-34 | Coordination terrain | **RETENU** | Ajouter `FIELD_COORDINATOR` avec droits limités aux zones, créneaux, affectations et replanifications ; aucun droit implicite sur les secrets, la sécurité ou les paiements. |
+
+La fiche complète et le handoff d'implémentation sont dans [P0 — décisions
+services à domicile](P0-decisions-services-domicile.md).
 
 ## Conséquences sur les décisions existantes
 
