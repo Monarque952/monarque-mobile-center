@@ -85,6 +85,7 @@ La vente, le catalogue, les commandes, les paiements liés aux produits, le retr
 - [Matrice des capacités API V1](docs/02-execution/API-capability-matrix-v1.md)
 - [Handoff API vers les clients V1](docs/02-execution/frontend-api-handoff-v1.md)
 - [Plan de complétion frontend V1 services](docs/02-execution/plan-completion-frontend-v1.md)
+- [F0 — registre et matrice de couverture frontend](docs/02-execution/frontend-f0-matrix-v1.md)
 - [Plan d'implémentation backend V1](docs/02-execution/plan-implementation-backend-v1.md)
 - [Plan d'évolution V2 — services techniques à domicile](docs/02-execution/plan-evolution-services-domicile-v2.md)
 - [P6 — Acquisition, SAV et fidélisation](docs/02-execution/P6-acquisition-sav-fidelisation.md)
