@@ -1479,6 +1479,20 @@
         ]
       }
     },
+    "/v1/callback-requests/{id}": {
+      "get": {
+        "operationId": "EngagementController_getCallback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Engagement"
+        ]
+      }
+    },
     "/v1/service-cases/{caseId}/feedback": {
       "post": {
         "operationId": "EngagementController_createFeedback",
