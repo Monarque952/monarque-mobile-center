@@ -110,6 +110,9 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] flex flex-col lg:flex-row">
+      <a href="#main-content" className="mq-skip-link">
+        Aller au contenu principal
+      </a>
       {/* Desktop Sidebar */}
       <aside
         aria-label={mode === 'admin' ? 'Navigation console interne' : 'Navigation portail client'}
@@ -334,7 +337,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-28 lg:pb-12">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-40 lg:pb-12">
           <PageHeader title={title} subtitle={subtitle} action={action} />
           {children}
         </main>

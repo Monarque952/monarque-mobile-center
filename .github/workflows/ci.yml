@@ -128,6 +128,8 @@ jobs:
         run: pnpm frontend:f6:check
       - name: Validate frontend F7 account and security UX
         run: pnpm frontend:f7:check
+      - name: Validate frontend F8 accessibility responsive robustness
+        run: pnpm frontend:f8:check
 
       - name: Lint frontend
         run: pnpm frontend:lint

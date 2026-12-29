@@ -30,6 +30,7 @@
     "frontend:f5:check": "node scripts/ci/validate-frontend-f5.mjs",
     "frontend:f6:check": "node scripts/ci/validate-frontend-f6.mjs",
     "frontend:f7:check": "node scripts/ci/validate-frontend-f7.mjs",
+    "frontend:f8:check": "node scripts/ci/validate-frontend-f8.mjs",
     "ops:validate": "node scripts/ci/validate-ops-assets.mjs",
     "local:full-stack-smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/full-stack-smoke.ps1",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
