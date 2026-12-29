@@ -25,6 +25,7 @@ import {
   type MessageAttachment,
   type NotificationItem,
   type OperationalMetrics,
+  type OperationsOverview,
   type OutboxRecord,
   type PrivateThread,
   type ProfileUpdatePayload,
@@ -379,12 +380,12 @@ export const adminApi = {
     outbox: OutboxRecord[];
   }> {
     if (shouldUseMocks()) return mockHandlers.getAdminOverview();
-    return Promise.all([dossiersApi.list('admin'), notificationsApi.list(), adminApi.listOutbox()]).then(
-      ([recentDossiers, notifications, outbox]) => ({
+    return Promise.all([dossiersApi.list('admin'), notificationsApi.list(), adminApi.listOutbox(), operationsApi.getOverview()]).then(
+      ([recentDossiers, notifications, outbox, operations]) => ({
         metrics: {
-          openDossiers: recentDossiers.length,
-          awaitingQuoteAcceptance: recentDossiers.filter((dossier) => dossier.status === 'AWAITING_QUOTE_ACCEPTANCE').length,
-          inRepairCount: recentDossiers.filter((dossier) => dossier.status === 'IN_REPAIR').length,
+          openDossiers: operations.metrics.openRequests,
+          awaitingQuoteAcceptance: operations.queue.filter((request) => request.state === 'AWAITING_QUOTE_ACCEPTANCE').length,
+          inRepairCount: operations.metrics.activeVisits,
           pendingWarrantyClaims: 0,
           quarantinedAttachments: 0,
           failedOutboxCount: outbox.filter((item) => item.status === 'FAILED').length,
@@ -439,5 +440,18 @@ export const adminApi = {
         attempts,
         lastAttemptAt: result.oldestPendingAt ?? '',
       })));
+  },
+};
+
+export const operationsApi = {
+  getOverview(params?: { from?: string; to?: string }): Promise<OperationsOverview> {
+    if (shouldUseMocks()) {
+      return Promise.resolve({ generatedAt: new Date().toISOString(), window: { from: new Date(Date.now() - 7 * 86400000).toISOString(), to: new Date(Date.now() + 14 * 86400000).toISOString() }, metrics: { openRequests: 0, blockedRequests: 0, unassignedRequests: 0, scheduledAppointments: 0, activeVisits: 0 }, queue: [], blockedRequests: [], calendar: [], activeAssignments: [], technicians: [] });
+    }
+    const search = new URLSearchParams();
+    if (params?.from) search.set('from', params.from);
+    if (params?.to) search.set('to', params.to);
+    const suffix = search.toString() ? `?${search.toString()}` : '';
+    return httpRequest<OperationsOverview>(`${OPENAPI_V1_ENDPOINTS.staffOperationsOverview}${suffix}`);
   },
 };

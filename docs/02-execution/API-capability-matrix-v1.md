@@ -23,6 +23,7 @@ Cette matrice définit le CRUD réel du backend sans confondre une modification 
 | Disponibilité technicien | staff `POST` | équipe terrain | Non en P2 | Non | Une plage doit couvrir le rendez-vous affecté.
 | Affectation terrain | staff `POST` | équipe autorisée/technicien affecté | événements de visite | annulation événementielle | Verrou transactionnel contre le double dispatch.
 | Événement de visite | technicien/coordination `POST` | mission autorisée | Non | Non | Transitions contrôlées ; clôture avec compte rendu obligatoire.
+| Console opérationnelle équipe | Non | `GET /v1/staff/operations/overview` | Non | Non | Read model borné par fenêtre, ACL équipe et résumé de localisation sans latitude/longitude.
 
 Les transitions rendez-vous, affectation, visite et décision de devis mettent à
 jour les liens de parcours dans une transaction et alimentent l'outbox. Les

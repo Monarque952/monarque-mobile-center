@@ -397,6 +397,54 @@ export interface OperationalMetrics {
   failedOutboxCount: number;
 }
 
+export interface OperationsOverview {
+  generatedAt: string;
+  window: { from: string; to: string };
+  metrics: {
+    openRequests: number;
+    blockedRequests: number;
+    unassignedRequests: number;
+    scheduledAppointments: number;
+    activeVisits: number;
+  };
+  queue: Array<{
+    id: string;
+    customer: { id: string; name: string };
+    service: { id: string; code: string; name: string };
+    state: string;
+    channel: string;
+    priority: string;
+    title: string;
+    serviceLocationId: string | null;
+    appointmentId: string | null;
+    fieldAssignmentId: string | null;
+    attention: string[];
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  blockedRequests: OperationsOverview['queue'];
+  calendar: Array<{
+    id: string;
+    serviceRequestId: string;
+    startsAt: string;
+    endsAt: string;
+    state: string;
+    title: string;
+    customer: { id: string; name: string };
+  }>;
+  activeAssignments: Array<{
+    id: string;
+    serviceRequestId: string;
+    appointmentId: string;
+    technician: { id: string; name: string };
+    state: string;
+    title: string;
+    customer: { id: string; name: string };
+    location: { label: string; city: string } | null;
+  }>;
+  technicians: Array<{ id: string; fullName: string; activeAssignments: number }>;
+}
+
 export interface TechnicianSummary {
   id: string;
   fullName: string;
@@ -482,4 +530,5 @@ export const OPENAPI_V1_ENDPOINTS = {
   staffAttachmentsList: '/v1/staff/attachments',
   staffAttachmentScan: (id: string) => `/v1/staff/attachments/${id}/scan`,
   staffOutbox: '/v1/staff/outbox/status',
+  staffOperationsOverview: '/v1/staff/operations/overview',
 } as const;

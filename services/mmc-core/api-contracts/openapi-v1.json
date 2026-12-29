@@ -1438,6 +1438,20 @@
           "FieldOperations"
         ]
       }
+    },
+    "/v1/staff/operations/overview": {
+      "get": {
+        "operationId": "OperationsConsoleController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OperationsConsole"
+        ]
+      }
     }
   },
   "info": {
