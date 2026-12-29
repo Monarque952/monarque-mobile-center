@@ -1,6 +1,6 @@
 # Plan de construction et de complétion du frontend MMC — V1 services
 
-**Statut : plan de référence frontend — à exécuter par phases**  
+**Statut : plan de référence frontend — à exécuter par phases**
 **Périmètre prioritaire : services techniques, interventions à domicile, dossiers, devis, messagerie, notifications et SAV.**
 
 Ce document transforme l'audit frontend en plan de livraison vérifiable. Il ne
