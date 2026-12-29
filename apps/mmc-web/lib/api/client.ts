@@ -44,6 +44,9 @@ import {
   type ServiceRequestChannel,
   type ServiceRequestRecord,
   type ServiceFeedbackRecord,
+  type FieldAssignmentDetail,
+  type ServiceZoneRecord,
+  type TechnicianAvailabilityRecord,
   type TechnicianSummary,
   type ThreadMessage,
   type UserRole,
@@ -545,6 +548,10 @@ export const operationsApi = {
     if (shouldUseMocks()) return Promise.resolve({});
     return httpRequest(OPENAPI_V1_ENDPOINTS.staffServiceRequestReject(id), { method: 'POST', body: { reason } });
   },
+  convertRequestToCase(id: string, deviceId: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffServiceRequestConvert(id), { method: 'POST', body: { deviceId } });
+  },
   confirmAppointment(id: string, reason?: string): Promise<unknown> {
     if (shouldUseMocks()) return Promise.resolve({});
     return httpRequest(OPENAPI_V1_ENDPOINTS.staffAppointmentConfirm(id), { method: 'POST', body: { reason } });
@@ -564,5 +571,29 @@ export const operationsApi = {
   recordVisitEvent(assignmentId: string, eventType: string, report?: string): Promise<unknown> {
     if (shouldUseMocks()) return Promise.resolve({});
     return httpRequest(OPENAPI_V1_ENDPOINTS.staffFieldAssignmentEvents(assignmentId), { method: 'POST', body: { eventType, report } });
+  },
+  getAssignment(id: string): Promise<FieldAssignmentDetail> {
+    if (shouldUseMocks()) return Promise.resolve({ id, serviceRequestId: '', appointmentId: '', technicianAccountId: '', state: 'ASSIGNED', assignedAt: new Date().toISOString(), startedAt: null, arrivedAt: null, completedAt: null, completionReport: null, location: null });
+    return httpRequest<FieldAssignmentDetail>(OPENAPI_V1_ENDPOINTS.staffFieldAssignment(id));
+  },
+  listZones(): Promise<ServiceZoneRecord[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<ServiceZoneRecord[]>(OPENAPI_V1_ENDPOINTS.staffServiceZones);
+  },
+  createZone(payload: Omit<ServiceZoneRecord, 'id' | 'active' | 'createdAt' | 'updatedAt'>): Promise<ServiceZoneRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ ...payload, id: `zone-${Date.now()}`, active: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    return httpRequest<ServiceZoneRecord>(OPENAPI_V1_ENDPOINTS.staffServiceZones, { method: 'POST', body: payload });
+  },
+  updateZone(id: string, payload: Partial<Omit<ServiceZoneRecord, 'id' | 'createdAt' | 'updatedAt'>>): Promise<ServiceZoneRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id, code: '', city: '', name: '', centerLatitude: 0, centerLongitude: 0, radiusMeters: 100, active: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...payload });
+    return httpRequest<ServiceZoneRecord>(OPENAPI_V1_ENDPOINTS.staffServiceZone(id), { method: 'PATCH', body: payload });
+  },
+  listAvailability(): Promise<TechnicianAvailabilityRecord[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<TechnicianAvailabilityRecord[]>(OPENAPI_V1_ENDPOINTS.staffTechnicianAvailability);
+  },
+  createAvailability(payload: { technicianAccountId: string; startsAt: string; endsAt: string }): Promise<TechnicianAvailabilityRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ ...payload, id: `availability-${Date.now()}`, state: 'AVAILABLE', createdBy: 'demo', createdAt: new Date().toISOString() });
+    return httpRequest<TechnicianAvailabilityRecord>(OPENAPI_V1_ENDPOINTS.staffTechnicianAvailability, { method: 'POST', body: payload });
   },
 };

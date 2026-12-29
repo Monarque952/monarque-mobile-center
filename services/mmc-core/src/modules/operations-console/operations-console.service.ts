@@ -91,7 +91,7 @@ export class OperationsConsoleService {
   private requestView(row: Awaited<ReturnType<OperationsConsoleService['requestRows']>>[number]) {
     const attention = BLOCKED_REQUEST_STATES.includes(row.request.state) ? ['BLOCKED_REQUEST'] : row.request.fieldAssignmentId ? [] : ['UNASSIGNED'];
     return {
-      id: row.request.id, customer: { id: row.request.customerAccountId, name: row.customerName }, service: { id: row.service.id, code: row.service.code, name: row.service.name }, state: row.request.state, channel: row.request.channel, priority: row.request.priority, title: row.request.title, serviceLocationId: row.request.serviceLocationId, appointmentId: row.request.appointmentId, fieldAssignmentId: row.request.fieldAssignmentId, attention, createdAt: row.request.createdAt.toISOString(), updatedAt: row.request.updatedAt.toISOString(),
+      id: row.request.id, customer: { id: row.request.customerAccountId, name: row.customerName }, service: { id: row.service.id, code: row.service.code, name: row.service.name }, state: row.request.state, channel: row.request.channel, priority: row.request.priority, title: row.request.title, deviceId: row.request.deviceId, serviceCaseId: row.request.serviceCaseId, serviceLocationId: row.request.serviceLocationId, appointmentId: row.request.appointmentId, fieldAssignmentId: row.request.fieldAssignmentId, attention, createdAt: row.request.createdAt.toISOString(), updatedAt: row.request.updatedAt.toISOString(),
     };
   }
 

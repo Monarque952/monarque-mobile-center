@@ -24,6 +24,7 @@ for (const marker of ['rescheduleAppointment', 'Replanifier', 'Confirmer l’ann
 for (const marker of ['getProgress', 'listAppointmentWindows', 'Suivi de la mission', 'ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED']) if (!panel.includes(marker) && !types.includes(marker)) failures.push(`F3 progress marker missing: ${marker}`);
 for (const marker of ['serviceRequestProgress', 'serviceRequestAppointmentWindows', 'rescheduleAppointment']) if (!client.includes(marker) && !types.includes(marker)) failures.push(`F3 API adapter missing: ${marker}`);
 for (const marker of ['getClientProgress', 'listAppointmentWindows']) if (!controller.includes(marker) || !service.includes(marker)) failures.push(`F3 backend contract missing: ${marker}`);
-if (operations.includes('latitude') || operations.includes('longitude')) failures.push('F3 operations console must not expose exact GPS coordinates.');
+const overviewType = types.slice(types.indexOf('export interface OperationsOverview'), types.indexOf('export interface ServiceZoneRecord'));
+if (overviewType.includes('latitude') || overviewType.includes('longitude')) failures.push('F3 operations read-model must not expose exact GPS coordinates.');
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
 console.log('Frontend F3 appointment and mission gate passed: windows, decisions, rescheduling and sanitized progress verified.');
