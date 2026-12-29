@@ -1170,6 +1170,274 @@
           "ServiceRequests"
         ]
       }
+    },
+    "/v1/public/service-zones": {
+      "get": {
+        "operationId": "PublicServiceZonesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicServiceZones"
+        ]
+      }
+    },
+    "/v1/service-requests/{requestId}/location": {
+      "post": {
+        "operationId": "FieldOperationsController_createLocation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "get": {
+        "operationId": "FieldOperationsController_getLocation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "delete": {
+        "operationId": "FieldOperationsController_archiveLocation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/service-requests/{requestId}/appointments": {
+      "post": {
+        "operationId": "FieldOperationsController_createAppointment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/appointments": {
+      "get": {
+        "operationId": "FieldOperationsController_listAppointments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/appointments/{appointmentId}": {
+      "get": {
+        "operationId": "FieldOperationsController_getAppointment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/appointments/{appointmentId}/confirm": {
+      "post": {
+        "operationId": "FieldOperationsController_confirmAppointment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/appointments/{appointmentId}/reschedule": {
+      "post": {
+        "operationId": "FieldOperationsController_rescheduleAppointment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/appointments/{appointmentId}/cancel": {
+      "post": {
+        "operationId": "FieldOperationsController_cancelAppointment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/service-zones": {
+      "get": {
+        "operationId": "FieldOperationsController_listZones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "post": {
+        "operationId": "FieldOperationsController_createZone",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/service-zones/{zoneId}": {
+      "patch": {
+        "operationId": "FieldOperationsController_updateZone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "delete": {
+        "operationId": "FieldOperationsController_archiveZone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/technician-availability": {
+      "get": {
+        "operationId": "FieldOperationsController_listAvailability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "post": {
+        "operationId": "FieldOperationsController_createAvailability",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/field-assignments": {
+      "get": {
+        "operationId": "FieldOperationsController_listAssignments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      },
+      "post": {
+        "operationId": "FieldOperationsController_createAssignment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/field-assignments/{assignmentId}": {
+      "get": {
+        "operationId": "FieldOperationsController_getAssignment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/staff/field-assignments/{assignmentId}/events": {
+      "post": {
+        "operationId": "FieldOperationsController_recordVisitEvent",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
     }
   },
   "info": {

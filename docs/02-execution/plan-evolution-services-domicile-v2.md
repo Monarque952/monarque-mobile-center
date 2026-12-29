@@ -1,6 +1,6 @@
 # Plan d'évolution V2 — Services techniques à domicile
 
-**Statut : plan documenté, P0 cadrée, implémentation P1 prête à démarrer**
+**Statut : P0, P1 et P2 cadrées et livrées côté backend ; intégration client et règles externes restantes sont explicitement suivies**
 
 **Date : 28 décembre 2026**
 **Périmètre : acquisition client, services techniques, interventions à domicile et opérations boutique**
@@ -62,14 +62,14 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-02 | Catalogue services | Services, besoins et règles d'éligibilité | EXISTANT | P1 | CRUD API + tests |
 | V2-03 | Demande | Demande simple avant dossier technique | EXISTANT | P1 | API + parcours |
 | V2-04 | Compte | Rattachement obligatoire au client | EXISTANT | P1 | tests ownership |
-| V2-05 | Canal | Domicile, boutique, dépôt | À CONSTRUIRE | P1 | transitions testées |
-| V2-06 | Lieu | Adresse, zone, repère, consentement | À CONSTRUIRE | P1 | ACL + rétention |
-| V2-07 | Zone | Zones couvertes et desserte | À CONSTRUIRE | P1 | qualification zone |
-| V2-08 | Créneau | Proposition, confirmation, replanification | À CONSTRUIRE | P2 | machine d'état |
-| V2-09 | Dispatch | Disponibilité et affectation | À CONSTRUIRE | P2 | conflits testés |
-| V2-10 | Visite | Départ, arrivée, compte rendu, fin | À CONSTRUIRE | P2 | preuve de visite |
-| V2-11 | Dossier | Demande, visite, diagnostic, devis liés | EXISTANT/PARTIEL | P2 | intégration transactionnelle |
-| V2-12 | États client | Traduction simple des états internes | À CONSTRUIRE | P2 | mapping API |
+| V2-05 | Canal | Domicile, boutique, dépôt | EXISTANT | P1/P2 | demande et règles de localisation |
+| V2-06 | Lieu | Adresse, zone, repère, consentement | EXISTANT/PARTIEL | P2 | ACL + capture versionnée ; rétention externe |
+| V2-07 | Zone | Zones couvertes et desserte | EXISTANT | P2 | CRUD équipe + qualification conservatrice |
+| V2-08 | Créneau | Proposition, confirmation, replanification | EXISTANT | P2 | machine d'état + tests |
+| V2-09 | Dispatch | Disponibilité et affectation | EXISTANT | P2 | verrou et conflits testés |
+| V2-10 | Visite | Départ, arrivée, compte rendu, fin | EXISTANT | P2 | événements + compte rendu obligatoire |
+| V2-11 | Dossier | Demande, visite, diagnostic, devis liés | EXISTANT/PARTIEL | P1/P2 | demande liée à localisation, rendez-vous et visite |
+| V2-12 | États client | Traduction simple des états internes | PARTIEL | P2/P3 | états backend livrés, libellés client à finaliser |
 | V2-13 | Tarifs services | Tarif, déplacement, devis, snapshots | PARTIEL | P3 | calculs versionnés |
 | V2-14 | Messagerie | Référence demande/rendez-vous/dossier/SAV | PARTIEL | P3 | contexte sécurisé |
 | V2-15 | Notifications | Événements domicile et rendez-vous | PARTIEL | P3 | outbox idempotente |
@@ -117,11 +117,18 @@ Tests livrés : ownership, accès croisé, service inactif, appareil obligatoire
 
 ## P2 — Lieux, créneaux, dispatch et visites
 
-Créer `service-locations`, `service-zones`, `appointments`, `dispatch` et `field-visits`.
+**Livré côté backend :** voir [P2 — lieux, créneaux, dispatch et visites](P2-lieux-creneaux-dispatch-visites.md).
+
+Les modules `service-locations`, `service-zones`, `appointments`, `dispatch` et
+`field-visits` sont désormais présents avec migration, contrat OpenAPI, ACL,
+historisation et tests d'intégration.
 
 Entités cibles : `service_locations`, `service_zones`, `appointment_slots`, `appointments`, `technician_availability`, `field_assignments`, `field_visit_events`.
 
-Invariants : adresse appartenant au client, accès limité au personnel concerné, pas de double réservation, reprogrammation historisée, technicien assigné avant clôture, visite terminée avec compte rendu et horodatage.
+Invariants : adresse appartenant au client, capture explicite et précision
+conservatrice, accès limité au personnel concerné, pas de double réservation,
+reprogrammation historisée, technicien assigné avant clôture, visite terminée
+avec compte rendu et horodatage.
 
 ## P3 — Intégration dossiers, devis et notifications
 

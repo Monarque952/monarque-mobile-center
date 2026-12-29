@@ -52,6 +52,28 @@ MMC Core Event Outbox → notifications / reconciliation / audit
 | `audit_events` | id, actor_id, action, subject_id, result, timestamp, correlation_id | append-only, sans secrets |
 | `outbox_events` | id, event_type, aggregate_id, version, payload, delivered_at | livraison au moins une fois, consommateurs idempotents |
 
+### Services à domicile — P2
+
+Le modèle P2 ajoute `service_zones`, `service_locations`, `appointments`,
+`technician_availability`, `field_assignments` et `field_visit_events`.
+
+- `service_locations` rattache une capture de lieu à un compte client et
+  conserve ville, adresse/repère, latitude/longitude WGS84, précision, source,
+  date de capture, consentement versionné et statut de couverture. La demande
+  référence ce lieu ; l'archivage conserve l'historique.
+- `service_zones` définit les zones actives de desserte. La liste publique ne
+  révèle que l'identifiant, le code, la ville et le nom, jamais le centre ou le
+  rayon interne.
+- `appointments` est lié à une demande et porte sa fenêtre, son état, sa
+  révision et ses décisions. Les chevauchements actifs sont refusés par l'API.
+- `technician_availability` décrit les plages opérationnelles d'un technicien.
+- `field_assignments` lie une demande, un rendez-vous confirmé et un technicien.
+  `field_visit_events` conserve chaque transition de visite et sa preuve.
+
+La précision GPS sert de marge d'incertitude dans le calcul Haversine. La
+localisation exacte est exposée uniquement au propriétaire, au personnel
+autorisé et au technicien de la mission correspondante.
+
 ## Règles de confidentialité
 
 - Un compte client est autorité pour le propriétaire des dossiers et des messages ; ne jamais déduire cette propriété depuis un ID fourni par l'appelant.
