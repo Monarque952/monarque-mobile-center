@@ -1,6 +1,6 @@
 # P7 — Qualification production
 
-**Statut : outillage et runbook livrés ; lancement public non autorisé par ce document**
+**Statut : qualification technique de production contrôlée exécutée sur `34089d5b03541211e9850476c9f0290b69e3c990` ; ouverture commerciale générale conditionnée**
 
 P7 prépare le premier cycle de production contrôlée de MMC à Lubumbashi. Elle
 ne remplace pas une validation humaine du métier, des consentements, des tarifs,
@@ -25,6 +25,19 @@ de la politique SAV ou de la délivrabilité SMTP.
 
 ## Porte GO / NO-GO
 
+### Preuves de la production contrôlée exécutée
+
+- CI PR et CI post-merge vertes pour le SHA `34089d5b03541211e9850476c9f0290b69e3c990`.
+- Prévol VPS passé ; API et Web construits et épinglés à ce SHA.
+- Migration appliquée avant redémarrage ; PostgreSQL reste privé ; les trois conteneurs sont healthy.
+- Smoke public passé : live/ready 200, OpenAPI et métriques 404, en-têtes HSTS, `nosniff` et `DENY` présents.
+- Sauvegarde pré-release et restauration isolée passées ; 35 tables et `outbox_events` restaurées.
+- Outbox saine : `dead=0`, `pending_old=0`, `processing_stale=0`.
+- Smoke authentifié passé avec deux clients synthétiques : SMTP `DELIVERED`, ownership inter-client refusé en 403 et deux comptes clôturés.
+
+Ces éléments valident la **mise en ligne technique contrôlée**. Ils ne valent
+pas à eux seuls ouverture commerciale générale.
+
 Le lancement est **NO-GO** si un seul élément est négatif :
 
 1. le SHA exact a une CI PR verte et une CI post-merge verte ;
@@ -40,8 +53,8 @@ Le lancement est **NO-GO** si un seul élément est négatif :
 10. le parcours métier domicile et le parcours boutique sont validés par le
     porteur avec données synthétiques uniquement ;
 11. SMTP est vérifié sans message réel puis, si activé, un email contrôlé est
-    accepté par le porteur ; WhatsApp reste désactivé tant qu'il n'est pas
-    validé séparément ;
+    accepté par le porteur ; le smoke contrôlé a obtenu `DELIVERED` et WhatsApp
+    reste désactivé tant qu'il n'est pas validé séparément ;
 12. aucun secret, vrai client ou donnée synthétique de test ne reste inutilement
     après la validation.
 
@@ -67,5 +80,8 @@ garantie contractuelle de disponibilité.
 
 P7 ne fournit pas encore un fournisseur de monitoring hébergé, une rotation
 automatique des secrets, une astreinte, une politique juridique validée, ni une
-préproduction. Après ouverture publique, toute évolution devra passer par une
+préproduction. Les parcours métier domicile/boutique, le lecteur d’écran, le
+contraste exhaustif et la matrice complète des pannes réseau doivent encore
+être validés avant de considérer l’ouverture commerciale générale comme
+complète. Après ouverture publique, toute évolution devra passer par une
 préproduction persistante avant production.

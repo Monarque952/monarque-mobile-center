@@ -2,13 +2,14 @@
 
 ## Statut de qualification
 
-**État actuel : qualification locale exécutée et reproductible ; release candidate production : NO-GO.**
+**État actuel : qualification locale et production contrôlée exécutées ; ouverture commerciale générale encore conditionnée.**
 
 F9 consolide les preuves du frontend sur l’API MMC réelle, les contrôles ACL,
 les transitions métier, le rendu responsive et la capacité de reprise. Ce
-document ne constitue pas une autorisation de mise en production. Le premier
-lancement public reste une décision séparée, après prévol VPS, sauvegarde,
-restauration, contrôle d’outbox et validation humaine.
+Le premier lancement contrôlé a été effectué sur le SHA
+`34089d5b03541211e9850476c9f0290b69e3c990`. L’ouverture commerciale générale
+reste une décision séparée, notamment pour la validation humaine des parcours
+métier et des critères d’accessibilité.
 
 ## Preuves exécutées
 
@@ -55,20 +56,21 @@ est conservé comme preuve d’un défaut découvert puis corrigé.
 
 ## Limites et décision
 
-La décision F9 est **NO-GO** tant que les éléments suivants ne sont pas
-prouvés sur un commit de release :
+La qualification technique de production contrôlée est **GO** pour le SHA
+`34089d5b03541211e9850476c9f0290b69e3c990`. L’ouverture commerciale générale
+reste **conditionnée** tant que les éléments suivants ne sont pas prouvés :
 
 - traitement équipe complet avec un compte staff synthétique isolé ;
 - matrice multi-breakpoints comprenant tablette, laptop et grand écran ;
 - parcours clavier complet, lecteur d’écran et mesure de contraste ;
-- contrôle outbox et reprise réseau sur toutes les mutations critiques ;
-- prévol et smoke production au moment du lancement autorisé ;
+- contrôle exhaustif de reprise réseau sur toutes les mutations critiques ;
+- parcours métier domicile et boutique validés par le porteur ;
 - validation opérationnelle des canaux externes. WhatsApp reste reporté ;
-  SMTP Hostinger peut être vérifié techniquement, mais aucun envoi réel n’est
-  requis par cette qualification.
+  SMTP Hostinger a été vérifié et le smoke contrôlé a obtenu `DELIVERED`.
 
-Le fait que la CI soit verte signifie que les contrôles automatisés passent ;
-il ne transforme pas ce rapport NO-GO en autorisation de publication.
+La CI verte, le prévol, la sauvegarde/restauration, le smoke public et le smoke
+authentifié prouvent la release technique ; ils ne remplacent pas la validation
+humaine métier, juridique ou commerciale.
 
 ## Nettoyage des données synthétiques
 
@@ -89,11 +91,26 @@ La gate est volontairement compatible avec une décision `NO-GO` : elle contrôl
 la sincérité et la complétude documentaire, tandis que l’autorisation de release
 reste une décision opérationnelle après preuves manquantes.
 
+## Qualification production contrôlée la plus récente
+
+Le déploiement du SHA `34089d5b03541211e9850476c9f0290b69e3c990` a été réalisé
+après CI post-merge verte. Les images API et Web sont épinglées à ce SHA, les
+migrations ont été appliquées avant le trafic et les trois conteneurs sont
+healthy. `public-smoke.sh` a confirmé les healthchecks, l’absence publique de
+l’OpenAPI et des métriques, ainsi que les en-têtes HSTS, `nosniff` et `DENY`.
+
+La sauvegarde puis restauration isolée a restauré 35 tables et `outbox_events`.
+`outbox-health.sh` a retourné `dead=0 pending_old=0 processing_stale=0`.
+Le smoke authentifié a prouvé l’inscription, la vérification SMTP (`DELIVERED`),
+la connexion, la création d’appareil et de dossier, le refus inter-client (403)
+et la clôture des deux comptes synthétiques. Aucun compte synthétique actif ne
+reste en production.
+
 ## Qualification locale la plus récente
 
 La qualification Edge a confirmé les parcours client et équipe après
 réinitialisation de la base locale. Les contrôles de structure et de rendu sont
 verts sur les trois tailles échantillonnées. Cette preuve ne couvre pas un
 lecteur d’écran réel, la mesure exhaustive des contrastes, les pannes réseau de
-chaque mutation ni le prévol VPS ; ces éléments restent les seules raisons du
-NO-GO production documenté ici.
+chaque mutation et la validation humaine de tous les parcours métier restent
+hors de cette qualification contrôlée.
