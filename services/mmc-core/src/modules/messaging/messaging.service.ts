@@ -40,8 +40,9 @@ export class MessagingService {
 
   async getStaffConversation(actor: Actor, clientAccountId: string): Promise<{ conversation: ConversationView; messages: MessageView[] }> {
     this.authorization.requireMessagingStaff(actor);
-    const conversation = await this.findConversation(clientAccountId);
-    if (!conversation) throw new NotFoundException('Conversation not found');
+    // Support may open the single client thread before the client has sent
+    // the first message. Creation remains idempotent on clientAccountId.
+    const conversation = await this.getOrCreateConversation(clientAccountId);
     return { conversation: this.conversationView(conversation), messages: await this.listMessages(actor, conversation.id) };
   }
 
@@ -53,8 +54,7 @@ export class MessagingService {
 
   async sendStaffMessage(actor: Actor, clientAccountId: string, input: { kind: MessageKind; clientMessageId: string; body?: string; attachmentIds?: string[] }) {
     this.authorization.requireMessagingStaff(actor);
-    const conversation = await this.findConversation(clientAccountId);
-    if (!conversation) throw new NotFoundException('Conversation not found');
+    const conversation = await this.getOrCreateConversation(clientAccountId);
     return this.sendMessage(actor, conversation.id, input);
   }
 
@@ -66,8 +66,7 @@ export class MessagingService {
 
   async uploadStaffAttachment(actor: Actor, clientAccountId: string, mimeType: string, fileName: string, contentBase64: string) {
     this.authorization.requireMessagingStaff(actor);
-    const conversation = await this.findConversation(clientAccountId);
-    if (!conversation) throw new NotFoundException('Conversation not found');
+    const conversation = await this.getOrCreateConversation(clientAccountId);
     return this.uploadAttachment(actor, conversation.id, mimeType, fileName, contentBase64);
   }
 

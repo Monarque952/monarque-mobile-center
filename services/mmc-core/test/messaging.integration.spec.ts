@@ -83,6 +83,16 @@ describe('private messaging and attachments integration', () => {
     assert.equal(visible.statusCode, 200);
     const response = await app.inject({ method: 'POST', url: `/v1/staff/customers/${clientA.id}/conversation/messages`, body: { kind: 'TEXT', clientMessageId: 'support-message-1', body: 'Synthetic support reply' } });
     assert.equal(response.statusCode, 201);
+
+    const unopenedClient = await app.inject({ method: 'GET', url: `/v1/staff/customers/${clientB.id}/conversation` });
+    assert.equal(unopenedClient.statusCode, 200);
+    const openedConversationId = unopenedClient.json().conversation.id;
+    assert.equal(unopenedClient.json().conversation.clientAccountId, clientB.id);
+
+    currentActor = clientB;
+    const clientThread = await app.inject({ method: 'GET', url: '/v1/me/conversation' });
+    assert.equal(clientThread.statusCode, 200);
+    assert.equal(clientThread.json().conversation.id, openedConversationId);
   });
 
   it('prevents a client from selecting or reading another client conversation', async () => {
