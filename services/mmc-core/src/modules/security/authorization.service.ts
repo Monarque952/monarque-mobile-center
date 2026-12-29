@@ -10,6 +10,7 @@ const rolePermissions: Record<Role, string[]> = {
   SUPPORT: ['profile:read:any'],
   SALES: ['profile:read:any'],
   TECHNICIAN: [],
+  FIELD_COORDINATOR: [],
   DRIVER: [],
 };
 
@@ -79,5 +80,13 @@ export class AuthorizationService {
 
   requireWarrantyStaff(actor: Actor): void {
     if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Warranty staff role required');
+  }
+
+  requireServiceCatalogAdmin(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN'].includes(role))) throw new ForbiddenException('Service catalog administration required');
+  }
+
+  requireServiceRequestStaff(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Service request staff role required');
   }
 }

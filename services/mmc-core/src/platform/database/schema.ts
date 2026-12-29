@@ -1,4 +1,4 @@
-import { check, index, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, jsonb, numeric, pgSchema, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const mmcSchema = pgSchema('mmc');
@@ -130,6 +130,43 @@ export const customerDevices = mmcSchema.table('customer_devices', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const serviceCatalog = mmcSchema.table('service_catalog', {
+  id: text('id').primaryKey(),
+  code: text('code').notNull(),
+  category: text('category').notNull(),
+  name: text('name').notNull(),
+  description: text('description').notNull(),
+  defaultCaseType: text('default_case_type'),
+  requiresDevice: boolean('requires_device').notNull().default(false),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  codeUnique: uniqueIndex('service_catalog_code_unique').on(table.code),
+}));
+
+export const serviceRequests = mmcSchema.table('service_requests', {
+  id: text('id').primaryKey(),
+  customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
+  serviceId: text('service_id').notNull().references(() => serviceCatalog.id),
+  deviceId: text('device_id').references(() => customerDevices.id),
+  channel: text('channel').notNull(),
+  title: text('title').notNull(),
+  problemDescription: text('problem_description').notNull(),
+  priority: text('priority').notNull(),
+  source: text('source').notNull(),
+  state: text('state').notNull(),
+  revision: integer('revision').notNull().default(1),
+  rejectionReason: text('rejection_reason'),
+  serviceCaseId: text('service_case_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+}, (table) => ({
+  serviceCaseUnique: uniqueIndex('service_requests_service_case_unique').on(table.serviceCaseId),
+  customerStateIndex: index('service_requests_customer_state_idx').on(table.customerAccountId, table.state),
+}));
+
 export const serviceCases = mmcSchema.table('service_cases', {
   id: text('id').primaryKey(),
   customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
@@ -141,6 +178,7 @@ export const serviceCases = mmcSchema.table('service_cases', {
   problemDescription: text('problem_description').notNull(),
   ownershipProofStatus: text('ownership_proof_status').notNull(),
   assignedTechnicianId: text('assigned_technician_id').references(() => identityAccounts.id),
+  serviceRequestId: text('service_request_id').references(() => serviceRequests.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   closedAt: timestamp('closed_at', { withTimezone: true }),
@@ -323,6 +361,11 @@ export const warrantyResolutions = mmcSchema.table('warranty_resolutions', {
 }));
 
 export const serviceCaseTypes = ['REPAIR', 'MAINTENANCE', 'UNLOCK'] as const;
+export const serviceCatalogCategories = ['SMARTPHONE', 'COMPUTER', 'SURVEILLANCE', 'SOFTWARE', 'OTHER'] as const;
+export const serviceChannels = ['HOME', 'STORE', 'DROP_OFF'] as const;
+export const serviceRequestPriorities = ['NORMAL', 'URGENT'] as const;
+export const serviceRequestSources = ['DIRECT', 'REFERRAL', 'CAMPAIGN', 'STAFF'] as const;
+export const serviceRequestStates = ['DRAFT', 'SUBMITTED', 'QUALIFYING', 'NEEDS_INFORMATION', 'QUOTED', 'ACCEPTED', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED', 'DECLINED', 'CANCELLED', 'OUT_OF_ZONE', 'NO_SLOT', 'BLOCKED', 'REWORK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',
   'IN_PROGRESS', 'PAUSED', 'BLOCKED', 'QUALITY_CHECK', 'REWORK', 'READY_FOR_RETURN', 'RETURNED', 'CLOSED',
@@ -345,11 +388,16 @@ export const warrantyResolutionStatuses = ['OFFERED', 'ACCEPTED', 'DECLINED', 'S
 
 export const accountStatus = ['ACTIVE', 'SUSPENDED', 'CLOSED'] as const;
 export const accountKind = ['CLIENT', 'STAFF'] as const;
-export const roles = ['CLIENT', 'SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES', 'TECHNICIAN', 'DRIVER'] as const;
+export const roles = ['CLIENT', 'SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES', 'TECHNICIAN', 'FIELD_COORDINATOR', 'DRIVER'] as const;
 export type AccountStatus = typeof accountStatus[number];
 export type AccountKind = typeof accountKind[number];
 export type Role = typeof roles[number];
 export type ServiceCaseType = typeof serviceCaseTypes[number];
+export type ServiceCatalogCategory = typeof serviceCatalogCategories[number];
+export type ServiceChannel = typeof serviceChannels[number];
+export type ServiceRequestPriority = typeof serviceRequestPriorities[number];
+export type ServiceRequestSource = typeof serviceRequestSources[number];
+export type ServiceRequestState = typeof serviceRequestStates[number];
 export type ServiceCaseState = typeof serviceCaseStates[number];
 export type OwnershipProofStatus = typeof ownershipProofStatuses[number];
 export type DeviceCategory = typeof deviceCategories[number];

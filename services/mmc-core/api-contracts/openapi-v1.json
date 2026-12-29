@@ -996,6 +996,180 @@
           "WarrantyStaff"
         ]
       }
+    },
+    "/v1/public/services": {
+      "get": {
+        "operationId": "ServiceCatalogPublicController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogPublic"
+        ]
+      }
+    },
+    "/v1/public/services/{serviceId}": {
+      "get": {
+        "operationId": "ServiceCatalogPublicController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogPublic"
+        ]
+      }
+    },
+    "/v1/staff/service-catalog": {
+      "get": {
+        "operationId": "ServiceCatalogStaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogStaff"
+        ]
+      },
+      "post": {
+        "operationId": "ServiceCatalogStaffController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogStaff"
+        ]
+      }
+    },
+    "/v1/staff/service-catalog/{serviceId}": {
+      "patch": {
+        "operationId": "ServiceCatalogStaffController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogStaff"
+        ]
+      },
+      "delete": {
+        "operationId": "ServiceCatalogStaffController_deactivate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceCatalogStaff"
+        ]
+      }
+    },
+    "/v1/service-requests": {
+      "post": {
+        "operationId": "ServiceRequestsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      },
+      "get": {
+        "operationId": "ServiceRequestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      }
+    },
+    "/v1/service-requests/{requestId}": {
+      "get": {
+        "operationId": "ServiceRequestsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      },
+      "patch": {
+        "operationId": "ServiceRequestsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      }
+    },
+    "/v1/staff/service-requests/{requestId}/qualify": {
+      "post": {
+        "operationId": "ServiceRequestsController_qualify",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      }
+    },
+    "/v1/staff/service-requests/{requestId}/reject": {
+      "post": {
+        "operationId": "ServiceRequestsController_reject",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      }
+    },
+    "/v1/staff/service-requests/{requestId}/convert-to-case": {
+      "post": {
+        "operationId": "ServiceRequestsController_convert",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ServiceRequests"
+        ]
+      }
     }
   },
   "info": {
