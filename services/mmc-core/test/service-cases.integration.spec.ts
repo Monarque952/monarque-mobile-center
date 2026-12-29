@@ -67,6 +67,7 @@ describe('devices and service cases integration', () => {
     assert.equal(created.json().deviceModel, 'A1-Pro');
     assert.equal(created.json().deviceImei, 'IMEI-TEST');
     assert.deepEqual(created.json().allowedNextStates, []);
+    assert.deepEqual(created.json().clientStatus, { code: 'RECEIVED', label: 'Dossier reçu', nextAction: 'WAIT_FOR_MMC' });
     assert.equal(created.json().timeline.length, 1);
     assert.equal(created.json().timeline[0].toState, 'REQUESTED');
 
@@ -105,6 +106,7 @@ describe('devices and service cases integration', () => {
     const awaitingReception = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'AWAITING_RECEPTION' } });
     assert.equal(awaitingReception.statusCode, 201);
     assert.deepEqual(awaitingReception.json().allowedNextStates, ['RECEIVED']);
+    assert.equal(awaitingReception.json().clientStatus.nextAction, 'BRING_DEVICE_TO_MMC');
     assert.equal(awaitingReception.json().timeline.at(-1).toState, 'AWAITING_RECEPTION');
     const missingEvidence = await app.inject({ method: 'POST', url: `/v1/service-cases/${caseId}/transitions`, body: { toState: 'RECEIVED' } });
     assert.equal(missingEvidence.statusCode, 400);

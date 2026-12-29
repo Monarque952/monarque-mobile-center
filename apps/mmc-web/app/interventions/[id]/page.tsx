@@ -15,6 +15,7 @@ import {
   DOSSIER_STATUS_META,
   SCAN_STATUS_META,
   SERVICE_TYPE_LABELS,
+  CLIENT_NEXT_ACTION_LABELS,
   formatBytes,
 } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
@@ -97,9 +98,8 @@ export default function DossierDetailPage() {
     quoteId: string,
     decision: 'ACCEPT' | 'DECLINE',
     expectedRevision: number,
-    note?: string
   ) => {
-    await quotesApi.decide(quoteId, decision, expectedRevision, note);
+    await quotesApi.decide(quoteId, decision, expectedRevision);
     await load();
   };
 
@@ -171,6 +171,19 @@ export default function DossierDetailPage() {
               />
             </div>
           </SurfaceCard>
+
+          {dossier.clientStatus ? (
+            <SurfaceCard tinted>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#6D00D9]">Prochaine action</p>
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-[#25005B]">{dossier.clientStatus.label}</h2>
+                  <p className="mt-1 text-sm text-[#5C5170]">{CLIENT_NEXT_ACTION_LABELS[dossier.clientStatus.nextAction] ?? dossier.clientStatus.nextAction}</p>
+                </div>
+                {dossier.clientStatus.nextAction === 'DECIDE_QUOTE' ? <Button variant="primary" onClick={() => setTab('quotes')}>Voir le devis</Button> : null}
+              </div>
+            </SurfaceCard>
+          ) : null}
 
           {dossier.status === 'DELIVERED' ? (
             <SurfaceCard tinted className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

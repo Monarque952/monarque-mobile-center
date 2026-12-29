@@ -31,5 +31,10 @@ export interface ServiceCaseView {
   updatedAt: Date;
   closedAt: Date | null;
   allowedNextStates: ServiceCaseState[];
+  clientStatus: {
+    code: string;
+    label: string;
+    nextAction: string;
+  };
   timeline: ServiceCaseTimelineEntry[];
 }

@@ -81,6 +81,15 @@ export function formatUsd(amount: number): string {
   }).format(amount);
 }
 
+export function formatMoney(amount: number, currency: 'USD' | 'CDF'): string {
+  return new Intl.NumberFormat('fr-CD', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 export function formatDateFr(iso: string, includeTime = false): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;

@@ -17,7 +17,7 @@ import { dashboardApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
 import type { DashboardSnapshot } from '@/lib/types/openapi-v1';
 import { DOSSIER_STATUS_META, SERVICE_TYPE_LABELS } from '@/lib/labels';
-import { formatDateFr, formatUsd } from '@/lib/design-tokens';
+import { formatDateFr, formatMoney } from '@/lib/design-tokens';
 import { AppShell } from '@/components/shell/app-shell';
 import { Button, StatusLabel, SurfaceCard } from '@/components/ui/primitives';
 import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state-views';
@@ -59,7 +59,7 @@ export default function ClientDashboardPage() {
     <AppShell
       mode="client"
       title="Tableau de bord"
-      subtitle="Suivez vos interventions, validez vos devis en USD et échangez avec l’atelier MonarQue Mobile Center."
+      subtitle="Suivez vos interventions, validez vos devis dans la devise proposée et échangez avec l’atelier MonarQue Mobile Center."
       action={
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/services">
@@ -117,7 +117,7 @@ export default function ClientDashboardPage() {
               </p>
               <p className="mt-1 text-xs text-[#5C5170] tabular-nums">
                 {data.pendingQuotes[0]
-                  ? `Prochaine décision : ${formatUsd(data.pendingQuotes[0].totalUsd)}`
+                  ? `Prochaine décision : ${formatMoney(data.pendingQuotes[0].totalUsd, data.pendingQuotes[0].currency)}`
                   : 'Aucune décision en attente'}
               </p>
             </SurfaceCard>
@@ -205,10 +205,10 @@ export default function ClientDashboardPage() {
                     </p>
                     <h3 className="mt-1 text-base font-bold text-[#25005B] tabular-nums">
                       Devis révision {data.pendingQuotes[0].revision} prêt :{' '}
-                      {formatUsd(data.pendingQuotes[0].totalUsd)}
+                      {formatMoney(data.pendingQuotes[0].totalUsd, data.pendingQuotes[0].currency)}
                     </h3>
                     <p className="text-xs text-[#5C5170] mt-1 tabular-nums">
-                      Valable jusqu’au {formatDateFr(data.pendingQuotes[0].expiresAt)} · Tarif en USD uniquement
+                      Valable jusqu’au {formatDateFr(data.pendingQuotes[0].expiresAt)} · Devise {data.pendingQuotes[0].currency}
                     </p>
                   </div>
                   <Link href={`/interventions/${data.pendingQuotes[0].dossierId}`}>
