@@ -1,0 +1,188 @@
+# Plan d'évolution V2 — Services techniques à domicile
+
+**Statut : plan documenté prêt pour implémentation**
+
+**Date : 28 décembre 2026**
+**Périmètre : acquisition client, services techniques, interventions à domicile et opérations boutique**
+
+## 1. Décision produit
+
+Mobile Center est une plateforme de services techniques, avec le domicile comme canal principal et la boutique comme canal complémentaire. La vente d'appareils et les paiements produits restent hors du premier cycle de transformation.
+
+Le client doit pouvoir demander un service sans comprendre la complexité interne. L'équipe doit disposer d'un modèle complet pour qualifier, planifier, affecter et suivre les interventions.
+
+## 2. Principes non négociables
+
+1. Le backend est développé et stabilisé avant l'intégration des nouveaux écrans.
+2. Chaque domaine possède son contrat OpenAPI, sa migration et ses tests positifs et négatifs.
+3. Un dossier ne peut jamais exister sans compte client propriétaire.
+4. Le client n'accède qu'à ses demandes, appareils, rendez-vous, messages, devis et SAV.
+5. Un technicien ne voit que les missions qui lui sont attribuées et les données nécessaires.
+6. Les coordonnées d'intervention sont minimisées et limitées aux rôles autorisés.
+7. Chaque transition sensible est historisée avec acteur, date, motif, preuve et corrélation.
+8. Les tarifs, frais de déplacement et devis sont explicitement saisis et versionnés.
+9. Aucun secret, vrai document client ou donnée de production n'entre dans Git.
+10. Aucune modification directe de `main` : branche, PR, CI verte sur le head exact, fusion, CI post-merge, déploiement contrôlé et suppression de branche.
+
+## 3. Parcours cible
+
+### Client à domicile
+
+```text
+Découverte → Demande → Qualification → Adresse/zone → Créneau
+→ Confirmation → Technicien assigné → En route → Arrivée
+→ Diagnostic → Devis éventuel → Acceptation → Intervention
+→ Contrôle → Service terminé → Suivi/SAV
+```
+
+### Client en boutique
+
+```text
+Demande → Créneau de dépôt → Dépôt enregistré → Diagnostic
+→ Devis éventuel → Acceptation → Réparation → Contrôle
+→ Restitution → SAV éventuel
+```
+
+### Équipe
+
+```text
+Nouvelle demande → Qualification → Vérification zone/service
+→ Proposition de créneau → Confirmation → Affectation
+→ Exécution terrain/boutique → Compte rendu → Devis/validation
+→ Clôture
+```
+
+## 4. Matrice de suivi
+
+Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT**.
+
+| ID | Domaine | Mise à jour | État | Phase | Preuve de sortie |
+|---|---|---|---|---|---|
+| V2-01 | Positionnement | Domicile prioritaire, boutique secondaire | PARTIEL | P0 | règles validées |
+| V2-02 | Catalogue services | Services, besoins et règles d'éligibilité | À CONSTRUIRE | P1 | CRUD API + tests |
+| V2-03 | Demande | Demande simple avant dossier technique | À CONSTRUIRE | P1 | API + parcours |
+| V2-04 | Compte | Rattachement obligatoire au client | EXISTANT/PARTIEL | P1 | tests ownership |
+| V2-05 | Canal | Domicile, boutique, dépôt | À CONSTRUIRE | P1 | transitions testées |
+| V2-06 | Lieu | Adresse, zone, repère, consentement | À CONSTRUIRE | P1 | ACL + rétention |
+| V2-07 | Zone | Zones couvertes et desserte | À CONSTRUIRE | P1 | qualification zone |
+| V2-08 | Créneau | Proposition, confirmation, replanification | À CONSTRUIRE | P2 | machine d'état |
+| V2-09 | Dispatch | Disponibilité et affectation | À CONSTRUIRE | P2 | conflits testés |
+| V2-10 | Visite | Départ, arrivée, compte rendu, fin | À CONSTRUIRE | P2 | preuve de visite |
+| V2-11 | Dossier | Demande, visite, diagnostic, devis liés | EXISTANT/PARTIEL | P2 | intégration transactionnelle |
+| V2-12 | États client | Traduction simple des états internes | À CONSTRUIRE | P2 | mapping API |
+| V2-13 | Tarifs services | Tarif, déplacement, devis, snapshots | PARTIEL | P3 | calculs versionnés |
+| V2-14 | Messagerie | Référence demande/rendez-vous/dossier/SAV | PARTIEL | P3 | contexte sécurisé |
+| V2-15 | Notifications | Événements domicile et rendez-vous | PARTIEL | P3 | outbox idempotente |
+| V2-16 | Console équipe | Qualification, calendrier, planning | PARTIEL | P4 | écrans API réelle |
+| V2-17 | Client UX | Cinq destinations maximum, CTA unique | À CONSTRUIRE | P5 | test mobile |
+| V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | audit responsive |
+| V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT/PARTIEL | P6 | scénario complet |
+| V2-20 | Acquisition | Source, campagne, conversion | À CONSTRUIRE | P6 | métriques minimisées |
+| V2-21 | Données personnelles | Consentement, rétention, accès adresse | BLOQUANT | P0/P6 | décision documentée |
+| V2-22 | Production | Monitoring, sauvegarde, incident | PARTIEL | P7 | runbook + smoke live |
+| V2-23 | WhatsApp | Adaptateur optionnel | REPORTÉ | Ultérieur | contrat isolé |
+| V2-24 | Commerce produit | Catalogue, panier, paiement, livraison | REPORTÉ | Après stabilisation | décision réactivation |
+
+## 5. Phases d'implémentation
+
+## P0 — Revalidation fonctionnelle et décisions bloquantes
+
+Valider les services lancés à Lubumbashi, les zones couvertes, la politique de rendez-vous, les frais de déplacement, les règles de déverrouillage, le SAV, la restitution et la conservation des adresses/preuves.
+
+**Sortie :** aucune règle tarifaire, légale ou de confidentialité critique n'est implicite ; les parcours domicile/boutique et la matrice des rôles sont validés.
+
+## P1 — Catalogue de services et demandes
+
+Créer les modules `service-catalog` et `service-requests` : services actifs, catégories de problèmes, qualification, symptômes, pièces initiales, priorité et source d'acquisition.
+
+API indicative :
+
+- `GET /v1/public/services` ;
+- `GET /v1/public/services/:id` ;
+- `POST /v1/service-requests` ;
+- `GET /v1/service-requests` ;
+- `GET /v1/service-requests/:id` ;
+- `PATCH /v1/service-requests/:id` ;
+- `POST /v1/staff/service-requests/:id/qualify` ;
+- `POST /v1/staff/service-requests/:id/reject`.
+
+Une demande peut précéder la qualification, mais aucun dossier technique ne peut exister sans `customerAccountId` valide.
+
+Tests : ownership, accès croisé, service inactif, demande incomplète, idempotence et transformation demande → dossier.
+
+## P2 — Lieux, créneaux, dispatch et visites
+
+Créer `service-locations`, `service-zones`, `appointments`, `dispatch` et `field-visits`.
+
+Entités cibles : `service_locations`, `service_zones`, `appointment_slots`, `appointments`, `technician_availability`, `field_assignments`, `field_visit_events`.
+
+Invariants : adresse appartenant au client, accès limité au personnel concerné, pas de double réservation, reprogrammation historisée, technicien assigné avant clôture, visite terminée avec compte rendu et horodatage.
+
+## P3 — Intégration dossiers, devis et notifications
+
+Ajouter au dossier `serviceRequestId`, `serviceChannel`, `serviceLocationId`, `appointmentId`, `fieldAssignmentId` et un état client calculé par l'API.
+
+Versionner service, déplacement, devise, montant, expiration et décision client dans les devis. Ajouter les événements de demande, qualification, créneau, affectation, déplacement, arrivée, devis, fin et incident à l'outbox.
+
+## P4 — Console opérationnelle équipe
+
+Créer les vues de qualification, calendrier, planning techniciens, interventions du jour, détail de mission, incidents et dossiers bloqués.
+
+Rôles cibles : `SUPER_ADMIN`, `ADMIN`, `SUPPORT`, `SALES`, `TECHNICIAN`, `FIELD_COORDINATOR`, `DRIVER`. Chaque permission doit être contrôlée par l'API et testée par rôle, ressource, propriétaire et affectation.
+
+## P5 — Simplification du portail client
+
+Navigation cible : `Accueil`, `Demander un service`, `Mes demandes`, `Messages`, `Compte`.
+
+Règles : CTA principal immédiat, formulaires progressifs, IMEI non obligatoire par défaut, vocabulaire non technique, photo/audio facultatifs, état simple et prochaine action toujours visibles.
+
+Le frontend ne démarre qu'après stabilisation du contrat API et de la CI des phases P1 à P4.
+
+## P6 — Acquisition, SAV et fidélisation
+
+Ajouter les sources de demande, demandes de rappel, relances après devis, avis après intervention et liaison complète intervention → SAV, sans transformer MMC en CRM généraliste.
+
+## P7 — Qualification production
+
+Préparer runbooks, monitoring, alertes outbox, sauvegarde/restauration, procédure d'incident, rollback, données synthétiques supprimables et validation manuelle des parcours domicile/boutique.
+
+## 6. Matrice de tests obligatoires
+
+| Domaine | Positif | Négatif |
+|---|---|---|
+| Demande | créer et suivre sa demande | lire celle d'un autre client |
+| Compte | rattachement automatique | dossier sans propriétaire |
+| Service | choisir un service actif | service désactivé |
+| Zone | adresse couverte | adresse hors zone |
+| Créneau | confirmer un créneau | double réservation |
+| Dispatch | affecter un technicien disponible | technicien indisponible |
+| Visite | départ, arrivée, fin, compte rendu | clôture sans affectation |
+| Devis | accepter dernière révision | ancienne révision |
+| Prix | snapshot service/déplacement | modification rétroactive |
+| Messagerie | client et agent dans le fil unique | accès client B |
+| Fichier | fichier contrôlé | fichier interdit/non scanné |
+| Notification | événement livré une fois | doublon |
+| SAV | ouvrir un SAV lié | SAV d'un autre client |
+| Permissions | rôle autorisé | rôle non autorisé reçoit 403 |
+| Résilience | reprise contrôlée | transition partielle implicite |
+
+## 7. Gouvernance de livraison
+
+Pour chaque phase : issue, branche, migration, contrat, code minimal, tests, documentation, PR, CI verte sur head exact, revue sécurité, fusion, CI post-merge, déploiement du SHA fusionné, smoke test, puis suppression de la branche.
+
+## 8. Critère global de fin
+
+La V2 est terminée lorsqu'un client peut demander un service à domicile sans friction, que l'équipe peut qualifier/planifier/affecter/exécuter l'intervention, que le client peut suivre et valider les étapes, que les droits sont prouvés et que les parcours domicile et boutique sont validés en production contrôlée.
+
+## 9. Ordre immédiat
+
+1. Valider P0.
+2. Mettre à jour le cadrage.
+3. Construire `service-catalog` et `service-requests`.
+4. Construire lieux, créneaux, dispatch et visites.
+5. Intégrer dossiers, devis, notifications et SAV.
+6. Stabiliser l'API et la CI.
+7. Simplifier le portail client.
+8. Construire la console terrain.
+9. Rejouer les parcours complets.
+10. Préparer l'ouverture publique contrôlée.
