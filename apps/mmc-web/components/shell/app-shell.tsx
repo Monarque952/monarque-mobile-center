@@ -75,19 +75,11 @@ export function AppShell({
   }
 
   const clientNav: NavEntry[] = [
-    { href: '/', label: 'Tableau de bord', mobileLabel: 'Accueil', icon: Home, matchExact: true },
-    { href: '/interventions', label: 'Mes dossiers', mobileLabel: 'Dossiers', icon: FolderKanban },
-    { href: '/devices', label: 'Mes appareils', mobileLabel: 'Appareils', icon: Smartphone },
-    { href: '/quotes', label: 'Devis USD', mobileLabel: 'Devis', icon: FileText },
+    { href: '/', label: 'Accueil', mobileLabel: 'Accueil', icon: Home, matchExact: true },
+    { href: '/services', label: 'Demander un service', mobileLabel: 'Demander', icon: Plus },
+    { href: '/interventions', label: 'Mes demandes', mobileLabel: 'Demandes', icon: FolderKanban },
     { href: '/messages', label: 'Messagerie', mobileLabel: 'Messages', icon: MessageSquare },
-    {
-      href: '/notifications',
-      label: 'Notifications',
-      icon: Bell,
-      badge: unreadNotifications > 0 ? unreadNotifications : undefined,
-    },
-    { href: '/warranty', label: 'Garantie & SAV', icon: ShieldCheck },
-    { href: '/profile', label: 'Mon profil', icon: User },
+    { href: '/profile', label: 'Compte', icon: User, badge: unreadNotifications > 0 ? unreadNotifications : undefined },
   ];
 
   const adminNav: NavEntry[] = [
@@ -107,7 +99,7 @@ export function AppShell({
   const mobileBottomItems =
     mode === 'admin'
       ? [adminNav[0], adminNav[2], adminNav[4], adminNav[5]]
-      : [clientNav[0], clientNav[1], clientNav[3], clientNav[4]];
+      : [clientNav[0], clientNav[1], clientNav[2], clientNav[4]];
 
   const isActive = (entry: NavEntry) => {
     if (entry.matchExact) return pathname === entry.href;
@@ -325,7 +317,7 @@ export function AppShell({
           </div>
           <div className="flex items-center gap-3 shrink-0">
             {mode === 'client' ? (
-              <Link href="/interventions/new">
+              <Link href="/services">
                 <Button variant="primary" size="sm" iconLeft={<Plus className="w-4 h-4" />}>
                   Créer une intervention
                 </Button>

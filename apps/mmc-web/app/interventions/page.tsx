@@ -3,9 +3,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Plus, Search } from 'lucide-react';
-import { dossiersApi } from '@/lib/api/client';
+import { dossiersApi, serviceRequestsApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
-import type { DossierRecord } from '@/lib/types/openapi-v1';
+import type { DossierRecord, ServiceRequestRecord } from '@/lib/types/openapi-v1';
 import { DOSSIER_STATUS_META, SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
 import { AppShell } from '@/components/shell/app-shell';
@@ -15,6 +15,7 @@ import { ApiErrorView, EmptyStateView, LoadingGrid } from '@/components/ui/state
 export default function InterventionsListPage() {
   const { scenarioTick } = useApp();
   const [dossiers, setDossiers] = useState<DossierRecord[]>([]);
+  const [requests, setRequests] = useState<ServiceRequestRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [query, setQuery] = useState('');
@@ -24,8 +25,9 @@ export default function InterventionsListPage() {
     setLoading(true);
     setError(null);
     try {
-      const list = await dossiersApi.list('client');
+      const [list, requestList] = await Promise.all([dossiersApi.list('client'), serviceRequestsApi.list()]);
       setDossiers(list);
+      setRequests(requestList);
     } catch (err) {
       setError(err);
     } finally {
@@ -56,12 +58,12 @@ export default function InterventionsListPage() {
   return (
     <AppShell
       mode="client"
-      title="Mes dossiers d’intervention"
-      subtitle="Consultez l’historique complet de vos dépôts, diagnostics, devis et restitutions."
+      title="Mes demandes"
+      subtitle="Suivez vos demandes de service, vos interventions et les prochaines actions de MMC."
       action={
-        <Link href="/interventions/new">
+        <Link href="/services">
           <Button variant="primary" iconLeft={<Plus className="w-4 h-4" />}>
-            Nouvelle intervention
+            Demander un service
           </Button>
         </Link>
       }
@@ -70,15 +72,30 @@ export default function InterventionsListPage() {
         <LoadingGrid rows={4} />
       ) : error ? (
         <ApiErrorView error={error} onRetry={load} />
-      ) : dossiers.length === 0 ? (
+      ) : dossiers.length === 0 && requests.length === 0 ? (
         <EmptyStateView
-          title="Aucun dossier d’intervention"
-          description="Créez une première demande pour obtenir un diagnostic et un devis en USD."
-          actionLabel="Créer une intervention"
-          actionHref="/interventions/new"
+          title="Aucune demande pour le moment"
+          description="Décrivez votre besoin pour que l’équipe MonarQue puisse vous proposer la prochaine étape."
+          actionLabel="Demander un service"
+          actionHref="/services"
         />
       ) : (
         <div className="space-y-5">
+          {requests.length > 0 ? (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#25005B]">Demandes de service</h2><span className="text-xs text-[#7A6E8F]">Suivi par l’équipe MMC</span></div>
+              <SurfaceCard className="p-0 overflow-hidden">
+                {requests.map((request, idx) => (
+                  <Link key={request.id} href={`/requests/${request.id}`} className={`block p-5 hover:bg-[#FBF8FE] transition-colors ${idx < requests.length - 1 ? 'border-b border-[#F2EAF8]' : ''}`}>
+                    <div className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-[#0D0920] truncate">{request.title}</p><p className="mt-1 text-xs text-[#5C5170]">{request.service?.name ?? 'Service demandé'} · {request.channel === 'HOME' ? 'À domicile' : 'En boutique'}</p></div><StatusLabel label={request.clientStatus.label} tone={request.clientStatus.code === 'ACTION_REQUIRED' ? 'warning' : 'brand'} /></div>
+                    <p className="mt-2 text-xs text-[#7A6E8F]">Prochaine étape : {request.clientStatus.nextAction === 'WAIT_FOR_MMC' ? 'attendre le retour de MMC' : request.clientStatus.nextAction}</p>
+                  </Link>
+                ))}
+              </SurfaceCard>
+            </section>
+          ) : null}
+
+          {dossiers.length > 0 ? <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-1 p-1 bg-[#F7ECFF] rounded-xl w-fit">
               {[
@@ -159,7 +176,7 @@ export default function InterventionsListPage() {
               })
             )}
           </SurfaceCard>
-        </div>
+          </> : null}</div>
       )}
     </AppShell>
   );

@@ -153,6 +153,37 @@ export interface DevicePayload {
   notes?: string;
 }
 
+export interface ServiceCatalogItem {
+  id: string;
+  code: string;
+  category: string;
+  name: string;
+  description: string;
+  defaultCaseType?: string | null;
+  requiresDevice: boolean;
+  active: boolean;
+}
+
+export type ServiceRequestChannel = 'HOME' | 'BOUTIQUE' | 'DROP_OFF';
+
+export interface ServiceRequestRecord {
+  id: string;
+  customerAccountId: string;
+  serviceId: string;
+  deviceId?: string | null;
+  channel: ServiceRequestChannel;
+  title: string;
+  problemDescription: string;
+  priority: string;
+  source: string;
+  state: string;
+  revision: number;
+  service?: { id: string; code: string; name: string; active: boolean } | null;
+  clientStatus: { code: string; label: string; nextAction: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type ServiceType =
   | 'REPAIR_HARDWARE'
   | 'DIAGNOSTIC'
@@ -498,6 +529,10 @@ export const OPENAPI_V1_ENDPOINTS = {
   profile: '/v1/me/profile',
   account: '/v1/me/account',
   devices: '/v1/devices',
+  publicServices: '/v1/public/services',
+  publicServiceById: (id: string) => `/v1/public/services/${id}`,
+  serviceRequests: '/v1/service-requests',
+  serviceRequestById: (id: string) => `/v1/service-requests/${id}`,
   deviceById: (id: string) => `/v1/devices/${id}`,
   serviceCases: '/v1/service-cases',
   serviceCaseById: (id: string) => `/v1/service-cases/${id}`,

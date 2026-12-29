@@ -74,8 +74,8 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-14 | Messagerie | Référence demande/rendez-vous/dossier/SAV | PARTIEL | P3 | contexte sécurisé |
 | V2-15 | Notifications | Événements domicile et rendez-vous | EXISTANT/PARTIEL | P3 | outbox transactionnelle ; canaux externes séparés |
 | V2-16 | Console équipe | Qualification, calendrier, planning | EXISTANT | P4 | read model API réelle + écrans de pilotage livrés |
-| V2-17 | Client UX | Cinq destinations maximum, CTA unique | À CONSTRUIRE | P5 | test mobile |
-| V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | audit responsive |
+| V2-17 | Client UX | Cinq destinations maximum, CTA unique | EXISTANT/PARTIEL | P5 | navigation et demande progressive livrées ; qualification mobile à poursuivre |
+| V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | états principaux couverts ; audit navigateur final à poursuivre |
 | V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT/PARTIEL | P6 | scénario complet |
 | V2-20 | Acquisition | Source, campagne, conversion | À CONSTRUIRE | P6 | métriques minimisées |
 | V2-21 | Données personnelles | Consentement, rétention, accès adresse | BLOQUANT EXTERNE | P0/P6 | base technique documentée ; validation juridique requise |
@@ -146,9 +146,15 @@ Rôles cibles : `SUPER_ADMIN`, `ADMIN`, `SUPPORT`, `SALES`, `TECHNICIAN`, `FIELD
 
 ## P5 — Simplification du portail client
 
+La première tranche P5 est livrée dans [P5 — portail client simplifié](P5-portail-client.md).
+
 Navigation cible : `Accueil`, `Demander un service`, `Mes demandes`, `Messages`, `Compte`.
 
-Règles : CTA principal immédiat, formulaires progressifs, IMEI non obligatoire par défaut, vocabulaire non technique, photo/audio facultatifs, état simple et prochaine action toujours visibles.
+Règles livrées : CTA principal immédiat, formulaire progressif en trois étapes,
+IMEI non obligatoire par défaut, vocabulaire non technique, choix domicile
+prioritaire/boutique, états simples et prochaine action visible dans le détail
+de la demande. Les appareils, devis, notifications et SAV restent accessibles
+depuis le compte ou les liens contextuels sans surcharger la navigation globale.
 
 Le frontend ne démarre qu'après stabilisation du contrat API et de la CI des phases P1 à P4.
 

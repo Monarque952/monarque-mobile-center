@@ -62,7 +62,7 @@ export default function ClientDashboardPage() {
       subtitle="Suivez vos interventions, validez vos devis en USD et échangez avec l’atelier MonarQue Mobile Center."
       action={
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/interventions/new">
+          <Link href="/services">
             <Button variant="primary" iconLeft={<Plus className="w-4 h-4" />}>
               Créer une intervention
             </Button>
@@ -80,7 +80,7 @@ export default function ClientDashboardPage() {
             title="Bienvenue sur votre espace MonarQue Mobile Center"
             description="Aucun dossier actif ni appareil enregistré pour le moment. Enregistrez votre smartphone ou créez votre première demande d’intervention."
             actionLabel="Créer une intervention"
-            actionHref="/interventions/new"
+            actionHref="/services"
             icon={<Smartphone className="w-6 h-6" />}
           />
           <QuickAccessFooter liveApi={liveApi} canAccessInternal={!liveApi || user.permissions?.includes('profile:read:any') === true} />
