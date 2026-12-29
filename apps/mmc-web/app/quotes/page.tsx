@@ -40,9 +40,8 @@ export default function QuotesPage() {
     quoteId: string,
     decision: 'ACCEPT' | 'DECLINE',
     expectedRevision: number,
-    note?: string
   ) => {
-    await quotesApi.decide(quoteId, decision, expectedRevision, note);
+    await quotesApi.decide(quoteId, decision, expectedRevision);
     await load();
   };
 

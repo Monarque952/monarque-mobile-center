@@ -303,7 +303,7 @@ export default function LoginPage() {
 
       <footer className="max-w-5xl w-full mx-auto py-4 text-xs text-[#7A6E8F] flex flex-wrap justify-between gap-2">
         <span>MonarQue Mobile Center · Frontend client OpenAPI /v1</span>
-        <span>Devis affichés en USD uniquement</span>
+        <span>Devis affichés dans la devise proposée</span>
       </footer>
     </div>
   );

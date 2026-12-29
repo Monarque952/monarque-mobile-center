@@ -344,6 +344,12 @@ export interface DiagnosticRevision {
   isCurrent: boolean;
 }
 
+export interface ClientCaseStatus {
+  code: string;
+  label: string;
+  nextAction: string;
+}
+
 export interface QuoteLineItem {
   id: string;
   label: string;
@@ -366,11 +372,13 @@ export interface QuoteRevision {
   dossierReference: string;
   revision: number;
   status: QuoteStatus;
-  currency: 'USD';
+  currency: 'USD' | 'CDF';
   lineItems: QuoteLineItem[];
   subtotalUsd: number;
   taxUsd: number;
   totalUsd: number;
+  travelFee?: number;
+  terms?: string;
   expiresAt: string;
   createdAt: string;
   decidedAt?: string;
@@ -402,6 +410,7 @@ export interface DossierRecord {
   evidences: EvidenceItem[];
   diagnostics: DiagnosticRevision[];
   quotes: QuoteRevision[];
+  clientStatus?: ClientCaseStatus;
 }
 
 export interface CreateDossierPayload {

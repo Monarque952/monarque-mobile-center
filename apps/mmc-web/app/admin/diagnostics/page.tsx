@@ -25,6 +25,7 @@ export default function AdminDiagnosticsPage() {
 
   const [selectedId, setSelectedId] = useState('');
   const [summary, setSummary] = useState('');
+  const [findings, setFindings] = useState('');
   const [recommendedAction, setRecommendedAction] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -33,8 +34,9 @@ export default function AdminDiagnosticsPage() {
     setError(null);
     try {
       const list = await dossiersApi.list('admin');
-      setDossiers(list);
-      if (list.length > 0 && !selectedId) setSelectedId(list[0].id);
+      const detailed = await Promise.all(list.map((dossier) => dossiersApi.getById(dossier.id)));
+      setDossiers(detailed);
+      if (detailed.length > 0 && !selectedId) setSelectedId(detailed[0].id);
     } catch (err) {
       setError(err);
     } finally {
@@ -51,19 +53,20 @@ export default function AdminDiagnosticsPage() {
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedId || summary.trim().length < 5 || recommendedAction.trim().length < 5) {
+    if (!selectedId || summary.trim().length < 5 || findings.trim().length < 5 || recommendedAction.trim().length < 5) {
       announce({
         tone: 'error',
         title: 'Champs incomplets',
-        description: 'Renseignez le résumé technique et l’action recommandée.',
+        description: 'Renseignez le résumé, les constatations techniques et l’action recommandée.',
       });
       return;
     }
     setSaving(true);
     try {
-      const updated = await dossiersApi.addDiagnostic(selectedId, summary, recommendedAction);
+      const updated = await dossiersApi.addDiagnostic(selectedId, summary, recommendedAction, findings);
       setDossiers((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       setSummary('');
+      setFindings('');
       setRecommendedAction('');
       announce({
         tone: 'success',
@@ -138,6 +141,17 @@ export default function AdminDiagnosticsPage() {
                   value={recommendedAction}
                   onChange={(e) => setRecommendedAction(e.target.value)}
                   placeholder="Intervention préconisée avant émission du devis USD..."
+                />
+              </div>
+              <div>
+                <FieldLabel htmlFor="diag-findings" required>
+                  Constatations techniques
+                </FieldLabel>
+                <TextArea
+                  id="diag-findings"
+                  value={findings}
+                  onChange={(e) => setFindings(e.target.value)}
+                  placeholder="Une constatation par ligne : test effectué, anomalie observée..."
                 />
               </div>
               <Button

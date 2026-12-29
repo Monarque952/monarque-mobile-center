@@ -42,6 +42,24 @@ const allowedTransitions: Record<ServiceCaseState, ServiceCaseState[]> = {
   CLOSED: [],
 };
 
+const clientStatuses: Record<ServiceCaseState, { code: string; label: string; nextAction: string }> = {
+  REQUESTED: { code: 'RECEIVED', label: 'Dossier reçu', nextAction: 'WAIT_FOR_MMC' },
+  AWAITING_RECEPTION: { code: 'ACTION_REQUIRED', label: 'Dépôt à confirmer', nextAction: 'BRING_DEVICE_TO_MMC' },
+  RECEIVED: { code: 'RECEIVED', label: 'Appareil réceptionné', nextAction: 'WAIT_FOR_MMC' },
+  DIAGNOSIS: { code: 'UNDER_REVIEW', label: 'Diagnostic en cours', nextAction: 'WAIT_FOR_DIAGNOSIS' },
+  QUOTED: { code: 'ACTION_REQUIRED', label: 'Votre décision est attendue', nextAction: 'DECIDE_QUOTE' },
+  APPROVED: { code: 'SCHEDULED', label: 'Intervention approuvée', nextAction: 'WAIT_FOR_MMC' },
+  DECLINED: { code: 'CLOSED', label: 'Devis refusé', nextAction: 'CONTACT_SUPPORT' },
+  IN_PROGRESS: { code: 'IN_PROGRESS', label: 'Intervention en cours', nextAction: 'WAIT_FOR_MMC' },
+  PAUSED: { code: 'ACTION_REQUIRED', label: 'Dossier en pause', nextAction: 'CONTACT_SUPPORT' },
+  BLOCKED: { code: 'ACTION_REQUIRED', label: 'Dossier bloqué', nextAction: 'CONTACT_SUPPORT' },
+  QUALITY_CHECK: { code: 'UNDER_REVIEW', label: 'Contrôle qualité en cours', nextAction: 'WAIT_FOR_MMC' },
+  REWORK: { code: 'UNDER_REVIEW', label: 'Reprise technique en cours', nextAction: 'WAIT_FOR_MMC' },
+  READY_FOR_RETURN: { code: 'ACTION_REQUIRED', label: 'Restitution à organiser', nextAction: 'ARRANGE_RETURN' },
+  RETURNED: { code: 'COMPLETED', label: 'Appareil restitué', nextAction: 'REVIEW_SERVICE' },
+  CLOSED: { code: 'CLOSED', label: 'Dossier clôturé', nextAction: 'CONTACT_SUPPORT_IF_NEEDED' },
+};
+
 @Injectable()
 export class ServiceCaseService {
   constructor(
@@ -283,6 +301,7 @@ export class ServiceCaseService {
       state,
       ownershipProofStatus: this.value(ownershipProofStatuses, row.ownershipProofStatus, 'ownership proof status'),
       allowedNextStates,
+      clientStatus: clientStatuses[state],
       timeline: timelineRows.map((event) => ({
         ...event,
         fromState: event.fromState === null ? null : this.value(serviceCaseStates, event.fromState, 'service case timeline source state'),

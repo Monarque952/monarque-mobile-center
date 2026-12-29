@@ -6,8 +6,8 @@ import { Check, RefreshCw, X } from 'lucide-react';
 import type { QuoteRevision } from '@/lib/types/openapi-v1';
 import { ApiClientError } from '@/lib/types/openapi-v1';
 import { QUOTE_STATUS_META } from '@/lib/labels';
-import { formatDateFr, formatUsd } from '@/lib/design-tokens';
-import { Button, ConfirmModal, StatusLabel, SurfaceCard, TextArea } from '@/components/ui/primitives';
+import { formatDateFr, formatMoney } from '@/lib/design-tokens';
+import { Button, ConfirmModal, StatusLabel, SurfaceCard } from '@/components/ui/primitives';
 import { InlineFeedback } from '@/components/ui/state-views';
 
 export function QuoteCard({
@@ -17,12 +17,11 @@ export function QuoteCard({
   showDossierLink = true,
 }: {
   quote: QuoteRevision;
-  onDecide?: (quoteId: string, decision: 'ACCEPT' | 'DECLINE', expectedRevision: number, note?: string) => Promise<void>;
+  onDecide?: (quoteId: string, decision: 'ACCEPT' | 'DECLINE', expectedRevision: number) => Promise<void>;
   onReload?: () => void;
   showDossierLink?: boolean;
 }) {
   const [modalAction, setModalAction] = useState<'ACCEPT' | 'DECLINE' | null>(null);
-  const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     tone: 'success' | 'error' | 'warning';
@@ -43,9 +42,8 @@ export function QuoteCard({
     setSubmitting(true);
     setFeedback(null);
     try {
-      await onDecide(quote.id, modalAction, quote.revision, note);
+      await onDecide(quote.id, modalAction, quote.revision);
       setModalAction(null);
-      setNote('');
       setFeedback({
         tone: 'success',
         title: modalAction === 'ACCEPT' ? 'Devis accepté' : 'Devis refusé',
@@ -96,10 +94,10 @@ export function QuoteCard({
             <span>Émis par {quote.authorName}</span>
           </div>
           <h3 className="mt-1.5 text-lg font-bold text-[#25005B] tabular-nums">
-            Total : {formatUsd(quote.totalUsd)}
+            Total : {formatMoney(quote.totalUsd, quote.currency)}
           </h3>
           <p className="mt-0.5 text-xs text-[#7A6E8F] tabular-nums">
-            Devise : USD uniquement · Expire le {formatDateFr(quote.expiresAt)}
+            Devise : {quote.currency} · Expire le {formatDateFr(quote.expiresAt)}
           </p>
         </div>
         <StatusLabel label={isExpired ? 'Expiré' : meta.label} tone={isExpired ? 'neutral' : meta.tone} />
@@ -137,10 +135,10 @@ export function QuoteCard({
                   {line.quantity}
                 </td>
                 <td className="py-3 px-3 text-right font-mono tabular-nums text-[#4B405E]">
-                  {formatUsd(line.unitPriceUsd)}
+                  {formatMoney(line.unitPriceUsd, quote.currency)}
                 </td>
                 <td className="py-3 pl-3 text-right font-mono tabular-nums font-semibold text-[#0D0920]">
-                  {formatUsd(line.totalUsd)}
+                  {formatMoney(line.totalUsd, quote.currency)}
                 </td>
               </tr>
             ))}
@@ -148,15 +146,25 @@ export function QuoteCard({
           <tfoot>
             <tr className="border-t border-[#E8DEF2]">
               <td colSpan={3} className="pt-3 pr-3 text-right text-sm font-semibold text-[#5C5170]">
-                Total TTC (USD)
+                Sous-total ({quote.currency})
               </td>
               <td className="pt-3 pl-3 text-right text-base font-mono font-bold tabular-nums text-[#25005B]">
-                {formatUsd(quote.totalUsd)}
+                {formatMoney(quote.subtotalUsd, quote.currency)}
               </td>
+            </tr>
+            {quote.travelFee && quote.travelFee > 0 ? <tr>
+              <td colSpan={3} className="pt-2 pr-3 text-right text-sm text-[#5C5170]">Déplacement ({quote.currency})</td>
+              <td className="pt-2 pl-3 text-right text-sm font-mono tabular-nums text-[#0D0920]">{formatMoney(quote.travelFee, quote.currency)}</td>
+            </tr> : null}
+            <tr className="border-t border-[#E8DEF2]">
+              <td colSpan={3} className="pt-2 pr-3 text-right text-sm font-semibold text-[#5C5170]">Total ({quote.currency})</td>
+              <td className="pt-2 pl-3 text-right text-base font-mono font-bold tabular-nums text-[#25005B]">{formatMoney(quote.totalUsd, quote.currency)}</td>
             </tr>
           </tfoot>
         </table>
       </div>
+
+      {quote.terms ? <p className="text-xs text-[#5C5170] bg-[#FBF8FE] rounded-xl px-3.5 py-2.5 border border-[#E8DEF2]">Conditions : {quote.terms}</p> : null}
 
       {quote.decisionNote ? (
         <p className="text-xs text-[#5C5170] bg-[#FBF8FE] rounded-xl px-3.5 py-2.5 border border-[#E8DEF2]">
@@ -178,7 +186,7 @@ export function QuoteCard({
             onClick={() => setModalAction('ACCEPT')}
             iconLeft={<Check className="w-4 h-4" />}
           >
-            Accepter ({formatUsd(quote.totalUsd)})
+            Accepter ({formatMoney(quote.totalUsd, quote.currency)})
           </Button>
         </div>
       ) : null}
@@ -187,7 +195,7 @@ export function QuoteCard({
         open={modalAction !== null}
         title={
           modalAction === 'ACCEPT'
-            ? `Accepter le devis rév. ${quote.revision} (${formatUsd(quote.totalUsd)})`
+            ? `Accepter le devis rév. ${quote.revision} (${formatMoney(quote.totalUsd, quote.currency)})`
             : `Refuser le devis rév. ${quote.revision}`
         }
         description={
@@ -201,15 +209,6 @@ export function QuoteCard({
         onClose={() => setModalAction(null)}
         onConfirm={submitDecision}
       >
-        <label htmlFor={`note-${quote.id}`} className="block text-xs font-medium text-[#4B405E] mb-1.5">
-          Commentaire optionnel
-        </label>
-        <TextArea
-          id={`note-${quote.id}`}
-          placeholder="Précisez une consigne ou la raison de votre décision..."
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
       </ConfirmModal>
     </SurfaceCard>
   );

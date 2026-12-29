@@ -5,6 +5,7 @@ import {
   normalizeClient,
   normalizeConversation,
   normalizeDevice,
+  normalizeDiagnostic,
   normalizeDossier,
   normalizeAttachment,
   normalizeNotification,
@@ -262,21 +263,18 @@ export const dossiersApi = {
       httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.serviceCaseDiagnostics(id)),
     ]).then(([raw, quotes, diagnostics]) => {
       const dossier = normalizeDossier(raw);
+      const currentRevision = diagnostics.reduce<number>(
+        (maximum, item) => Math.max(maximum, Number((item as { revision?: number }).revision ?? 0)),
+        0,
+      );
       return {
         ...dossier,
         quotes: quotes.map((quote) => normalizeQuote(quote, id)),
-        diagnostics: diagnostics.map((diagnostic, index) => ({
-          id: String((diagnostic as { id?: string }).id ?? `${id}-diagnostic-${index}`),
-          dossierId: id,
-          version: index + 1,
-          summary: String((diagnostic as { summary?: string }).summary ?? ''),
-          technicalFindings: String((diagnostic as { findings?: string }).findings ?? '').split('\n').filter(Boolean),
-          recommendedAction: String((diagnostic as { recommendedAction?: string }).recommendedAction ?? ''),
-          estimatedDurationHours: 0,
-          authorName: '',
-          createdAt: new Date(0).toISOString(),
-          isCurrent: index === diagnostics.length - 1,
-        })),
+        diagnostics: diagnostics.map((diagnostic) => normalizeDiagnostic(
+          diagnostic,
+          id,
+          currentRevision,
+        )),
       };
     });
   },
@@ -301,12 +299,13 @@ export const dossiersApi = {
   addDiagnostic(
     dossierId: string,
     summary: string,
-    recommendedAction: string
+    recommendedAction: string,
+    findings = summary,
   ): Promise<DossierRecord> {
     if (shouldUseMocks()) return mockHandlers.addDiagnosticRevision(dossierId, summary, recommendedAction);
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.staffServiceCaseDiagnostics(dossierId), {
       method: 'POST',
-      body: { summary, findings: summary, recommendedAction },
+      body: { summary, findings, recommendedAction },
     }).then(() => dossiersApi.getById(dossierId));
   },
 };
@@ -324,9 +323,8 @@ export const quotesApi = {
     quoteId: string,
     decision: 'ACCEPT' | 'DECLINE',
     expectedRevision: number,
-    note?: string
   ): Promise<QuoteRevision> {
-    if (shouldUseMocks()) return mockHandlers.decideQuote(quoteId, decision, expectedRevision, note);
+    if (shouldUseMocks()) return mockHandlers.decideQuote(quoteId, decision, expectedRevision);
     return dossiersApi.list().then((dossiers) => {
       const quote = dossiers.flatMap((dossier) => dossier.quotes).find((item) => item.id === quoteId);
       if (!quote) throw new Error(`Devis introuvable: ${quoteId}`);
@@ -335,8 +333,18 @@ export const quotesApi = {
         : OPENAPI_V1_ENDPOINTS.serviceCaseQuoteDecline(quote.dossierId, quoteId);
       return httpRequest<unknown>(endpoint, {
         method: 'POST',
-      }).then((result) => normalizeQuote(result, quote.dossierId));
+      }).then((result) => normalizeQuote((result as { quote?: unknown }).quote ?? result, quote.dossierId));
     });
+  },
+  create(
+    dossierId: string,
+    payload: { currency: 'USD' | 'CDF'; totalMinor: string; travelFeeMinor: string; lineItems: Array<{ label: string; amountMinor: string }>; terms: string; expiresAt?: string },
+  ): Promise<QuoteRevision> {
+    if (shouldUseMocks()) return Promise.reject(new Error('La création réelle d’un devis nécessite l’API configurée.'));
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.staffServiceCaseQuotes(dossierId), {
+      method: 'POST',
+      body: payload,
+    }).then((result) => normalizeQuote(result, dossierId));
   },
 };
 

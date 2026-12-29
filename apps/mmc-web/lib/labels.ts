@@ -33,6 +33,17 @@ export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   AUTHORIZED_UNLOCK: 'Déblocage légalement autorisé',
 };
 
+export const CLIENT_NEXT_ACTION_LABELS: Record<string, string> = {
+  WAIT_FOR_MMC: 'Attendre le prochain retour de MMC',
+  BRING_DEVICE_TO_MMC: 'Déposer l’appareil auprès de MMC',
+  WAIT_FOR_DIAGNOSIS: 'Attendre la publication du diagnostic',
+  DECIDE_QUOTE: 'Consulter et décider le devis',
+  CONTACT_SUPPORT: 'Contacter l’équipe MMC',
+  ARRANGE_RETURN: 'Organiser la restitution avec MMC',
+  REVIEW_SERVICE: 'Donner votre avis sur le service',
+  CONTACT_SUPPORT_IF_NEEDED: 'Contacter le support si nécessaire',
+};
+
 export const QUOTE_STATUS_META: Record<
   QuoteStatus,
   { label: string; tone: StatusTone }

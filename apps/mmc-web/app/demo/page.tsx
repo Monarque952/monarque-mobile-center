@@ -37,7 +37,7 @@ export default function DemoControlCenterPage() {
             <p className="text-xs font-semibold text-[#6D00D9]">Source de données actuelle</p>
             <h2 className="mt-1 text-lg font-bold text-[#25005B]">{apiInfo.label}</h2>
             <p className="text-xs text-[#5C5170] mt-1">
-              Devise : USD uniquement (aucune conversion CDF) · Aucun secret dans le navigateur
+              Devis : USD ou CDF explicitement saisis, sans conversion automatique · Aucun secret dans le navigateur
             </p>
           </div>
           <StatusLabel

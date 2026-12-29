@@ -2,6 +2,7 @@ import type {
   AccountStatus,
   AttachmentScanStatus,
   ClientSummary,
+  DiagnosticRevision,
   DeviceRecord,
   DossierRecord,
   MessageAttachment,
@@ -172,16 +173,15 @@ export function normalizeDossier(raw: unknown): DossierRecord {
     evidences: [],
     diagnostics: [],
     quotes: [],
+    clientStatus: (source.clientStatus as DossierRecord['clientStatus']) ?? undefined,
   };
 }
 
 export function normalizeQuote(raw: unknown, dossierId?: string): QuoteRevision {
   const source = raw as Raw;
-  if (text(source.currency) === 'CDF') {
-    throw new Error('Ce devis CDF nécessite un affichage CDF dédié ; aucune conversion automatique n’est appliquée.');
-  }
-  const currency = 'USD' as const;
+  const currency = text(source.currency) === 'CDF' ? 'CDF' as const : 'USD' as const;
   const totalUsd = number(source.totalMinor) / 100;
+  const travelFee = number(source.travelFeeMinor) / 100;
   const items = Array.isArray(source.lineItems) ? source.lineItems as Raw[] : [];
   return {
     id: text(source.id),
@@ -201,13 +201,32 @@ export function normalizeQuote(raw: unknown, dossierId?: string): QuoteRevision 
       unitPriceUsd: number(item.amountMinor) / 100,
       totalUsd: number(item.amountMinor) / 100,
     })),
-    subtotalUsd: totalUsd,
+    subtotalUsd: totalUsd - travelFee,
     taxUsd: 0,
     totalUsd,
+    travelFee,
+    terms: text(source.terms),
     expiresAt: date(source.expiresAt),
     createdAt: date(source.issuedAt, date(source.createdAt)),
     decidedAt: text(source.acceptedAt) || undefined,
     authorName: text(source.createdBy),
+  };
+}
+
+export function normalizeDiagnostic(raw: unknown, dossierId: string, currentRevision: number): DiagnosticRevision {
+  const source = raw as Raw;
+  const revision = number(source.revision, 1);
+  return {
+    id: text(source.id),
+    dossierId,
+    version: revision,
+    summary: text(source.summary),
+    technicalFindings: text(source.findings).split('\n').map((finding) => finding.trim()).filter(Boolean),
+    recommendedAction: text(source.recommendedAction),
+    estimatedDurationHours: number(source.estimatedDurationHours),
+    authorName: text(source.preparedBy, 'Équipe MMC'),
+    createdAt: date(source.createdAt),
+    isCurrent: revision === currentRevision,
   };
 }
 
