@@ -82,7 +82,7 @@ En mode réel (`NEXT_PUBLIC_API_BASE_URL` renseignée et `NEXT_PUBLIC_USE_MOCKS=
 
 Le shell masque automatiquement les contrôles `/demo`, les boutons de changement de rôle et les libellés de session fictive lorsque le mode réel est actif. Les deux expériences restent ainsi distinctes : démo isolée pour les scénarios UI, API réelle pour l’utilisation métier.
 
-Plan détaillé de construction et de qualification : [plan de complétion frontend V1](../../docs/02-execution/plan-completion-frontend-v1.md).
+Plan détaillé de construction et de qualification : [plan de complétion frontend V1](../../docs/02-execution/plan-completion-frontend-v1.md). La baseline F0 vérifiable est dans [le registre et la matrice frontend](../../docs/02-execution/frontend-f0-matrix-v1.md).
 
 Limites explicitement restantes avant production :
 

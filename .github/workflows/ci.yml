@@ -109,6 +109,9 @@ jobs:
       - name: Check frontend/API route parity
         run: pnpm frontend:contract:check
 
+      - name: Validate frontend F0 registry and API boundary
+        run: pnpm frontend:f0:check
+
       - name: Lint frontend
         run: pnpm frontend:lint
 
