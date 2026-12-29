@@ -7,6 +7,7 @@ const required = [
   'scripts/ops/public-smoke.sh',
   'scripts/ops/outbox-health.sh',
   'scripts/ops/backup-restore-drill.sh',
+  'scripts/ops/production-auth-smoke.mjs',
 ];
 
 for (const file of required) await access(file);

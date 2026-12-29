@@ -58,6 +58,18 @@ Le smoke authentifié doit utiliser un compte et un appareil synthétiques, test
 les refus d'accès inter-clients, puis clôturer et supprimer le compte. Il ne doit
 pas envoyer d'email client réel, de WhatsApp ou de SMS.
 
+Pour un smoke production autorisé avec email de test, configurer un alias de
+boîte contrôlé puis exécuter :
+
+```bash
+PRODUCTION_SMOKE_EMAIL_BASE='ameno.aton4+mmc-e2e' \
+PRODUCTION_SMOKE_EMAIL_DOMAIN='gmail.com' \
+node scripts/ops/production-auth-smoke.mjs
+```
+
+Le script utilise le token présent dans l'outbox, vérifie le statut de livraison
+SMTP dans le ledger, teste l'ACL entre deux clients et clôture les deux comptes.
+
 ## 4. Incident et rollback
 
 1. Geler les changements et noter le SHA, l'heure UTC et le symptôme.
