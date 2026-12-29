@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, MessageSquare, Paperclip, Stethoscope } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Paperclip, Stethoscope, Star } from 'lucide-react';
 import { dossiersApi, quotesApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
 import {
@@ -171,6 +171,13 @@ export default function DossierDetailPage() {
               />
             </div>
           </SurfaceCard>
+
+          {dossier.status === 'DELIVERED' ? (
+            <SurfaceCard tinted className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div><p className="text-sm font-bold text-[#25005B]">Votre intervention est terminée</p><p className="mt-1 text-xs text-[#5C5170]">Partagez votre expérience ou ouvrez un SAV si un problème persiste.</p></div>
+              <div className="flex flex-wrap gap-2"><Link href={`/feedback/${dossier.id}`}><Button variant="primary" iconLeft={<Star className="w-4 h-4" />}>Donner mon avis</Button></Link><Link href="/warranty"><Button variant="outline">Garantie / SAV</Button></Link></div>
+            </SurfaceCard>
+          ) : null}
 
           <div className="flex items-center gap-1 p-1 bg-[#F7ECFF] rounded-xl w-fit overflow-x-auto max-w-full">
             {[

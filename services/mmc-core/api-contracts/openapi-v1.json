@@ -1452,6 +1452,72 @@
           "OperationsConsole"
         ]
       }
+    },
+    "/v1/callback-requests": {
+      "post": {
+        "operationId": "EngagementController_createCallback",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Engagement"
+        ]
+      },
+      "get": {
+        "operationId": "EngagementController_listCallbacks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Engagement"
+        ]
+      }
+    },
+    "/v1/service-cases/{caseId}/feedback": {
+      "post": {
+        "operationId": "EngagementController_createFeedback",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Engagement"
+        ]
+      },
+      "get": {
+        "operationId": "EngagementController_getFeedback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Engagement"
+        ]
+      }
+    },
+    "/v1/staff/callback-requests/{id}/status": {
+      "post": {
+        "operationId": "EngagementStaffController_resolve",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "EngagementStaff"
+        ]
+      }
     }
   },
   "info": {

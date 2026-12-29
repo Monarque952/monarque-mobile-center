@@ -8,7 +8,7 @@ import { AuthGuard } from '../src/modules/security/auth.guard.js';
 import { IdentityService } from '../src/modules/security/identity.service.js';
 import type { Actor } from '../src/modules/security/security.types.js';
 import { DatabaseService } from '../src/platform/database/database.service.js';
-import { outboxEvents } from '../src/platform/database/schema.js';
+import { outboxEvents, serviceCases } from '../src/platform/database/schema.js';
 
 describe('warranty and after-sales integration', () => {
   let app: NestNodeApplication;
@@ -55,6 +55,7 @@ describe('warranty and after-sales integration', () => {
     const device = await app.inject({ method: 'POST', url: '/v1/devices', body: { category: 'SMARTPHONE', model: 'Warranty test' } });
     const created = await app.inject({ method: 'POST', url: '/v1/service-cases', body: { deviceId: device.json().id, caseType: 'REPAIR', title: 'Warranty origin', problemDescription: 'Synthetic issue' } });
     serviceCaseId = created.json().id;
+    await database.db.update(serviceCases).set({ state: 'RETURNED' }).where(eq(serviceCases.id, serviceCaseId));
   });
 
   after(async () => app.close());
@@ -74,6 +75,14 @@ describe('warranty and after-sales integration', () => {
     currentActor = clientB;
     const foreign = await app.inject({ method: 'GET', url: `/v1/warranty-cases/${warrantyCaseId}` });
     assert.equal(foreign.statusCode, 403);
+  });
+
+  it('rejects a SAV opened before the related service is returned', async () => {
+    currentActor = clientA;
+    const device = await app.inject({ method: 'POST', url: '/v1/devices', body: { category: 'SMARTPHONE', model: 'Not returned' } });
+    const created = await app.inject({ method: 'POST', url: '/v1/service-cases', body: { deviceId: device.json().id, caseType: 'REPAIR', title: 'Open origin', problemDescription: 'Synthetic issue' } });
+    const response = await app.inject({ method: 'POST', url: '/v1/warranty-cases', body: { serviceCaseId: created.json().id, title: 'Premature SAV', description: 'Synthetic claim' } });
+    assert.equal(response.statusCode, 400);
   });
 
   it('runs the SAV state machine and requires evidence and a resolution decision', async () => {

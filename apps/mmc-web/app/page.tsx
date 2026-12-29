@@ -67,6 +67,11 @@ export default function ClientDashboardPage() {
               Créer une intervention
             </Button>
           </Link>
+          <Link href="/callback">
+            <Button variant="outline" iconLeft={<MessageSquare className="w-4 h-4" />}>
+              Être rappelé
+            </Button>
+          </Link>
         </div>
       }
     >

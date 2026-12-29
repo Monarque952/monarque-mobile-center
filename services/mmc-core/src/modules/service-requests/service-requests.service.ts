@@ -30,7 +30,7 @@ export class ServiceRequestsService {
       await transaction.insert(serviceRequests).values({
         id, customerAccountId: actor.id, serviceId: service.id, deviceId: input.deviceId, channel: input.channel,
         title: input.title.trim(), problemDescription: input.problemDescription.trim(), priority: input.priority ?? 'NORMAL',
-        source: input.source ?? 'DIRECT', state: 'SUBMITTED',
+        source: input.source ?? 'DIRECT', campaignCode: input.campaignCode?.trim(), referralCode: input.referralCode?.trim(), state: 'SUBMITTED',
       });
       await this.outbox.enqueueInTransaction(transaction, {
         eventType: 'SERVICE_REQUEST_SUBMITTED', aggregateType: 'service_request', aggregateId: id, aggregateVersion: 1,

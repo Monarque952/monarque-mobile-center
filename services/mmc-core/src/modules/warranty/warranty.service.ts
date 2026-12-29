@@ -50,8 +50,9 @@ export class WarrantyService {
     const hasExternalOrder = Boolean(input.externalOrderId);
     if (hasServiceCase === hasExternalOrder) throw new BadRequestException('Exactly one serviceCaseId or externalOrderId is required');
     if (input.serviceCaseId) {
-      const rows = await this.database.db.select({ id: serviceCases.id, clientAccountId: serviceCases.customerAccountId }).from(serviceCases).where(eq(serviceCases.id, input.serviceCaseId)).limit(1);
+      const rows = await this.database.db.select({ id: serviceCases.id, clientAccountId: serviceCases.customerAccountId, state: serviceCases.state }).from(serviceCases).where(eq(serviceCases.id, input.serviceCaseId)).limit(1);
       if (!rows[0] || rows[0].clientAccountId !== actor.id) throw new NotFoundException('Service case not found');
+      if (!['RETURNED', 'CLOSED'].includes(rows[0].state)) throw new BadRequestException('A SAV case requires a returned or closed service');
     }
     const id = randomUUID();
     await this.database.db.transaction(async (transaction) => {

@@ -31,11 +31,14 @@ import {
   type ProfileUpdatePayload,
   type RegistrationPayload,
   type AuthActionResult,
+  type CallbackRequestRecord,
+  type CallbackRequestChannel,
   type QuoteRevision,
   type SessionUser,
   type ServiceCatalogItem,
   type ServiceRequestChannel,
   type ServiceRequestRecord,
+  type ServiceFeedbackRecord,
   type TechnicianSummary,
   type ThreadMessage,
   type UserRole,
@@ -182,9 +185,28 @@ export const serviceRequestsApi = {
     if (shouldUseMocks()) return Promise.resolve([]);
     return httpRequest<ServiceRequestRecord[]>(OPENAPI_V1_ENDPOINTS.serviceRequests);
   },
-  create(payload: { serviceId: string; deviceId?: string; channel: ServiceRequestChannel; title: string; problemDescription: string }): Promise<ServiceRequestRecord> {
-    if (shouldUseMocks()) return Promise.resolve({ id: `demo-request-${Date.now()}`, customerAccountId: 'demo-client', serviceId: payload.serviceId, deviceId: payload.deviceId, channel: payload.channel, title: payload.title, problemDescription: payload.problemDescription, priority: 'NORMAL', source: 'DIRECT', state: 'SUBMITTED', revision: 1, service: null, clientStatus: { code: 'RECEIVED', label: 'Demande reçue', nextAction: 'WAIT_FOR_MMC' }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+  create(payload: { serviceId: string; deviceId?: string; channel: ServiceRequestChannel; title: string; problemDescription: string; source?: 'DIRECT' | 'REFERRAL' | 'CAMPAIGN' | 'STAFF'; campaignCode?: string; referralCode?: string }): Promise<ServiceRequestRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-request-${Date.now()}`, customerAccountId: 'demo-client', serviceId: payload.serviceId, deviceId: payload.deviceId, channel: payload.channel, title: payload.title, problemDescription: payload.problemDescription, priority: 'NORMAL', source: payload.source ?? 'DIRECT', campaignCode: payload.campaignCode, referralCode: payload.referralCode, state: 'SUBMITTED', revision: 1, service: null, clientStatus: { code: 'RECEIVED', label: 'Demande reçue', nextAction: 'WAIT_FOR_MMC' }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
     return httpRequest<ServiceRequestRecord>(OPENAPI_V1_ENDPOINTS.serviceRequests, { method: 'POST', body: payload });
+  },
+};
+
+export const engagementApi = {
+  createCallback(payload: { serviceRequestId?: string; reason: string; preferredChannel: CallbackRequestChannel }): Promise<CallbackRequestRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-callback-${Date.now()}`, customerAccountId: 'demo-client', serviceRequestId: payload.serviceRequestId, reason: payload.reason, preferredChannel: payload.preferredChannel, status: 'OPEN', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    return httpRequest<CallbackRequestRecord>(OPENAPI_V1_ENDPOINTS.callbackRequests, { method: 'POST', body: payload });
+  },
+  listCallbacks(): Promise<CallbackRequestRecord[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<CallbackRequestRecord[]>(OPENAPI_V1_ENDPOINTS.callbackRequests);
+  },
+  getFeedback(serviceCaseId: string): Promise<ServiceFeedbackRecord | null> {
+    if (shouldUseMocks()) return Promise.resolve(null);
+    return httpRequest<ServiceFeedbackRecord | null>(OPENAPI_V1_ENDPOINTS.serviceCaseFeedback(serviceCaseId));
+  },
+  createFeedback(serviceCaseId: string, payload: { rating: number; comment?: string }): Promise<ServiceFeedbackRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-feedback-${Date.now()}`, customerAccountId: 'demo-client', serviceCaseId, rating: payload.rating, comment: payload.comment, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    return httpRequest<ServiceFeedbackRecord>(OPENAPI_V1_ENDPOINTS.serviceCaseFeedback(serviceCaseId), { method: 'POST', body: payload });
   },
 };
 
