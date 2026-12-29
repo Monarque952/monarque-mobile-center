@@ -40,6 +40,11 @@ jobs:
       - name: Validate repository policy and documentation
         run: node scripts/ci/validate-docs.mjs
 
+      - name: Validate production operations assets
+        run: |
+          node scripts/ci/validate-ops-assets.mjs
+          bash -n scripts/ops/production-preflight.sh scripts/ops/public-smoke.sh scripts/ops/outbox-health.sh scripts/ops/backup-restore-drill.sh
+
       - name: Check whitespace errors
         run: git diff --check HEAD^ HEAD
 
