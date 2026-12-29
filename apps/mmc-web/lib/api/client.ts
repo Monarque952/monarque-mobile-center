@@ -33,6 +33,9 @@ import {
   type AuthActionResult,
   type QuoteRevision,
   type SessionUser,
+  type ServiceCatalogItem,
+  type ServiceRequestChannel,
+  type ServiceRequestRecord,
   type TechnicianSummary,
   type ThreadMessage,
   type UserRole,
@@ -160,6 +163,28 @@ export const devicesApi = {
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.deviceById(id), {
       method: 'DELETE',
     }).then((result) => ({ ...normalizeDevice(result), archived }));
+  },
+};
+
+export const servicesApi = {
+  list(): Promise<ServiceCatalogItem[]> {
+    if (shouldUseMocks()) return Promise.resolve([
+      { id: 'demo-repair', code: 'SMARTPHONE_REPAIR', category: 'REPAIR', name: 'Réparation de smartphone', description: 'Diagnostic et réparation de votre téléphone.', defaultCaseType: 'REPAIR', requiresDevice: true, active: true },
+      { id: 'demo-software', code: 'SYSTEM_UPDATE', category: 'SOFTWARE', name: 'Mise à jour et restauration', description: 'Mise à jour, restauration et assistance logicielle.', defaultCaseType: 'MAINTENANCE', requiresDevice: true, active: true },
+      { id: 'demo-diagnostic', code: 'DIAGNOSTIC', category: 'DIAGNOSTIC', name: 'Diagnostic complet', description: 'Identifiez la cause d’une panne ou d’un comportement anormal.', defaultCaseType: 'DIAGNOSTIC', requiresDevice: true, active: true },
+    ]);
+    return httpRequest<ServiceCatalogItem[]>(OPENAPI_V1_ENDPOINTS.publicServices);
+  },
+};
+
+export const serviceRequestsApi = {
+  list(): Promise<ServiceRequestRecord[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<ServiceRequestRecord[]>(OPENAPI_V1_ENDPOINTS.serviceRequests);
+  },
+  create(payload: { serviceId: string; deviceId?: string; channel: ServiceRequestChannel; title: string; problemDescription: string }): Promise<ServiceRequestRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-request-${Date.now()}`, customerAccountId: 'demo-client', serviceId: payload.serviceId, deviceId: payload.deviceId, channel: payload.channel, title: payload.title, problemDescription: payload.problemDescription, priority: 'NORMAL', source: 'DIRECT', state: 'SUBMITTED', revision: 1, service: null, clientStatus: { code: 'RECEIVED', label: 'Demande reçue', nextAction: 'WAIT_FOR_MMC' }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    return httpRequest<ServiceRequestRecord>(OPENAPI_V1_ENDPOINTS.serviceRequests, { method: 'POST', body: payload });
   },
 };
 
