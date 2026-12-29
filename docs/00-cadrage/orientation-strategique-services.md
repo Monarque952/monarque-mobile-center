@@ -1,6 +1,6 @@
 # Orientation stratégique — Mobile Center Services
 
-**Décision validée le 18 décembre 2026.**
+**Décision validée le 18 décembre 2026, précisée en P0 le 29 décembre 2026.**
 
 ## Décision
 
@@ -26,6 +26,20 @@ La première version opérationnelle doit se concentrer sur :
 ## Zone de lancement
 
 Lubumbashi est retenue comme priorité commerciale pour le lancement des services techniques. Kolwezi reste une zone prévue dans l'architecture et pourra être activée selon la capacité opérationnelle et la stratégie commerciale.
+
+Le domicile est le canal principal de cette première offre. La boutique reste
+disponible comme canal secondaire, avec dépôt d'appareil lorsque nécessaire. La
+couverture de Lubumbashi est pilotée par des zones configurables : une adresse
+hors zone active ne doit pas être promise et doit être orientée vers une revue
+manuelle ou un refus explicite.
+
+Le client demande d'abord un service simple, avec un compte MMC obligatoire. La
+qualification, l'adresse exacte, le créneau et le dossier technique sont ensuite
+progressifs afin de limiter la friction sans affaiblir les contrôles serveur.
+
+Les horaires et éventuels frais de déplacement sont des paramètres explicites,
+jamais une conversion ou une promesse implicite. Voir [les décisions P0 de
+services à domicile](P0-decisions-services-domicile.md).
 
 ## Conséquences produit
 

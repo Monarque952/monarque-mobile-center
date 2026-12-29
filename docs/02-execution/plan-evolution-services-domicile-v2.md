@@ -1,6 +1,6 @@
 # Plan d'évolution V2 — Services techniques à domicile
 
-**Statut : plan documenté prêt pour implémentation**
+**Statut : plan documenté, P0 cadrée, implémentation P1 prête à démarrer**
 
 **Date : 28 décembre 2026**
 **Périmètre : acquisition client, services techniques, interventions à domicile et opérations boutique**
@@ -58,7 +58,7 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 
 | ID | Domaine | Mise à jour | État | Phase | Preuve de sortie |
 |---|---|---|---|---|---|
-| V2-01 | Positionnement | Domicile prioritaire, boutique secondaire | PARTIEL | P0 | règles validées |
+| V2-01 | Positionnement | Domicile prioritaire, boutique secondaire | EXISTANT | P0 | [décisions P0](../00-cadrage/P0-decisions-services-domicile.md) |
 | V2-02 | Catalogue services | Services, besoins et règles d'éligibilité | À CONSTRUIRE | P1 | CRUD API + tests |
 | V2-03 | Demande | Demande simple avant dossier technique | À CONSTRUIRE | P1 | API + parcours |
 | V2-04 | Compte | Rattachement obligatoire au client | EXISTANT/PARTIEL | P1 | tests ownership |
@@ -78,18 +78,23 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | audit responsive |
 | V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT/PARTIEL | P6 | scénario complet |
 | V2-20 | Acquisition | Source, campagne, conversion | À CONSTRUIRE | P6 | métriques minimisées |
-| V2-21 | Données personnelles | Consentement, rétention, accès adresse | BLOQUANT | P0/P6 | décision documentée |
+| V2-21 | Données personnelles | Consentement, rétention, accès adresse | BLOQUANT EXTERNE | P0/P6 | base technique documentée ; validation juridique requise |
 | V2-22 | Production | Monitoring, sauvegarde, incident | PARTIEL | P7 | runbook + smoke live |
 | V2-23 | WhatsApp | Adaptateur optionnel | REPORTÉ | Ultérieur | contrat isolé |
 | V2-24 | Commerce produit | Catalogue, panier, paiement, livraison | REPORTÉ | Après stabilisation | décision réactivation |
 
 ## 5. Phases d'implémentation
 
-## P0 — Revalidation fonctionnelle et décisions bloquantes
+## P0 — Revalidation fonctionnelle et décisions bloquantes — terminée côté cadrage
 
-Valider les services lancés à Lubumbashi, les zones couvertes, la politique de rendez-vous, les frais de déplacement, les règles de déverrouillage, le SAV, la restitution et la conservation des adresses/preuves.
+Les décisions d'implémentation sont documentées dans [P0 — décisions services à
+domicile](../00-cadrage/P0-decisions-services-domicile.md) et dans le registre
+[des décisions ouvertes](../00-cadrage/decisions-ouvertes.md).
 
-**Sortie :** aucune règle tarifaire, légale ou de confidentialité critique n'est implicite ; les parcours domicile/boutique et la matrice des rôles sont validés.
+**Sortie :** les règles tarifaires, légales et de confidentialité critiques ne
+sont plus implicites. Les paramètres qui dépendent d'une validation externe
+(barème, quartiers exacts, politique SAV, rétention et consentements) restent
+explicitement bloquants pour l'ouverture publique.
 
 ## P1 — Catalogue de services et demandes
 

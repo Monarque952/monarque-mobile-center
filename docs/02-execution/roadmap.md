@@ -1,6 +1,6 @@
 # Feuille de route du développement — Mobile Center Services
 
-**Mise à jour : 18 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
+**Mise à jour : 29 décembre 2026.** Le lancement initial est réorienté vers les services techniques à Lubumbashi. La vente d'appareils reste une phase future.
 
 **État du projet : phases B0 à B9 livrées, frontend MMC intégré sur le contrat API, qualification live à réaliser avant le premier lancement en production contrôlée.** Le frontend n'est pas la source de vérité métier : il consomme l'API publique MMC et reste soumis aux contrôles live, sécurité et responsive. Une préproduction séparée sera ajoutée après l'ouverture publique pour les mises à jour ultérieures.
 
@@ -16,7 +16,7 @@ La transformation orientée acquisition client et service à domicile est détai
 
 Cette réorganisation ne supprime pas les fonctions de vente du périmètre global ; elle empêche simplement la vente de bloquer le premier lancement.
 
-## Phase 0 — Fondation fonctionnelle (en cours)
+## Phase 0 — Fondation fonctionnelle (cadrage P0 terminé)
 
 Livrables :
 
@@ -27,8 +27,11 @@ Livrables :
 - registre des décisions ouvertes ;
 - parcours, acteurs et permissions ;
 - statuts et transitions pour réparation, devis, SAV, réclamation et reprise.
+- décisions P0 pour domicile, zones, créneaux, frais, restitution, confidentialité et coordination terrain ([fiche P0](../00-cadrage/P0-decisions-services-domicile.md)).
 
-**Porte de sortie P0 :** revue de cohérence finale, attribution des responsabilités pour les validations externes et validation des risques.
+**Porte de sortie P0 :** cadrage technique terminé ; les validations externes
+(barème, quartiers, politique SAV, rétention et consentements) restent des
+conditions bloquantes avant ouverture publique.
 
 **Réalisé dans la phase 0 :** périmètre, exigences, états métier, messagerie, interfaces inventoriées, matrice RBAC, modèle de données, ADR-001–004, PoC planifiés et stratégie de test. **Non réalisé :** build, migration, tests automatisés, maquettes, qualification des paiements.
 

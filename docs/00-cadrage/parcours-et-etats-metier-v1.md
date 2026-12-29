@@ -88,6 +88,30 @@ QUALITY_CHECK → REWORK → QUALITY_CHECK
 - `RETURNED` nécessite preuve de restitution, horodatage et identité du remettant.
 - Toute prestation de déverrouillage nécessite vérification de propriété/droit d'intervention ; interdiction d'opérer en l'absence de preuve requise.
 
+## J. Demande de service et intervention à domicile
+
+La demande client est distincte du dossier technique. Elle doit toujours être
+rattachée à un compte client MMC et peut être qualifiée avant la création ou la
+liaison d'un appareil et d'un dossier de réparation.
+
+```text
+DRAFT → SUBMITTED → QUALIFYING → NEEDS_INFORMATION → QUOTED → ACCEPTED
+       → SCHEDULED → IN_PROGRESS → COMPLETED → CLOSED
+```
+
+Sorties ou incidents possibles : `DECLINED`, `CANCELLED`, `OUT_OF_ZONE`, `NO_SLOT`,
+`BLOCKED` et `REWORK`.
+
+Règles :
+
+- `HOME` est prioritaire ; `STORE` et `DROP_OFF` sont les canaux secondaires ;
+- l'adresse exacte est requise pour le domicile, protégée par ownership, assignment et audit ;
+- un créneau demandé n'est pas un créneau confirmé ;
+- l'affectation et la replanification sont des actions du coordinateur terrain ou de l'administration ;
+- la clôture à domicile exige un compte rendu et une preuve de confirmation de la restitution ;
+- les frais éventuels sont affichés dans un devis versionné avant approbation ;
+- une intervention ne peut pas être clôturée par une notification seule.
+
 ## F. Devis / service sur mesure
 
 ```text
