@@ -12,6 +12,7 @@ import { ServiceRequestsModule } from './modules/service-requests/service-reques
 import { FieldOperationsModule } from './modules/field-operations/field-operations.module.js';
 import { OperationsConsoleModule } from './modules/operations-console/operations-console.module.js';
 import { validateConfiguration } from './configuration.js';
+import { EngagementModule } from './modules/engagement/engagement.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { validateConfiguration } from './configuration.js';
     ServiceRequestsModule,
     FieldOperationsModule,
     OperationsConsoleModule,
+    EngagementModule,
   ],
 })
 export class AppModule {}

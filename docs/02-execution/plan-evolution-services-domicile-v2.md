@@ -76,8 +76,8 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-16 | Console équipe | Qualification, calendrier, planning | EXISTANT | P4 | read model API réelle + écrans de pilotage livrés |
 | V2-17 | Client UX | Cinq destinations maximum, CTA unique | EXISTANT/PARTIEL | P5 | navigation et demande progressive livrées ; qualification mobile à poursuivre |
 | V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | états principaux couverts ; audit navigateur final à poursuivre |
-| V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT/PARTIEL | P6 | scénario complet |
-| V2-20 | Acquisition | Source, campagne, conversion | À CONSTRUIRE | P6 | métriques minimisées |
+| V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT | P6 | règles de restitution + tests |
+| V2-20 | Acquisition | Source, campagne, rappel et avis | EXISTANT/PARTIEL | P6 | capture minimale + parcours rappel/avis |
 | V2-21 | Données personnelles | Consentement, rétention, accès adresse | BLOQUANT EXTERNE | P0/P6 | base technique documentée ; validation juridique requise |
 | V2-22 | Production | Monitoring, sauvegarde, incident | PARTIEL | P7 | runbook + smoke live |
 | V2-23 | WhatsApp | Adaptateur optionnel | REPORTÉ | Ultérieur | contrat isolé |
@@ -160,7 +160,12 @@ Le frontend ne démarre qu'après stabilisation du contrat API et de la CI des p
 
 ## P6 — Acquisition, SAV et fidélisation
 
-Ajouter les sources de demande, demandes de rappel, relances après devis, avis après intervention et liaison complète intervention → SAV, sans transformer MMC en CRM généraliste.
+P6 est livrée côté code et CI dans [le dossier de clôture P6](P6-acquisition-sav-fidelisation.md).
+Les sources de demande, la capture minimale campagne/recommandation, les
+demandes de rappel, l'avis post-service et la liaison intervention → SAV sont
+disponibles. Le SAV ne peut être ouvert qu'après restitution ou clôture de la
+prestation. Les relances automatiques après devis et les canaux WhatsApp/SMS
+restent hors P6.
 
 ## P7 — Qualification production
 

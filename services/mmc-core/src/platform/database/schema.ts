@@ -194,6 +194,8 @@ export const serviceRequests = mmcSchema.table('service_requests', {
   problemDescription: text('problem_description').notNull(),
   priority: text('priority').notNull(),
   source: text('source').notNull(),
+  campaignCode: text('campaign_code'),
+  referralCode: text('referral_code'),
   state: text('state').notNull(),
   revision: integer('revision').notNull().default(1),
   rejectionReason: text('rejection_reason'),
@@ -206,6 +208,34 @@ export const serviceRequests = mmcSchema.table('service_requests', {
 }, (table) => ({
   serviceCaseUnique: uniqueIndex('service_requests_service_case_unique').on(table.serviceCaseId),
   customerStateIndex: index('service_requests_customer_state_idx').on(table.customerAccountId, table.state),
+}));
+
+export const callbackRequests = mmcSchema.table('callback_requests', {
+  id: text('id').primaryKey(),
+  customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
+  serviceRequestId: text('service_request_id').references(() => serviceRequests.id),
+  reason: text('reason').notNull(),
+  preferredChannel: text('preferred_channel').notNull(),
+  status: text('status').notNull(),
+  handledBy: text('handled_by').references(() => identityAccounts.id),
+  handledAt: timestamp('handled_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  customerStatusIndex: index('callback_requests_customer_status_idx').on(table.customerAccountId, table.status),
+}));
+
+export const serviceFeedback = mmcSchema.table('service_feedback', {
+  id: text('id').primaryKey(),
+  customerAccountId: text('customer_account_id').notNull().references(() => identityAccounts.id),
+  serviceCaseId: text('service_case_id').notNull().references(() => serviceCases.id),
+  rating: integer('rating').notNull(),
+  comment: text('comment'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  caseUnique: uniqueIndex('service_feedback_case_unique').on(table.serviceCaseId),
+  customerIndex: index('service_feedback_customer_idx').on(table.customerAccountId, table.createdAt),
 }));
 
 export const serviceCases = mmcSchema.table('service_cases', {
@@ -480,6 +510,8 @@ export const fieldAssignmentStates = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'IN_PRO
 export const fieldVisitEventTypes = ['EN_ROUTE', 'ARRIVED', 'STARTED', 'COMPLETED', 'CANCELLED'] as const;
 export const serviceRequestPriorities = ['NORMAL', 'URGENT'] as const;
 export const serviceRequestSources = ['DIRECT', 'REFERRAL', 'CAMPAIGN', 'STAFF'] as const;
+export const callbackRequestChannels = ['PHONE', 'EMAIL'] as const;
+export const callbackRequestStatuses = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 export const serviceRequestStates = ['DRAFT', 'SUBMITTED', 'QUALIFYING', 'NEEDS_INFORMATION', 'QUOTED', 'ACCEPTED', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED', 'DECLINED', 'CANCELLED', 'OUT_OF_ZONE', 'NO_SLOT', 'BLOCKED', 'REWORK'] as const;
 export const serviceCaseStates = [
   'REQUESTED', 'AWAITING_RECEPTION', 'RECEIVED', 'DIAGNOSIS', 'QUOTED', 'APPROVED', 'DECLINED',

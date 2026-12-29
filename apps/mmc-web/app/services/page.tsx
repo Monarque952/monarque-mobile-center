@@ -58,7 +58,10 @@ export default function ServicesPage() {
   const submit = async () => {
     setSubmitting(true); setFieldErrors({});
     try {
-      const request = await serviceRequestsApi.create({ serviceId, deviceId: selectedService?.requiresDevice ? deviceId : deviceId || undefined, channel, title: title.trim(), problemDescription: description.trim() });
+      const query = new URLSearchParams(window.location.search);
+      const campaignCode = query.get('utm_campaign') ?? query.get('campaign');
+      const referralCode = query.get('ref') ?? query.get('referral');
+      const request = await serviceRequestsApi.create({ serviceId, deviceId: selectedService?.requiresDevice ? deviceId : deviceId || undefined, channel, title: title.trim(), problemDescription: description.trim(), source: campaignCode ? 'CAMPAIGN' : referralCode ? 'REFERRAL' : 'DIRECT', campaignCode: campaignCode || undefined, referralCode: referralCode || undefined });
       setCreatedId(request.id); announce({ tone: 'success', title: 'Demande envoyée', description: 'Votre demande est maintenant suivie par l’équipe MMC.' });
     } catch (err) { setFieldErrors({ form: err instanceof Error ? err.message : 'Impossible d’envoyer la demande.' }); }
     finally { setSubmitting(false); }

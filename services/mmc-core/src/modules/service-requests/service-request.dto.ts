@@ -9,6 +9,8 @@ export class CreateServiceRequestDto {
   @IsString() @MinLength(1) problemDescription!: string;
   @IsOptional() @IsIn(serviceRequestPriorities) priority?: (typeof serviceRequestPriorities)[number];
   @IsOptional() @IsIn(serviceRequestSources) source?: (typeof serviceRequestSources)[number];
+  @IsOptional() @IsString() @MinLength(1) campaignCode?: string;
+  @IsOptional() @IsString() @MinLength(1) referralCode?: string;
 }
 
 export class UpdateServiceRequestDto {

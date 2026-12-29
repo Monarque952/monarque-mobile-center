@@ -176,10 +176,38 @@ export interface ServiceRequestRecord {
   problemDescription: string;
   priority: string;
   source: string;
+  campaignCode?: string | null;
+  referralCode?: string | null;
   state: string;
   revision: number;
   service?: { id: string; code: string; name: string; active: boolean } | null;
   clientStatus: { code: string; label: string; nextAction: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CallbackRequestChannel = 'PHONE' | 'EMAIL';
+export type CallbackRequestStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export interface CallbackRequestRecord {
+  id: string;
+  customerAccountId: string;
+  serviceRequestId?: string | null;
+  reason: string;
+  preferredChannel: CallbackRequestChannel;
+  status: CallbackRequestStatus;
+  handledBy?: string | null;
+  handledAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ServiceFeedbackRecord {
+  id: string;
+  customerAccountId: string;
+  serviceCaseId: string;
+  rating: number;
+  comment?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -533,6 +561,9 @@ export const OPENAPI_V1_ENDPOINTS = {
   publicServiceById: (id: string) => `/v1/public/services/${id}`,
   serviceRequests: '/v1/service-requests',
   serviceRequestById: (id: string) => `/v1/service-requests/${id}`,
+  callbackRequests: '/v1/callback-requests',
+  staffCallbackRequestStatus: (id: string) => `/v1/staff/callback-requests/${id}/status`,
+  serviceCaseFeedback: (id: string) => `/v1/service-cases/${id}/feedback`,
   deviceById: (id: string) => `/v1/devices/${id}`,
   serviceCases: '/v1/service-cases',
   serviceCaseById: (id: string) => `/v1/service-cases/${id}`,
