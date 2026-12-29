@@ -32,7 +32,7 @@ export function BrandLogo({
     <img
       src={assetUrl}
       alt={LOGO_CONFIG.alt}
-      className={cn(compact ? 'h-9 w-9' : 'h-16 w-auto max-w-[220px]', 'object-contain', className)}
+      className={cn(compact ? 'h-10 w-10' : 'h-[68px] w-auto max-w-[236px]', 'object-contain', className)}
       referrerPolicy="no-referrer"
     />
   ) : (
@@ -52,7 +52,7 @@ export function BrandLogo({
       href={href}
       aria-label="Accueil MonarQue Mobile Center"
       className={cn(
-        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#6D00D9] focus-visible:outline-offset-2 rounded-lg whitespace-nowrap shrink-0',
+        'mq-focusable inline-flex items-center rounded-lg whitespace-nowrap shrink-0',
         compact ? 'min-h-[44px]' : 'min-h-[56px]'
       )}
     >
@@ -108,7 +108,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed',
+        'mq-focusable inline-flex items-center justify-center font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed',
         variantClasses[variant],
         sizeClasses[size],
         className
@@ -134,10 +134,10 @@ export function SurfaceCard({
   return (
     <div
       className={cn(
-        'rounded-[20px] border p-5 sm:p-6 transition-shadow',
+        'mq-surface-card p-5 sm:p-6 transition-shadow',
         tinted
-          ? 'bg-[#F7ECFF] border-[#E8DEF2]'
-          : 'bg-white border-[#E8DEF2] shadow-brand-card',
+          ? 'mq-surface-tinted'
+          : '',
         className
       )}
     >
@@ -155,17 +155,17 @@ export function StatusLabel({
   tone?: StatusTone;
   className?: string;
 }) {
-  const toneConfig: Record<StatusTone, { color: string; Icon: typeof Info }> = {
-    neutral: { color: 'text-[#5C5170]', Icon: Clock },
-    brand: { color: 'text-[#6D00D9]', Icon: Info },
-    cyan: { color: 'text-[#007A85]', Icon: ShieldCheck },
-    success: { color: 'text-[#15803D]', Icon: CheckCircle2 },
-    warning: { color: 'text-[#B45309]', Icon: AlertCircle },
-    danger: { color: 'text-[#BE123C]', Icon: XCircle },
+  const toneConfig: Record<StatusTone, { color: string; background: string; Icon: typeof Info }> = {
+    neutral: { color: 'text-[#5C5170]', background: 'bg-[#F7ECFF]', Icon: Clock },
+    brand: { color: 'text-[#6D00D9]', background: 'bg-[#F7ECFF]', Icon: Info },
+    cyan: { color: 'text-[#007A85]', background: 'bg-[#E6F7F8]', Icon: ShieldCheck },
+    success: { color: 'text-[#15803D]', background: 'bg-[#F0FDF4]', Icon: CheckCircle2 },
+    warning: { color: 'text-[#B45309]', background: 'bg-[#FFFBEB]', Icon: AlertCircle },
+    danger: { color: 'text-[#BE123C]', background: 'bg-[#FFF1F2]', Icon: XCircle },
   };
-  const { color, Icon } = toneConfig[tone];
+  const { color, background, Icon } = toneConfig[tone];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0', color, className)}>
+    <span role="status" className={cn('mq-status-pill inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0', color, background, className)}>
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>
@@ -197,7 +197,7 @@ export function TextInput({
   return (
     <input
       className={cn(
-        'w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0D0920] placeholder:text-[#7A6E8F] transition-colors',
+        'mq-control w-full border bg-white px-3.5 py-2.5 text-sm text-[#0D0920] placeholder:text-[#7A6E8F]',
         error
           ? 'border-[#BE123C] bg-[#FFF1F2]/40'
           : 'border-[#D4C2E8] hover:border-[#B99AD9] focus:border-[#6D00D9]',
@@ -217,7 +217,7 @@ export function SelectInput({
   return (
     <select
       className={cn(
-        'w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0D0920] transition-colors',
+        'mq-control w-full border bg-white px-3.5 py-2.5 text-sm text-[#0D0920]',
         error
           ? 'border-[#BE123C] bg-[#FFF1F2]/40'
           : 'border-[#D4C2E8] hover:border-[#B99AD9] focus:border-[#6D00D9]',
@@ -238,7 +238,7 @@ export function TextArea({
   return (
     <textarea
       className={cn(
-        'w-full min-h-[112px] rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0D0920] placeholder:text-[#7A6E8F] transition-colors resize-y',
+        'mq-control w-full min-h-[112px] border bg-white px-3.5 py-2.5 text-sm text-[#0D0920] placeholder:text-[#7A6E8F] resize-y',
         error
           ? 'border-[#BE123C] bg-[#FFF1F2]/40'
           : 'border-[#D4C2E8] hover:border-[#B99AD9] focus:border-[#6D00D9]',
@@ -324,7 +324,7 @@ export function ConfirmModal({
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
     >
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white border border-[#E8DEF2] p-6 shadow-xl">
+      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white border border-[#E8DEF2] p-6 shadow-brand-overlay">
         <div className="flex items-start justify-between gap-4">
           <h3 id="confirm-modal-title" className="text-lg font-bold text-[#25005B]">
             {title}
@@ -333,7 +333,7 @@ export function ConfirmModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la boîte de confirmation"
-            className="min-w-[40px] min-h-[40px] rounded-xl inline-flex items-center justify-center text-[#5C5170] hover:bg-[#F7ECFF] cursor-pointer"
+            className="mq-focusable min-w-[40px] min-h-[40px] rounded-xl inline-flex items-center justify-center text-[#5C5170] hover:bg-[#F7ECFF] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -397,7 +397,7 @@ export function ToastLiveRegion({
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Fermer la notification"
-              className="p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
+              className="mq-focusable p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

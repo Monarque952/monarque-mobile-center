@@ -112,6 +112,9 @@ jobs:
       - name: Validate frontend F0 registry and API boundary
         run: pnpm frontend:f0:check
 
+      - name: Validate frontend F1 design system
+        run: pnpm frontend:f1:check
+
       - name: Lint frontend
         run: pnpm frontend:lint
 

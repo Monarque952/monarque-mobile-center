@@ -47,6 +47,9 @@
   --mq-shadow-cta: 0 8px 22px -8px rgba(109, 0, 217, 0.45);
   --mq-radius-card: 1.25rem;
   --mq-radius-control: 0.75rem;
+  --mq-focus-width: 2px;
+  --mq-focus-offset: 2px;
+  --mq-motion-fast: 150ms;
 }
 
 * {
@@ -86,6 +89,47 @@ h1, h2, h3, h4, .font-display {
 
 .shadow-brand-cta {
   box-shadow: var(--mq-shadow-cta);
+}
+
+.shadow-brand-overlay {
+  box-shadow: 0 20px 50px -24px rgba(13, 9, 32, 0.28);
+}
+
+.mq-surface-card {
+  border-radius: var(--mq-radius-card);
+  border: 1px solid var(--mq-border);
+  background: var(--mq-bg);
+  box-shadow: var(--mq-shadow-card);
+}
+
+.mq-surface-tinted {
+  background: var(--mq-surface-secondary);
+  box-shadow: none;
+}
+
+.mq-focusable:focus-visible {
+  outline: var(--mq-focus-width) solid var(--mq-electric);
+  outline-offset: var(--mq-focus-offset);
+}
+
+.mq-control {
+  min-height: 44px;
+  border-radius: var(--mq-radius-control);
+  transition: border-color var(--mq-motion-fast), background-color var(--mq-motion-fast), box-shadow var(--mq-motion-fast);
+}
+
+.mq-control:focus-visible {
+  outline: var(--mq-focus-width) solid var(--mq-electric);
+  outline-offset: var(--mq-focus-offset);
+  border-color: var(--mq-electric);
+  box-shadow: 0 0 0 3px rgba(109, 0, 217, 0.12);
+}
+
+.mq-status-pill {
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  padding: 0.25rem 0.625rem;
 }
 
 .focus-ring {
