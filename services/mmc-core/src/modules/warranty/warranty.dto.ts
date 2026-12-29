@@ -6,6 +6,7 @@ export class CreateWarrantyCaseDto {
   @IsOptional() @IsString() externalOrderId?: string;
   @IsString() @MinLength(1) title!: string;
   @IsString() @MinLength(1) description!: string;
+  @IsOptional() @IsString() @MinLength(1) evidenceRef?: string;
 }
 
 export class WarrantyTransitionDto {

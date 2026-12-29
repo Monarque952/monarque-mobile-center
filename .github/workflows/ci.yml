@@ -124,6 +124,8 @@ jobs:
         run: pnpm frontend:f4:check
       - name: Validate frontend F5 cases diagnostics and quotes
         run: pnpm frontend:f5:check
+      - name: Validate frontend F6 warranty, SAV and engagement
+        run: pnpm frontend:f6:check
 
       - name: Lint frontend
         run: pnpm frontend:lint

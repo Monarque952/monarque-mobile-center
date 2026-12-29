@@ -8,7 +8,7 @@ import { AuthGuard } from '../src/modules/security/auth.guard.js';
 import { IdentityService } from '../src/modules/security/identity.service.js';
 import type { Actor } from '../src/modules/security/security.types.js';
 import { DatabaseService } from '../src/platform/database/database.service.js';
-import { outboxEvents, serviceCases } from '../src/platform/database/schema.js';
+import { outboxEvents, serviceCases, warrantyStateEvents } from '../src/platform/database/schema.js';
 
 describe('warranty and after-sales integration', () => {
   let app: NestNodeApplication;
@@ -67,11 +67,13 @@ describe('warranty and after-sales integration', () => {
     assert.equal(noOrigin.statusCode, 400);
     assert.equal(twoOrigins.statusCode, 400);
 
-    const created = await app.inject({ method: 'POST', url: '/v1/warranty-cases', body: { serviceCaseId, title: 'Screen issue claim', description: 'Synthetic claim description' } });
+    const created = await app.inject({ method: 'POST', url: '/v1/warranty-cases', body: { serviceCaseId, title: 'Screen issue claim', description: 'Synthetic claim description', evidenceRef: 'client-proof-reference' } });
     assert.equal(created.statusCode, 201);
     warrantyCaseId = created.json().id;
     assert.equal(created.json().status, 'OPENED');
     assert.equal(created.json().eligibilityStatus, 'UNASSESSED');
+    const initialEvent = await database.db.select({ evidenceRef: warrantyStateEvents.evidenceRef }).from(warrantyStateEvents).where(eq(warrantyStateEvents.warrantyCaseId, warrantyCaseId));
+    assert.equal(initialEvent[0]?.evidenceRef, 'client-proof-reference');
     currentActor = clientB;
     const foreign = await app.inject({ method: 'GET', url: `/v1/warranty-cases/${warrantyCaseId}` });
     assert.equal(foreign.statusCode, 403);
