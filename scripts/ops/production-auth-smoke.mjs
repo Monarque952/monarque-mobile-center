@@ -99,6 +99,6 @@ try {
   console.log(`SMTP delivery ledger status: ${deliveryStatus || 'none'}`);
   console.log('Production authenticated smoke passed.');
 } finally {
-  if (sessionA?.cookie) assertStatus(await request(sessionA, 'DELETE', '/v1/me/account'), 200, 'client-A synthetic account closed');
-  if (sessionB?.cookie) assertStatus(await request(sessionB, 'DELETE', '/v1/me/account'), 200, 'client-B synthetic account closed');
+  if (sessionA?.cookie) assertStatus(await request(sessionA, 'DELETE', '/v1/me/account', { confirmation: 'CLOTURER' }), 200, 'client-A synthetic account closed');
+  if (sessionB?.cookie) assertStatus(await request(sessionB, 'DELETE', '/v1/me/account', { confirmation: 'CLOTURER' }), 200, 'client-B synthetic account closed');
 }
