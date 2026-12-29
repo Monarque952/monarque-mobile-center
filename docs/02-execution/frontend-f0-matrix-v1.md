@@ -1,6 +1,6 @@
 # F0 — Registre et matrice de couverture frontend
 
-**Statut : baseline F0 créée ; les preuves navigateur restent à produire selon les phases F2 à F9.**
+**Statut : baseline F0 créée ; F2 branche le parcours client domicile sur le contrat existant. Les preuves navigateur réelles restent à produire en environnement connecté.**
 
 Ce document est la vue lisible de la baseline F0. La source structurée est
 [frontend-f0-registry-v1.json](frontend-f0-registry-v1.json), contrôlée par la
@@ -29,8 +29,8 @@ contrôlé et que la preuve est attachée à la PR correspondante.
 | F0-PROFILE | Compte | `/profile` | Client | Partiel | Mise à jour et clôture contrôlée |
 | F0-DEVICES | Appareils | `/devices` | Client | Existant | CRUD et archivage |
 | F0-REQUEST | Demande | `/services`, `/requests/[id]` | Client | Partiel | Création et états de demande |
-| F0-LOCATION | Lieu domicile | `/requests/[id]` | Client, équipe autorisée | À construire | GPS, refus, timeout, adresse manuelle |
-| F0-APPOINTMENT | Rendez-vous | `/requests/[id]`, `/admin/operations` | Client, coordination | À construire | Demande, confirmation, report, annulation |
+| F0-LOCATION | Lieu domicile | `/requests/[id]` | Client, équipe autorisée | Partiel — F2 client livré | GPS à haute précision, refus/timeout, coordonnées manuelles, confirmation de couverture serveur |
+| F0-APPOINTMENT | Rendez-vous | `/requests/[id]`, `/admin/operations` | Client, coordination | Partiel — F2 demande client livrée | Demande de créneau côté client ; confirmation, report et annulation équipe restent à qualifier |
 | F0-DISPATCH | Dispatch | `/admin/operations` | Admin, coordination, technicien | Partiel | Disponibilité, affectation, événements |
 | F0-CASES | Dossiers | `/interventions`, `/interventions/[id]` | Client, équipe | Partiel | Cycle complet et ACL |
 | F0-DIAGNOSTIC | Diagnostics | `/admin/diagnostics`, dossier | Équipe, client en lecture | Partiel | Révision publiée et lecture |
