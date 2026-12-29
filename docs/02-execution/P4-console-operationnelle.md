@@ -56,9 +56,8 @@ propres ; la coordination utilise la console agrégée.
 Le client web dispose de `operationsApi.getOverview()` et l’agrégat admin
 utilise désormais les compteurs serveur pour les indicateurs opérationnels.
 
-## Limites assumées
-
-Cette livraison stabilise le contrat et le read model. Les écrans métier
-spécialisés (qualification détaillée, incident, chronologie de mission et
-actions de dispatch) restent à compléter dans la suite de P4 sur ce contrat,
-avec les mutations déjà exposées par les modules P1 à P3.
+La page `/admin/operations` couvre les parcours P4 : qualification, revue des
+blocages/incidents, calendrier, confirmation de rendez-vous, planning des
+affectations et détail de mission avec événements départ/arrivée/démarrage.
+Après chaque mutation, la console recharge le read model pour éviter un état
+optimiste divergent de la décision serveur.

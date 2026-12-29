@@ -92,6 +92,7 @@ export function AppShell({
 
   const adminNav: NavEntry[] = [
     { href: '/admin', label: 'Vue opérationnelle', mobileLabel: 'Aperçu', icon: LayoutDashboard, matchExact: true },
+    { href: '/admin/operations', label: 'Pilotage terrain', mobileLabel: 'Pilotage', icon: SlidersHorizontal },
     { href: '/admin/clients', label: 'Clients', mobileLabel: 'Clients', icon: Users },
     { href: '/admin/dossiers', label: 'Dossiers atelier', mobileLabel: 'Dossiers', icon: FolderKanban },
     { href: '/admin/diagnostics', label: 'Diagnostics', icon: Stethoscope },

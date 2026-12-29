@@ -454,4 +454,28 @@ export const operationsApi = {
     const suffix = search.toString() ? `?${search.toString()}` : '';
     return httpRequest<OperationsOverview>(`${OPENAPI_V1_ENDPOINTS.staffOperationsOverview}${suffix}`);
   },
+  qualifyRequest(id: string, state: string, reason?: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffServiceRequestQualify(id), { method: 'POST', body: { state, reason } });
+  },
+  rejectRequest(id: string, reason: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffServiceRequestReject(id), { method: 'POST', body: { reason } });
+  },
+  confirmAppointment(id: string, reason?: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffAppointmentConfirm(id), { method: 'POST', body: { reason } });
+  },
+  cancelAppointment(id: string, reason?: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffAppointmentCancel(id), { method: 'POST', body: { reason } });
+  },
+  assignTechnician(serviceRequestId: string, appointmentId: string, technicianAccountId: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffFieldAssignments, { method: 'POST', body: { serviceRequestId, appointmentId, technicianAccountId } });
+  },
+  recordVisitEvent(assignmentId: string, eventType: string, report?: string): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffFieldAssignmentEvents(assignmentId), { method: 'POST', body: { eventType, report } });
+  },
 };

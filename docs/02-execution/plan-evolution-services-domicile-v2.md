@@ -73,7 +73,7 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-13 | Tarifs services | Tarif, déplacement, devis, snapshots | EXISTANT/PARTIEL | P3 | snapshots et somme contrôlée ; politique tarifaire à valider |
 | V2-14 | Messagerie | Référence demande/rendez-vous/dossier/SAV | PARTIEL | P3 | contexte sécurisé |
 | V2-15 | Notifications | Événements domicile et rendez-vous | EXISTANT/PARTIEL | P3 | outbox transactionnelle ; canaux externes séparés |
-| V2-16 | Console équipe | Qualification, calendrier, planning | EXISTANT/PARTIEL | P4 | read model API réelle livré ; écrans métier complémentaires à poursuivre |
+| V2-16 | Console équipe | Qualification, calendrier, planning | EXISTANT | P4 | read model API réelle + écrans de pilotage livrés |
 | V2-17 | Client UX | Cinq destinations maximum, CTA unique | À CONSTRUIRE | P5 | test mobile |
 | V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | audit responsive |
 | V2-19 | SAV | Liaison prestation/canal/intervention | EXISTANT/PARTIEL | P6 | scénario complet |
@@ -138,9 +138,9 @@ Versionner service, déplacement, devise, montant, expiration et décision clien
 
 ## P4 — Console opérationnelle équipe
 
-Le socle API de la console est livré dans [P4 — console opérationnelle équipe](P4-console-operationnelle.md) : un read model borné fournit la file de qualification, les dossiers bloqués, le calendrier, les affectations actives et la charge des techniciens.
+Le socle API et les écrans de la console sont livrés dans [P4 — console opérationnelle équipe](P4-console-operationnelle.md) : un read model borné fournit la file de qualification, les dossiers bloqués, le calendrier, les affectations actives et la charge des techniciens ; `/admin/operations` couvre le pilotage correspondant.
 
-Les vues de qualification, calendrier, planning techniciens, interventions du jour, détail de mission et incidents peuvent maintenant être construites sur ce contrat stable, sans recalculer des indicateurs métier depuis le navigateur.
+Les actions de qualification, confirmation de rendez-vous et événements de visite passent par l’API et sont rechargées après mutation. Aucun indicateur métier ni droit n’est recalculé dans le navigateur.
 
 Rôles cibles : `SUPER_ADMIN`, `ADMIN`, `SUPPORT`, `SALES`, `TECHNICIAN`, `FIELD_COORDINATOR`, `DRIVER`. Chaque permission doit être contrôlée par l'API et testée par rôle, ressource, propriétaire et affectation.
 
