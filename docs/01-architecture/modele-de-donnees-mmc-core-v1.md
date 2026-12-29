@@ -31,16 +31,16 @@ MMC Core Event Outbox → notifications / reconciliation / audit
 | `staff_members` | id, account_id, status, location | pas de rôle auto-attribué |
 | `staff_role_assignments` | staff_id, role, scope, assigned_by | contraintes d'escalade |
 | `service_catalog` | id, code, category, name, active, requires_device | code unique, publication active uniquement |
-| `service_requests` | id, customer_id, service_id, channel, title, state, revision, service_case_id? | propriétaire obligatoire, service actif, conversion unique et transactionnelle |
+| `service_requests` | id, customer_id, service_id, channel, title, state, revision, service_case_id?, appointment_id?, field_assignment_id? | propriétaire obligatoire, service actif, conversion unique et transactionnelle |
 | `variant_policies` | medusa_variant_id, sale_status, sale_mode, revision, modified_by, modified_at | variante unique, jamais quantité disponible |
 | `commercial_requests` | id, customer_id, status, sale_mode, created_at | propriétaire immuable |
 | `request_lines` | request_id, medusa_variant_id, **purchase_quantity**, title_snapshot, amount_snapshot | quantité achetée ≠ stock |
 | `offer_revisions` | id, request_id, version, currency, total_minor, expires_at, accepted_at, status | immutable après émission |
 | `order_links` | request_id, medusa_order_id, accepted_offer_version | mapping idempotent et unique |
-| `service_cases` | id, customer_id, case_type, device_description, state, assigned_technician_id | contrôle de propriété et de l'agent |
+| `service_cases` | id, customer_id, case_type, device_description, state, service_channel, service_location_id?, appointment_id?, field_assignment_id?, assigned_technician_id | contrôle de propriété et de l'agent |
 | `service_state_events` | case_id, from_state, to_state, actor_id, at, evidence_ref | append-only |
 | `diagnostics` | case_id, report, prepared_by, prepared_at | historique |
-| `service_quotes` | service_case_id, revision, currency, total_minor, approval | versionné |
+| `service_quotes` | service_case_id, service_request_id?, service_id?, revision, currency, line_items, travel_fee_minor, total_minor, approval | snapshot versionné ; total = lignes + déplacement |
 | `warranty_cases` | id, customer_id, medusa_order_id?, service_case_id?, status | au moins une origine vérifiable |
 | `trade_in_cases` | id, customer_id, device_identification, evaluation, offered_price, status | sans inventaire ; preuve de propriété |
 | `conversations` | id, client_account_id, assigned_agent_id?, status | **UNIQUE(client_account_id)** |

@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import { and, asc, eq, gte, gt, inArray, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { DatabaseService, type MmcTransaction } from '../../platform/database/database.service.js';
-import { accountRoles, appointments, fieldAssignments, fieldVisitEvents, identityAccounts, serviceLocations, serviceRequests, serviceZones, technicianAvailability } from '../../platform/database/schema.js';
+import { accountRoles, appointments, fieldAssignments, fieldVisitEvents, identityAccounts, serviceCases, serviceLocations, serviceRequests, serviceZones, technicianAvailability } from '../../platform/database/schema.js';
 import { AuditService } from '../security/audit.service.js';
 import { AuthorizationService } from '../security/authorization.service.js';
 import type { Actor } from '../security/security.types.js';
@@ -140,9 +140,18 @@ export class FieldOperationsService {
     const appointment = await this.requireAppointment(id);
     if (!['REQUESTED', 'PROPOSED', 'RESCHEDULED'].includes(appointment.state)) throw new ConflictException('Appointment cannot be confirmed from its current state');
     await this.requireAppointmentLocation(appointment.serviceRequestId);
-    const rows = await this.database.db.update(appointments).set({ state: 'CONFIRMED', confirmedBy: actor.id, reason: input.reason?.trim(), revision: appointment.revision + 1, updatedAt: new Date() }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
-    if (!rows[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
-    await this.database.db.update(serviceRequests).set({ state: 'SCHEDULED', revision: sql`${serviceRequests.revision} + 1`, updatedAt: new Date() }).where(eq(serviceRequests.id, appointment.serviceRequestId));
+    const request = await this.requireRequest(appointment.serviceRequestId);
+    const now = new Date();
+    await this.database.db.transaction(async (transaction) => {
+      const updated = await transaction.update(appointments).set({ state: 'CONFIRMED', confirmedBy: actor.id, reason: input.reason?.trim(), revision: appointment.revision + 1, updatedAt: now }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
+      if (!updated[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
+      const requestUpdate = await transaction.update(serviceRequests).set({ state: 'SCHEDULED', appointmentId: id, revision: request.revision + 1, updatedAt: now }).where(and(eq(serviceRequests.id, request.id), eq(serviceRequests.revision, request.revision)));
+      if (requestUpdate.rowCount !== 1) throw new ConflictException('Service request changed concurrently; reload and retry');
+      if (request.serviceCaseId) await transaction.update(serviceCases).set({ appointmentId: id, updatedAt: now }).where(eq(serviceCases.id, request.serviceCaseId));
+      await this.outbox.enqueueInTransaction(transaction, { eventType: 'APPOINTMENT_CONFIRMED', aggregateType: 'appointment', aggregateId: id, aggregateVersion: appointment.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'appointment_confirmed', objectReference: id } });
+      await this.outbox.enqueueInTransaction(transaction, { eventType: 'SERVICE_REQUEST_STATE_CHANGED', aggregateType: 'service_request', aggregateId: request.id, aggregateVersion: request.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'service_request_state_changed', objectReference: request.id, metadata: { fromState: request.state, toState: 'SCHEDULED' } } });
+      return updated;
+    });
     await this.audit.record({ actorAccountId: actor.id, action: 'APPOINTMENT_CONFIRMED', subjectType: 'appointment', subjectId: id, outcome: 'SUCCESS' });
     return this.getAppointment(actor, id);
   }
@@ -151,10 +160,15 @@ export class FieldOperationsService {
     this.authorization.requireFieldOperations(actor);
     const appointment = await this.requireAppointment(id);
     if (!['REQUESTED', 'PROPOSED', 'CONFIRMED', 'RESCHEDULED'].includes(appointment.state)) throw new ConflictException('Appointment cannot be rescheduled');
+    const request = await this.requireRequest(appointment.serviceRequestId);
     const window = this.window(input.startsAt, input.endsAt);
     await this.ensureNoRequestAppointment(appointment.serviceRequestId, window.startsAt, window.endsAt, id);
-    const rows = await this.database.db.update(appointments).set({ startsAt: window.startsAt, endsAt: window.endsAt, state: 'RESCHEDULED', reason: input.reason.trim(), revision: appointment.revision + 1, updatedAt: new Date() }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
-    if (!rows[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
+    await this.database.db.transaction(async (transaction) => {
+      const updated = await transaction.update(appointments).set({ startsAt: window.startsAt, endsAt: window.endsAt, state: 'RESCHEDULED', reason: input.reason.trim(), revision: appointment.revision + 1, updatedAt: new Date() }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
+      if (!updated[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
+      await this.outbox.enqueueInTransaction(transaction, { eventType: 'APPOINTMENT_RESCHEDULED', aggregateType: 'appointment', aggregateId: id, aggregateVersion: appointment.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'appointment_rescheduled', objectReference: id, metadata: { reason: input.reason.trim() } } });
+      return updated;
+    });
     await this.audit.record({ actorAccountId: actor.id, action: 'APPOINTMENT_RESCHEDULED', subjectType: 'appointment', subjectId: id, outcome: 'SUCCESS', metadata: { reason: input.reason.trim() } });
     return this.getAppointment(actor, id);
   }
@@ -163,8 +177,13 @@ export class FieldOperationsService {
     this.authorization.requireFieldOperations(actor);
     const appointment = await this.requireAppointment(id);
     if (!ACTIVE_APPOINTMENT_STATES.includes(appointment.state as typeof ACTIVE_APPOINTMENT_STATES[number])) throw new ConflictException('Appointment is not active');
-    const rows = await this.database.db.update(appointments).set({ state: 'CANCELLED', reason: input.reason?.trim(), cancelledAt: new Date(), revision: appointment.revision + 1, updatedAt: new Date() }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
-    if (!rows[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
+    const request = await this.requireRequest(appointment.serviceRequestId);
+    await this.database.db.transaction(async (transaction) => {
+      const updated = await transaction.update(appointments).set({ state: 'CANCELLED', reason: input.reason?.trim(), cancelledAt: new Date(), revision: appointment.revision + 1, updatedAt: new Date() }).where(and(eq(appointments.id, id), eq(appointments.revision, appointment.revision))).returning();
+      if (!updated[0]) throw new ConflictException('Appointment changed concurrently; reload and retry');
+      await this.outbox.enqueueInTransaction(transaction, { eventType: 'APPOINTMENT_CANCELLED', aggregateType: 'appointment', aggregateId: id, aggregateVersion: appointment.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'appointment_cancelled', objectReference: id, metadata: { reason: input.reason?.trim() } } });
+      return updated;
+    });
     return this.getAppointment(actor, id);
   }
 
@@ -199,6 +218,9 @@ export class FieldOperationsService {
       const lateOverlap = await this.overlappingTechnicianAssignments(input.technicianAccountId, appointment.startsAt, appointment.endsAt, transaction);
       if (lateOverlap) throw new ConflictException('Technician already has an overlapping field assignment');
       await transaction.insert(fieldAssignments).values({ id, serviceRequestId: request.id, appointmentId: appointment.id, technicianAccountId: input.technicianAccountId, state: 'ASSIGNED', assignedBy: actor.id });
+      const requestUpdate = await transaction.update(serviceRequests).set({ fieldAssignmentId: id, revision: sql`${serviceRequests.revision} + 1`, updatedAt: new Date() }).where(and(eq(serviceRequests.id, request.id), eq(serviceRequests.revision, request.revision)));
+      if (requestUpdate.rowCount !== 1) throw new ConflictException('Service request changed concurrently; reload and retry');
+      if (request.serviceCaseId) await transaction.update(serviceCases).set({ fieldAssignmentId: id, updatedAt: new Date() }).where(eq(serviceCases.id, request.serviceCaseId));
       await this.outbox.enqueueInTransaction(transaction, { eventType: 'FIELD_ASSIGNMENT_CREATED', aggregateType: 'field_assignment', aggregateId: id, aggregateVersion: 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'field_assignment_created', objectReference: id } });
     });
     await this.audit.record({ actorAccountId: actor.id, action: 'FIELD_ASSIGNMENT_CREATED', subjectType: 'field_assignment', subjectId: id, outcome: 'SUCCESS', metadata: { technicianAccountId: input.technicianAccountId } });
@@ -229,12 +251,21 @@ export class FieldOperationsService {
     if (input.eventType === 'COMPLETED' && !input.report?.trim()) throw new BadRequestException('A completion report is required');
     const occurredAt = input.occurredAt ? this.parseDate(input.occurredAt, 'occurredAt') : new Date();
     const nextState = input.eventType === 'EN_ROUTE' ? 'EN_ROUTE' : input.eventType === 'ARRIVED' ? 'ARRIVED' : input.eventType === 'STARTED' ? 'IN_PROGRESS' : input.eventType === 'COMPLETED' ? 'COMPLETED' : 'CANCELLED';
+    const request = await this.requireRequest(assignment.serviceRequestId);
     await this.database.db.transaction(async (transaction) => {
       await transaction.insert(fieldVisitEvents).values({ id: randomUUID(), assignmentId: id, eventType: input.eventType, actorAccountId: actor.id, occurredAt, report: input.report?.trim(), evidenceRef: input.evidenceRef?.trim() });
-      await transaction.update(fieldAssignments).set({ state: nextState, revision: assignment.revision + 1, updatedAt: new Date(), ...(input.eventType === 'EN_ROUTE' ? { startedAt: occurredAt } : {}), ...(input.eventType === 'ARRIVED' ? { arrivedAt: occurredAt } : {}), ...(input.eventType === 'COMPLETED' ? { completedAt: occurredAt, completionReport: input.report!.trim() } : {}) }).where(and(eq(fieldAssignments.id, id), eq(fieldAssignments.revision, assignment.revision)));
+      const assignmentUpdate = await transaction.update(fieldAssignments).set({ state: nextState, revision: assignment.revision + 1, updatedAt: new Date(), ...(input.eventType === 'EN_ROUTE' ? { startedAt: occurredAt } : {}), ...(input.eventType === 'ARRIVED' ? { arrivedAt: occurredAt } : {}), ...(input.eventType === 'COMPLETED' ? { completedAt: occurredAt, completionReport: input.report!.trim() } : {}) }).where(and(eq(fieldAssignments.id, id), eq(fieldAssignments.revision, assignment.revision)));
+      if (assignmentUpdate.rowCount !== 1) throw new ConflictException('Field assignment changed concurrently; reload and retry');
+      await this.outbox.enqueueInTransaction(transaction, { eventType: `FIELD_VISIT_${input.eventType}`, aggregateType: 'field_assignment', aggregateId: id, aggregateVersion: assignment.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: `field_visit_${input.eventType.toLowerCase()}`, objectReference: id, metadata: { eventType: input.eventType } } });
       if (input.eventType === 'COMPLETED') {
         await transaction.update(appointments).set({ state: 'COMPLETED', updatedAt: new Date() }).where(eq(appointments.id, assignment.appointmentId));
-        await transaction.update(serviceRequests).set({ state: 'COMPLETED', updatedAt: new Date() }).where(eq(serviceRequests.id, assignment.serviceRequestId));
+        const requestUpdate = await transaction.update(serviceRequests).set({ state: 'COMPLETED', revision: request.revision + 1, updatedAt: new Date() }).where(and(eq(serviceRequests.id, request.id), eq(serviceRequests.revision, request.revision)));
+        if (requestUpdate.rowCount !== 1) throw new ConflictException('Service request changed concurrently; reload and retry');
+        await this.outbox.enqueueInTransaction(transaction, { eventType: 'SERVICE_REQUEST_STATE_CHANGED', aggregateType: 'service_request', aggregateId: request.id, aggregateVersion: request.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'service_request_state_changed', objectReference: request.id, metadata: { fromState: request.state, toState: 'COMPLETED' } } });
+      } else if (input.eventType === 'STARTED' && request.state === 'SCHEDULED') {
+        const requestUpdate = await transaction.update(serviceRequests).set({ state: 'IN_PROGRESS', revision: request.revision + 1, updatedAt: new Date() }).where(and(eq(serviceRequests.id, request.id), eq(serviceRequests.revision, request.revision)));
+        if (requestUpdate.rowCount !== 1) throw new ConflictException('Service request changed concurrently; reload and retry');
+        await this.outbox.enqueueInTransaction(transaction, { eventType: 'SERVICE_REQUEST_STATE_CHANGED', aggregateType: 'service_request', aggregateId: request.id, aggregateVersion: request.revision + 1, payload: { recipientAccountId: request.customerAccountId, templateKey: 'service_request_state_changed', objectReference: request.id, metadata: { fromState: request.state, toState: 'IN_PROGRESS' } } });
       }
     });
     await this.audit.record({ actorAccountId: actor.id, action: `FIELD_VISIT_${input.eventType}`, subjectType: 'field_assignment', subjectId: id, outcome: 'SUCCESS' });

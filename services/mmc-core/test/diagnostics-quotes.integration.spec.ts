@@ -86,12 +86,13 @@ describe('diagnostics and service quotes integration', () => {
 
   it('issues versioned quotes with explicit currency and minor-unit snapshots', async () => {
     currentActor = admin;
-    const first = await app.inject({ method: 'POST', url: `/v1/staff/service-cases/${caseId}/quotes`, body: { currency: 'CDF', totalMinor: '150000', lineItems: [{ label: 'Diagnostic', amountMinor: '100000' }, { label: 'Repair', amountMinor: '50000' }], terms: 'Synthetic terms' } });
+    const first = await app.inject({ method: 'POST', url: `/v1/staff/service-cases/${caseId}/quotes`, body: { currency: 'CDF', totalMinor: '160000', travelFeeMinor: '10000', lineItems: [{ label: 'Diagnostic', amountMinor: '100000' }, { label: 'Repair', amountMinor: '50000' }], terms: 'Synthetic terms' } });
     assert.equal(first.statusCode, 201);
     quoteOneId = first.json().id;
     assert.equal(first.json().revision, 1);
     assert.equal(first.json().currency, 'CDF');
-    assert.equal(first.json().totalMinor, '150000');
+    assert.equal(first.json().totalMinor, '160000');
+    assert.equal(first.json().travelFeeMinor, '10000');
 
     const expired = await app.inject({ method: 'POST', url: `/v1/staff/service-cases/${caseId}/quotes`, body: { currency: 'USD', totalMinor: '1', lineItems: [{ label: 'Invalid expiry', amountMinor: '1' }], terms: 'Synthetic terms', expiresAt: '2000-01-01T00:00:00.000Z' } });
     assert.equal(expired.statusCode, 400);

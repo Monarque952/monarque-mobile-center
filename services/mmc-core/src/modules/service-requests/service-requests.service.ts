@@ -97,7 +97,7 @@ export class ServiceRequestsService {
     const caseType = service.defaultCaseType ?? 'REPAIR';
     const ownershipProofStatus = caseType === 'UNLOCK' ? 'PENDING' : 'NOT_REQUIRED';
     await this.database.db.transaction(async (transaction) => {
-      await transaction.insert(serviceCases).values({ id: caseId, customerAccountId: row.customerAccountId, deviceId: device.id, serviceRequestId: id, caseType, state: 'REQUESTED', title: row.title, problemDescription: row.problemDescription, ownershipProofStatus });
+      await transaction.insert(serviceCases).values({ id: caseId, customerAccountId: row.customerAccountId, deviceId: device.id, serviceRequestId: id, serviceChannel: row.channel, serviceLocationId: row.serviceLocationId, caseType, state: 'REQUESTED', title: row.title, problemDescription: row.problemDescription, ownershipProofStatus });
       await transaction.insert(serviceStateEvents).values({ id: randomUUID(), caseId, fromState: null, toState: 'REQUESTED', actorAccountId: actor.id });
       await transaction.update(serviceRequests).set({ deviceId: device.id, serviceCaseId: caseId, state: 'ACCEPTED', revision: row.revision + 1, updatedAt: new Date() }).where(and(eq(serviceRequests.id, id), eq(serviceRequests.revision, row.revision)));
       await this.outbox.enqueueInTransaction(transaction, { eventType: 'SERVICE_REQUEST_CONVERTED', aggregateType: 'service_request', aggregateId: id, aggregateVersion: row.revision + 1, payload: { recipientAccountId: row.customerAccountId, templateKey: 'service_request_converted', objectReference: caseId } });
@@ -138,6 +138,19 @@ export class ServiceRequestsService {
     if (!rows.length) return [];
     const services = await this.database.db.select().from(serviceCatalog).where(inArray(serviceCatalog.id, rows.map((row) => row.serviceId)));
     const serviceById = new Map(services.map((service) => [service.id, service]));
-    return rows.map((row) => ({ ...row, service: serviceById.get(row.serviceId) ? { id: serviceById.get(row.serviceId)!.id, code: serviceById.get(row.serviceId)!.code, name: serviceById.get(row.serviceId)!.name, active: serviceById.get(row.serviceId)!.active } : null, state: row.state as ServiceRequestState }));
+    return rows.map((row) => ({ ...row, service: serviceById.get(row.serviceId) ? { id: serviceById.get(row.serviceId)!.id, code: serviceById.get(row.serviceId)!.code, name: serviceById.get(row.serviceId)!.name, active: serviceById.get(row.serviceId)!.active } : null, state: row.state as ServiceRequestState, clientStatus: this.clientStatus(row.state as ServiceRequestState) }));
+  }
+
+  private clientStatus(state: ServiceRequestState) {
+    if (state === 'SUBMITTED') return { code: 'RECEIVED', label: 'Demande reçue', nextAction: 'WAIT_FOR_MMC' } as const;
+    if (state === 'QUALIFYING') return { code: 'UNDER_REVIEW', label: 'Demande en qualification', nextAction: 'WAIT_FOR_MMC' } as const;
+    if (state === 'NEEDS_INFORMATION') return { code: 'ACTION_REQUIRED', label: 'Informations nécessaires', nextAction: 'PROVIDE_INFORMATION' } as const;
+    if (state === 'ACCEPTED') return { code: 'READY_FOR_SCHEDULING', label: 'Demande acceptée', nextAction: 'WAIT_FOR_APPOINTMENT' } as const;
+    if (state === 'SCHEDULED') return { code: 'SCHEDULED', label: 'Intervention planifiée', nextAction: 'WAIT_FOR_APPOINTMENT' } as const;
+    if (state === 'IN_PROGRESS') return { code: 'IN_PROGRESS', label: 'Intervention en cours', nextAction: 'WAIT_FOR_MMC' } as const;
+    if (state === 'COMPLETED') return { code: 'COMPLETED', label: 'Service terminé', nextAction: 'REVIEW_SERVICE' } as const;
+    if (state === 'CLOSED') return { code: 'CLOSED', label: 'Dossier clôturé', nextAction: 'CONTACT_SUPPORT_IF_NEEDED' } as const;
+    if (state === 'DECLINED') return { code: 'DECLINED', label: 'Demande refusée', nextAction: 'CONTACT_SUPPORT' } as const;
+    return { code: 'BLOCKED', label: 'Demande bloquée', nextAction: 'CONTACT_SUPPORT' } as const;
   }
 }

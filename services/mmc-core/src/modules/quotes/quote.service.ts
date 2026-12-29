@@ -8,6 +8,8 @@ import {
   quoteStatuses,
   serviceCases,
   serviceQuotes,
+  serviceCatalog,
+  serviceRequests,
   serviceStateEvents,
   type Currency,
 } from '../../platform/database/schema.js';
@@ -44,13 +46,16 @@ export class QuoteService {
     return this.database.db.select().from(diagnostics).where(eq(diagnostics.serviceCaseId, caseId)).orderBy(desc(diagnostics.revision));
   }
 
-  async createQuote(actor: Actor, caseId: string, input: { currency: Currency; totalMinor: string; lineItems: QuoteLineItem[]; terms: string; expiresAt?: string }) {
+  async createQuote(actor: Actor, caseId: string, input: { currency: Currency; totalMinor: string; travelFeeMinor?: string; lineItems: QuoteLineItem[]; terms: string; expiresAt?: string }) {
     const serviceCase = await this.getCase(caseId);
     this.authorization.requireQuoteWrite(actor, serviceCase.assignedTechnicianId);
     if (!['DIAGNOSIS', 'QUOTED'].includes(serviceCase.state)) throw new BadRequestException('A quote can only be issued from DIAGNOSIS or QUOTED');
     const latestDiagnostic = await this.database.db.select({ id: diagnostics.id }).from(diagnostics).where(eq(diagnostics.serviceCaseId, caseId)).orderBy(desc(diagnostics.revision)).limit(1);
     if (!latestDiagnostic[0]) throw new BadRequestException('A diagnostic is required before issuing a quote');
-    this.assertMoney(input.totalMinor, input.lineItems);
+    const request = serviceCase.serviceRequestId ? (await this.database.db.select({ id: serviceRequests.id, serviceId: serviceRequests.serviceId }).from(serviceRequests).where(eq(serviceRequests.id, serviceCase.serviceRequestId)).limit(1))[0] : undefined;
+    const service = request ? (await this.database.db.select({ id: serviceCatalog.id }).from(serviceCatalog).where(eq(serviceCatalog.id, request.serviceId)).limit(1))[0] : undefined;
+    const travelFeeMinor = input.travelFeeMinor ?? '0';
+    this.assertMoney(input.totalMinor, input.lineItems, travelFeeMinor);
     const expiresAt = input.expiresAt ? new Date(input.expiresAt) : new Date(Date.now() + 24 * 60 * 60 * 1000);
     if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) throw new BadRequestException('Quote expiration must be in the future');
 
@@ -60,7 +65,7 @@ export class QuoteService {
       const latest = await transaction.select({ revision: serviceQuotes.revision }).from(serviceQuotes).where(eq(serviceQuotes.serviceCaseId, caseId)).orderBy(desc(serviceQuotes.revision)).limit(1);
       revision = (latest[0]?.revision ?? 0) + 1;
       await transaction.update(serviceQuotes).set({ status: 'SUPERSEDED' }).where(and(eq(serviceQuotes.serviceCaseId, caseId), eq(serviceQuotes.status, 'ISSUED')));
-      await transaction.insert(serviceQuotes).values({ id, serviceCaseId: caseId, revision, currency: input.currency, totalMinor: input.totalMinor, lineItems: input.lineItems, terms: input.terms, status: 'ISSUED', expiresAt, createdBy: actor.id });
+      await transaction.insert(serviceQuotes).values({ id, serviceCaseId: caseId, serviceRequestId: request?.id, serviceId: service?.id, revision, currency: input.currency, travelFeeMinor, totalMinor: input.totalMinor, lineItems: input.lineItems, terms: input.terms, status: 'ISSUED', expiresAt, createdBy: actor.id });
       await this.outbox.enqueueInTransaction(transaction, {
         eventType: 'SERVICE_QUOTE_ISSUED', aggregateType: 'service_quote', aggregateId: id, aggregateVersion: revision,
         payload: { recipientAccountId: serviceCase.customerAccountId, templateKey: 'service_quote_issued', objectReference: id, metadata: { serviceCaseId: caseId, revision, currency: input.currency } },
@@ -117,6 +122,16 @@ export class QuoteService {
       if (quoteUpdate.rowCount !== 1) throw new ConflictException('Quote changed concurrently; reload and retry');
       const caseUpdate = await transaction.update(serviceCases).set({ state: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED', revision: serviceCase.revision + 1, updatedAt: now }).where(and(eq(serviceCases.id, caseId), eq(serviceCases.state, 'QUOTED'), eq(serviceCases.revision, serviceCase.revision)));
       if (caseUpdate.rowCount !== 1) throw new ConflictException('Service case changed concurrently; reload and retry');
+      if (serviceCase.serviceRequestId) {
+        const requestRows = await transaction.select({ id: serviceRequests.id, state: serviceRequests.state, revision: serviceRequests.revision }).from(serviceRequests).where(eq(serviceRequests.id, serviceCase.serviceRequestId)).limit(1);
+        const request = requestRows[0];
+        const nextState = decision === 'ACCEPTED' ? 'ACCEPTED' : 'DECLINED';
+        if (request) {
+          const requestUpdate = await transaction.update(serviceRequests).set({ state: nextState, revision: request.revision + 1, updatedAt: now, ...(nextState === 'DECLINED' ? { closedAt: now } : {}) }).where(and(eq(serviceRequests.id, request.id), eq(serviceRequests.revision, request.revision)));
+          if (requestUpdate.rowCount !== 1) throw new ConflictException('Service request changed concurrently; reload and retry');
+          await this.outbox.enqueueInTransaction(transaction, { eventType: 'SERVICE_REQUEST_STATE_CHANGED', aggregateType: 'service_request', aggregateId: request.id, aggregateVersion: request.revision + 1, payload: { recipientAccountId: serviceCase.customerAccountId, templateKey: 'service_request_state_changed', objectReference: request.id, metadata: { fromState: request.state, toState: nextState } } });
+        }
+      }
       await transaction.insert(serviceStateEvents).values({ id: randomUUID(), caseId, fromState: 'QUOTED', toState: decision === 'ACCEPTED' ? 'APPROVED' : 'DECLINED', actorAccountId: actor.id, reason: `Quote ${decision.toLowerCase()}`, correlationId: quote.id });
       await this.outbox.enqueueInTransaction(transaction, {
         eventType: `SERVICE_QUOTE_${decision}`, aggregateType: 'service_quote', aggregateId: quote.id, aggregateVersion: quote.revision,
@@ -143,14 +158,15 @@ export class QuoteService {
     return rows[0];
   }
 
-  private assertMoney(totalMinor: string, lineItems: QuoteLineItem[]): void {
+  private assertMoney(totalMinor: string, lineItems: QuoteLineItem[], travelFeeMinor = '0'): void {
     if (!/^(0|[1-9]\d*)$/.test(totalMinor)) throw new BadRequestException('totalMinor must be a non-negative integer string');
     try {
+      if (!/^(0|[1-9]\d*)$/.test(travelFeeMinor)) throw new Error('invalid travel fee');
       const sum = lineItems.reduce((total, item) => {
         if (!/^(0|[1-9]\d*)$/.test(item.amountMinor)) throw new Error('invalid line amount');
         return total + BigInt(item.amountMinor);
       }, 0n);
-      if (sum !== BigInt(totalMinor)) throw new Error('sum mismatch');
+      if (sum + BigInt(travelFeeMinor) !== BigInt(totalMinor)) throw new Error('sum mismatch');
     } catch {
       throw new BadRequestException('Quote line amounts must sum exactly to totalMinor');
     }
