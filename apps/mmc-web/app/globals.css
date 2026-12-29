@@ -66,6 +66,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  scroll-padding-bottom: max(6rem, calc(5rem + env(safe-area-inset-bottom)));
+}
+
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
   text-wrap: balance;
@@ -110,6 +114,28 @@ h1, h2, h3, h4, .font-display {
 .mq-focusable:focus-visible {
   outline: var(--mq-focus-width) solid var(--mq-electric);
   outline-offset: var(--mq-focus-offset);
+}
+
+.mq-skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-180%);
+  border-radius: 0.75rem;
+  background: var(--mq-primary);
+  color: white;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: var(--mq-shadow-cta);
+  transition: transform var(--mq-motion-fast);
+}
+
+.mq-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid white;
+  outline-offset: 2px;
 }
 
 .mq-control {

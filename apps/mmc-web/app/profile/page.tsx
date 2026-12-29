@@ -181,9 +181,9 @@ export default function ProfilePage() {
             <SurfaceCard>
               <div className="flex flex-wrap items-center gap-4 pb-5 border-b border-[#F2EAF8]">
                 <AvatarMonogram name={profile.fullName} size="lg" />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_12rem]">
                   <h2 className="text-lg font-bold text-[#25005B] truncate">{profile.fullName}</h2>
-                  <p className="text-xs text-[#5C5170] mt-0.5">
+                  <p className="text-xs text-[#5C5170] mt-0.5 break-all sm:break-normal">
                     {profile.email} · {ROLE_LABELS[profile.role]}
                   </p>
                   <p className="text-[11px] text-[#7A6E8F] mt-1 tabular-nums">
@@ -209,7 +209,7 @@ export default function ProfilePage() {
               </div>
 
               {saveFeedback ? (
-                <div className="mt-5">
+                <div id="profile-save-feedback" className="mt-5" role="status" aria-live="polite">
                   <InlineFeedback
                     tone={saveFeedback.tone}
                     title={saveFeedback.title}
@@ -218,7 +218,7 @@ export default function ProfilePage() {
                 </div>
               ) : null}
 
-              <form onSubmit={handleSave} className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSave} aria-describedby={saveFeedback ? 'profile-save-feedback' : undefined} className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <FieldLabel htmlFor="prof-name" required>
                     Nom complet
@@ -258,8 +258,8 @@ export default function ProfilePage() {
                     onChange={(e) => setAddress(e.target.value)}
                   />
                 </div>
-                <div className="sm:col-span-2 flex justify-end pt-2">
-                  <Button type="submit" variant="primary" loading={saving}>
+                <div className="sm:col-span-2 flex justify-stretch sm:justify-end pt-2">
+                  <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">
                     Enregistrer les modifications
                   </Button>
                 </div>
