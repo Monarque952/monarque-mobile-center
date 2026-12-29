@@ -117,6 +117,8 @@ describe('identity and authorization API integration', () => {
 
   it('closes a client account without destroying historical identity data', async () => {
     currentActor = clientC;
+    const missingConfirmation = await app.inject({ method: 'DELETE', url: '/v1/me/account' });
+    assert.equal(missingConfirmation.statusCode, 400);
     const rejected = await app.inject({ method: 'DELETE', url: '/v1/me/account', body: { confirmation: 'NON' } });
     assert.equal(rejected.statusCode, 400);
     const closed = await app.inject({ method: 'DELETE', url: '/v1/me/account', body: { confirmation: 'CLOTURER' } });
