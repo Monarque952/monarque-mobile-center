@@ -531,4 +531,11 @@ export const OPENAPI_V1_ENDPOINTS = {
   staffAttachmentScan: (id: string) => `/v1/staff/attachments/${id}/scan`,
   staffOutbox: '/v1/staff/outbox/status',
   staffOperationsOverview: '/v1/staff/operations/overview',
+  staffServiceRequestQualify: (id: string) => `/v1/staff/service-requests/${id}/qualify`,
+  staffServiceRequestReject: (id: string) => `/v1/staff/service-requests/${id}/reject`,
+  staffAppointmentConfirm: (id: string) => `/v1/staff/appointments/${id}/confirm`,
+  staffAppointmentReschedule: (id: string) => `/v1/staff/appointments/${id}/reschedule`,
+  staffAppointmentCancel: (id: string) => `/v1/staff/appointments/${id}/cancel`,
+  staffFieldAssignments: '/v1/staff/field-assignments',
+  staffFieldAssignmentEvents: (id: string) => `/v1/staff/field-assignments/${id}/events`,
 } as const;
