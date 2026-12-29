@@ -4,8 +4,8 @@ import { Test } from '@nestjs/testing';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 import { AppModule } from '../src/app.module.js';
 import { DatabaseService } from '../src/platform/database/database.service.js';
-import { outboxEvents } from '../src/platform/database/schema.js';
-import { desc, eq } from 'drizzle-orm';
+import { outboxEvents, rateLimitBuckets } from '../src/platform/database/schema.js';
+import { desc, eq, like } from 'drizzle-orm';
 
 describe('internal MMC authentication', () => {
   let app: NestNodeApplication;
@@ -16,6 +16,11 @@ describe('internal MMC authentication', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
     await app.init();
+    // The integration database is intentionally reusable between local runs.
+    // Remove only this suite's auth buckets so rate-limit assertions stay
+    // deterministic without weakening the production policy.
+    await app.get(DatabaseService).db.delete(rateLimitBuckets)
+      .where(like(rateLimitBuckets.bucketKey, 'auth:%'));
   });
 
   after(async () => app.close());

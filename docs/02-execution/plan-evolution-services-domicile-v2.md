@@ -1,6 +1,6 @@
 # Plan d'évolution V2 — Services techniques à domicile
 
-**Statut : P0, P1 et P2 cadrées et livrées côté backend ; intégration client et règles externes restantes sont explicitement suivies**
+**Statut : P0 à P3 cadrées et livrées côté backend ; intégration client et règles externes restantes sont explicitement suivies**
 
 **Date : 28 décembre 2026**
 **Périmètre : acquisition client, services techniques, interventions à domicile et opérations boutique**
@@ -69,10 +69,10 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | V2-09 | Dispatch | Disponibilité et affectation | EXISTANT | P2 | verrou et conflits testés |
 | V2-10 | Visite | Départ, arrivée, compte rendu, fin | EXISTANT | P2 | événements + compte rendu obligatoire |
 | V2-11 | Dossier | Demande, visite, diagnostic, devis liés | EXISTANT/PARTIEL | P1/P2 | demande liée à localisation, rendez-vous et visite |
-| V2-12 | États client | Traduction simple des états internes | PARTIEL | P2/P3 | états backend livrés, libellés client à finaliser |
-| V2-13 | Tarifs services | Tarif, déplacement, devis, snapshots | PARTIEL | P3 | calculs versionnés |
+| V2-12 | États client | Traduction simple des états internes | EXISTANT | P3 | `clientStatus` calculé par l'API + tests |
+| V2-13 | Tarifs services | Tarif, déplacement, devis, snapshots | EXISTANT/PARTIEL | P3 | snapshots et somme contrôlée ; politique tarifaire à valider |
 | V2-14 | Messagerie | Référence demande/rendez-vous/dossier/SAV | PARTIEL | P3 | contexte sécurisé |
-| V2-15 | Notifications | Événements domicile et rendez-vous | PARTIEL | P3 | outbox idempotente |
+| V2-15 | Notifications | Événements domicile et rendez-vous | EXISTANT/PARTIEL | P3 | outbox transactionnelle ; canaux externes séparés |
 | V2-16 | Console équipe | Qualification, calendrier, planning | PARTIEL | P4 | écrans API réelle |
 | V2-17 | Client UX | Cinq destinations maximum, CTA unique | À CONSTRUIRE | P5 | test mobile |
 | V2-18 | Accessibilité | Loading, vide, erreur, offline, session | PARTIEL | P5 | audit responsive |
@@ -130,11 +130,11 @@ conservatrice, accès limité au personnel concerné, pas de double réservation
 reprogrammation historisée, technicien assigné avant clôture, visite terminée
 avec compte rendu et horodatage.
 
-## P3 — Intégration dossiers, devis et notifications
+## P3 — Intégration dossiers, devis et notifications — livré côté backend
 
-Ajouter au dossier `serviceRequestId`, `serviceChannel`, `serviceLocationId`, `appointmentId`, `fieldAssignmentId` et un état client calculé par l'API.
+Ajouter au dossier `serviceRequestId`, `serviceChannel`, `serviceLocationId`, `appointmentId`, `fieldAssignmentId` et un état client calculé par l'API. Cette phase est livrée dans [P3 — dossiers, devis et notifications](P3-dossiers-devis-notifications.md).
 
-Versionner service, déplacement, devise, montant, expiration et décision client dans les devis. Ajouter les événements de demande, qualification, créneau, affectation, déplacement, arrivée, devis, fin et incident à l'outbox.
+Versionner service, déplacement, devise, montant, expiration et décision client dans les devis. Ajouter les événements de demande, qualification, créneau, affectation, déplacement, arrivée, devis, fin et incident à l'outbox. Les canaux WhatsApp et les politiques tarifaires externes ne sont pas prétendus finalisés.
 
 ## P4 — Console opérationnelle équipe
 

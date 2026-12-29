@@ -8,8 +8,11 @@ export interface QuoteLineItem {
 export interface QuoteView {
   id: string;
   serviceCaseId: string;
+  serviceRequestId: string | null;
+  serviceId: string | null;
   revision: number;
   currency: Currency;
+  travelFeeMinor: string;
   totalMinor: string;
   lineItems: QuoteLineItem[];
   terms: string;

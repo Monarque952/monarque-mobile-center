@@ -5,6 +5,7 @@ import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 import { AppModule } from '../src/app.module.js';
 import { AuthGuard } from '../src/modules/security/auth.guard.js';
 import { IdentityService } from '../src/modules/security/identity.service.js';
+import { OutboxWorker } from '../src/modules/outbox/outbox.worker.js';
 import type { Actor } from '../src/modules/security/security.types.js';
 
 describe('field operations, location and scheduling integration', () => {
@@ -81,12 +82,23 @@ describe('field operations, location and scheduling integration', () => {
     const confirmed = await app.inject({ method: 'POST', url: `/v1/staff/appointments/${appointmentId}/confirm`, body: {} });
     assert.equal(confirmed.statusCode, 201);
     assert.equal(confirmed.json().state, 'CONFIRMED');
+    currentActor = client;
+    const scheduledRequest = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}` });
+    assert.equal(scheduledRequest.statusCode, 200);
+    assert.equal(scheduledRequest.json().state, 'SCHEDULED');
+    assert.equal(scheduledRequest.json().appointmentId, appointmentId);
+    assert.equal(scheduledRequest.json().clientStatus.code, 'SCHEDULED');
 
+    currentActor = coordinator;
     const availability = await app.inject({ method: 'POST', url: '/v1/staff/technician-availability', body: { technicianAccountId: technician.id, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() } });
     assert.equal(availability.statusCode, 201);
     const assignment = await app.inject({ method: 'POST', url: '/v1/staff/field-assignments', body: { serviceRequestId: requestId, appointmentId, technicianAccountId: technician.id } });
     assert.equal(assignment.statusCode, 201);
     assignmentId = assignment.json().id;
+    currentActor = client;
+    const assignedRequest = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}` });
+    assert.equal(assignedRequest.statusCode, 200);
+    assert.equal(assignedRequest.json().fieldAssignmentId, assignmentId);
 
     currentActor = client;
     const clientDenied = await app.inject({ method: 'GET', url: `/v1/staff/field-assignments/${assignmentId}` });
@@ -113,5 +125,11 @@ describe('field operations, location and scheduling integration', () => {
     const requestAfter = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}` });
     assert.equal(requestAfter.statusCode, 200);
     assert.equal(requestAfter.json().state, 'COMPLETED');
+    assert.equal(requestAfter.json().clientStatus.code, 'COMPLETED');
+    await app.get(OutboxWorker).processOnce(100);
+    const notifications = await app.inject({ method: 'GET', url: '/v1/notifications' });
+    assert.equal(notifications.statusCode, 200);
+    assert.ok(notifications.json().some((notification: { templateKey: string }) => notification.templateKey === 'appointment_confirmed'));
+    assert.ok(notifications.json().some((notification: { templateKey: string }) => notification.templateKey === 'field_visit_completed'));
   });
 });
