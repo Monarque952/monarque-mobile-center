@@ -16,6 +16,7 @@ import type {
   ThreadMessage,
   UserRole,
   WarrantyClaim,
+  WarrantyResolution,
 } from '@/lib/types/openapi-v1';
 
 type Raw = Record<string, unknown>;
@@ -305,7 +306,13 @@ export function normalizeConversation(raw: unknown): PrivateThread {
 
 export function normalizeWarranty(raw: unknown): WarrantyClaim {
   const source = raw as Raw;
-  const status = text(source.status);
+  const status = text(source.status) as WarrantyClaim['backendStatus'];
+  const displayStatus: WarrantyClaim['status'] =
+    status === 'APPROVED' ? 'APPROVED' :
+    status === 'RESOLUTION_OFFERED' || status === 'EXECUTING' ? 'IN_RESOLUTION' :
+    status === 'RESOLVED' || status === 'CLOSED' ? 'RESOLVED' :
+    status === 'CONTESTED' ? 'REJECTED' :
+    status === 'TRIAGE' || status === 'EVIDENCE_REQUIRED' || status === 'IN_REVIEW' ? 'UNDER_REVIEW' : 'SUBMITTED';
   return {
     id: text(source.id),
     reference: text(source.id),
@@ -314,15 +321,32 @@ export function normalizeWarranty(raw: unknown): WarrantyClaim {
     deviceLabel: '',
     clientId: text(source.clientAccountId),
     clientName: '',
-    status: status === 'APPROVED' ? 'APPROVED' : status === 'IN_RESOLUTION' ? 'IN_RESOLUTION' :
-      status === 'RESOLVED' ? 'RESOLVED' : status === 'REJECTED' ? 'REJECTED' :
-      status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'SUBMITTED',
+    status: displayStatus,
+    backendStatus: status,
+    revision: number(source.revision, 1),
+    eligibilityStatus: text(source.eligibilityStatus),
     eligible: text(source.eligibilityStatus) === 'ELIGIBLE',
     eligibilityWindowEnd: '',
     reason: text(source.description),
     evidences: [],
     createdAt: date(source.createdAt),
     updatedAt: date(source.updatedAt),
+  };
+}
+
+export function normalizeWarrantyResolution(raw: unknown): WarrantyResolution {
+  const source = raw as Raw;
+  return {
+    id: text(source.id),
+    warrantyCaseId: text(source.warrantyCaseId),
+    revision: number(source.revision, 1),
+    resolutionType: text(source.resolutionType, 'REPAIR') as WarrantyResolution['resolutionType'],
+    description: text(source.description),
+    status: text(source.status, 'OFFERED') as WarrantyResolution['status'],
+    createdBy: text(source.createdBy),
+    decidedBy: text(source.decidedBy) || null,
+    createdAt: date(source.createdAt),
+    decidedAt: text(source.decidedAt) || null,
   };
 }
 

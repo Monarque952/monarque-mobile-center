@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Paperclip, Plus, ShieldCheck, X } from 'lucide-react';
 import { dossiersApi, warrantiesApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
-import type { DossierRecord, WarrantyClaim } from '@/lib/types/openapi-v1';
+import { ApiClientError, type DossierRecord, type WarrantyClaim, type WarrantyResolution } from '@/lib/types/openapi-v1';
 import { SCAN_STATUS_META, WARRANTY_STATUS_META, formatBytes } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
 import { AppShell } from '@/components/shell/app-shell';
@@ -25,18 +25,20 @@ import {
 } from '@/components/ui/state-views';
 
 export default function WarrantyPage() {
-  const { scenarioTick, announce, liveApi } = useApp();
+  const { scenarioTick, announce } = useApp();
   const [claims, setClaims] = useState<WarrantyClaim[]>([]);
   const [dossiers, setDossiers] = useState<DossierRecord[]>([]);
+  const [resolutions, setResolutions] = useState<Record<string, WarrantyResolution[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [dossierId, setDossierId] = useState('');
   const [reason, setReason] = useState('');
-  const [evidenceFileName, setEvidenceFileName] = useState('');
+  const [evidenceRef, setEvidenceRef] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [decisionBusy, setDecisionBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,6 +50,8 @@ export default function WarrantyPage() {
       ]);
       setClaims(claimList);
       setDossiers(dossierList);
+      const resolutionEntries = await Promise.all(claimList.map(async (claim) => [claim.id, await warrantiesApi.listResolutions(claim.id)] as const));
+      setResolutions(Object.fromEntries(resolutionEntries));
       if (dossierList.length > 0 && !dossierId) {
         setDossierId(dossierList[0].id);
       }
@@ -81,12 +85,12 @@ export default function WarrantyPage() {
       const created = await warrantiesApi.create({
         dossierId,
         reason,
-        evidenceFileName: evidenceFileName.trim() || undefined,
+        evidenceRef: evidenceRef.trim() || undefined,
       });
       setClaims((prev) => [created, ...prev]);
       setFormOpen(false);
       setReason('');
-      setEvidenceFileName('');
+      setEvidenceRef('');
       announce({
         tone: 'success',
         title: 'Demande SAV transmise',
@@ -96,6 +100,24 @@ export default function WarrantyPage() {
       setFormError(err instanceof Error ? err.message : 'Erreur serveur.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const decideResolution = async (claim: WarrantyClaim, resolution: WarrantyResolution, decision: 'ACCEPT' | 'DECLINE') => {
+    setDecisionBusy(resolution.id);
+    try {
+      await warrantiesApi.decideResolution(claim.id, resolution.id, decision);
+      announce({ tone: 'success', title: decision === 'ACCEPT' ? 'Résolution acceptée' : 'Résolution refusée', description: 'La décision a été transmise à l’équipe MMC.' });
+      await load();
+    } catch (err) {
+      if (err instanceof ApiClientError && (err.status === 409 || err.code === 'REVISION_CONFLICT')) {
+        announce({ tone: 'info', title: 'Résolution modifiée', description: 'La résolution n’est plus à jour. Le dossier a été rechargé.' });
+        await load();
+      } else {
+        announce({ tone: 'error', title: 'Décision impossible', description: err instanceof Error ? err.message : 'Erreur serveur.' });
+      }
+    } finally {
+      setDecisionBusy(null);
     }
   };
 
@@ -172,6 +194,20 @@ export default function WarrantyPage() {
                     title="Motif explicite de refus"
                     message={claim.refusalReason}
                   />
+                ) : null}
+
+                {(resolutions[claim.id] ?? []).length > 0 ? (
+                  <div className="rounded-2xl border border-[#E8DEF2] bg-[#FBF8FE] p-4 space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#6D00D9]">Résolutions proposées</p>
+                    {(resolutions[claim.id] ?? []).map((resolution, index) => {
+                      const latestOffered = index === 0 && resolution.status === 'OFFERED' && claim.backendStatus === 'RESOLUTION_OFFERED';
+                      return <div key={resolution.id} className="rounded-xl bg-white border border-[#E8DEF2] p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-[#25005B]">{resolution.resolutionType.replaceAll('_', ' ')}</p><StatusLabel label={resolution.status === 'OFFERED' ? 'À votre décision' : resolution.status} tone={resolution.status === 'OFFERED' ? 'warning' : resolution.status === 'ACCEPTED' ? 'success' : 'neutral'} /></div>
+                        <p className="mt-2 text-sm text-[#5C5170]">{resolution.description}</p>
+                        {latestOffered ? <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="danger" loading={decisionBusy === resolution.id} onClick={() => void decideResolution(claim, resolution, 'DECLINE')}>Refuser la résolution</Button><Button size="sm" variant="primary" loading={decisionBusy === resolution.id} onClick={() => void decideResolution(claim, resolution, 'ACCEPT')}>Accepter la résolution</Button></div> : null}
+                      </div>;
+                    })}
+                  </div>
                 ) : null}
 
                 {claim.evidences.length > 0 ? (
@@ -255,17 +291,11 @@ export default function WarrantyPage() {
                   placeholder="Décrivez précisément le défaut constaté après intervention..."
                 />
               </div>
-              {!liveApi ? (
-                <div>
-                  <FieldLabel htmlFor="war-file">Nom de la preuve (démo uniquement)</FieldLabel>
-                  <TextInput
-                    id="war-file"
-                    value={evidenceFileName}
-                    onChange={(e) => setEvidenceFileName(e.target.value)}
-                    placeholder="ex. photo-ecran-apres-reparation.jpg"
-                  />
-                </div>
-              ) : null}
+              <div>
+                <FieldLabel htmlFor="war-evidence">Référence de preuve (facultatif)</FieldLabel>
+                <TextInput id="war-evidence" value={evidenceRef} onChange={(e) => setEvidenceRef(e.target.value)} placeholder="Référence communiquée par l’équipe MMC" />
+                <p className="mt-1 text-xs text-[#7A6E8F]">Aucun faux téléversement n’est créé ici. Les médias restent soumis au stockage et au scan sécurisés de la messagerie.</p>
+              </div>
               <div className="flex justify-end gap-2.5 pt-2">
                 <Button variant="outline" onClick={() => setFormOpen(false)}>
                   Annuler

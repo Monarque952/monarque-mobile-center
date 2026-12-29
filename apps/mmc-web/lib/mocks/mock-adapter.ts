@@ -727,12 +727,12 @@ export const mockHandlers = {
       eligible: dossier.status === 'DELIVERED',
       eligibilityWindowEnd: '2027-03-01T23:59:59Z',
       reason: payload.reason.trim(),
-      evidences: payload.evidenceFileName
+      evidences: payload.evidenceRef
         ? [
             {
               id: `evi-w-${Date.now().toString(36)}`,
               dossierId: dossier.id,
-              fileName: payload.evidenceFileName,
+              fileName: payload.evidenceRef,
               mimeType: 'image/jpeg',
               sizeBytes: 312000,
               scanStatus: 'QUARANTINED',

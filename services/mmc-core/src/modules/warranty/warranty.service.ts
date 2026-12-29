@@ -44,7 +44,7 @@ export class WarrantyService {
     @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
-  async create(actor: Actor, input: { serviceCaseId?: string; externalOrderId?: string; title: string; description: string }): Promise<WarrantyCaseView> {
+  async create(actor: Actor, input: { serviceCaseId?: string; externalOrderId?: string; title: string; description: string; evidenceRef?: string }): Promise<WarrantyCaseView> {
     this.authorization.requireClient(actor);
     const hasServiceCase = Boolean(input.serviceCaseId);
     const hasExternalOrder = Boolean(input.externalOrderId);
@@ -57,7 +57,7 @@ export class WarrantyService {
     const id = randomUUID();
     await this.database.db.transaction(async (transaction) => {
       await transaction.insert(warrantyCases).values({ id, clientAccountId: actor.id, serviceCaseId: input.serviceCaseId, externalOrderId: input.externalOrderId, title: input.title, description: input.description, status: 'OPENED', eligibilityStatus: 'UNASSESSED' });
-      await transaction.insert(warrantyStateEvents).values({ id: randomUUID(), warrantyCaseId: id, fromState: null, toState: 'OPENED', actorAccountId: actor.id });
+      await transaction.insert(warrantyStateEvents).values({ id: randomUUID(), warrantyCaseId: id, fromState: null, toState: 'OPENED', actorAccountId: actor.id, evidenceRef: input.evidenceRef?.trim() });
       await this.outbox.enqueueInTransaction(transaction, { eventType: 'WARRANTY_CASE_OPENED', aggregateType: 'warranty_case', aggregateId: id, aggregateVersion: 1, payload: { recipientAccountId: actor.id, templateKey: 'warranty_case_opened', objectReference: id, metadata: { origin: input.serviceCaseId ? 'SERVICE_CASE' : 'EXTERNAL_ORDER' } } });
     });
     await this.audit.record({ actorAccountId: actor.id, action: 'WARRANTY_CASE_OPENED', subjectType: 'warranty_case', subjectId: id, outcome: 'SUCCESS' });

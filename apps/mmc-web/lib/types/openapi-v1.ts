@@ -490,6 +490,40 @@ export type WarrantyStatus =
   | 'RESOLVED'
   | 'REJECTED';
 
+export type WarrantyBackendStatus =
+  | 'OPENED'
+  | 'TRIAGE'
+  | 'EVIDENCE_REQUIRED'
+  | 'IN_REVIEW'
+  | 'RESOLUTION_OFFERED'
+  | 'APPROVED'
+  | 'EXECUTING'
+  | 'RESOLVED'
+  | 'CLOSED'
+  | 'CONTESTED';
+
+export type WarrantyResolutionType =
+  | 'REPAIR'
+  | 'REPLACEMENT'
+  | 'RETURN'
+  | 'COMMERCIAL_ADJUSTMENT_REVIEW'
+  | 'REFUND_REVIEW';
+
+export type WarrantyResolutionStatus = 'OFFERED' | 'ACCEPTED' | 'DECLINED' | 'SUPERSEDED';
+
+export interface WarrantyResolution {
+  id: string;
+  warrantyCaseId: string;
+  revision: number;
+  resolutionType: WarrantyResolutionType;
+  description: string;
+  status: WarrantyResolutionStatus;
+  createdBy: string;
+  decidedBy?: string | null;
+  createdAt: string;
+  decidedAt?: string | null;
+}
+
 export interface WarrantyClaim {
   id: string;
   reference: string;
@@ -499,6 +533,9 @@ export interface WarrantyClaim {
   clientId: string;
   clientName: string;
   status: WarrantyStatus;
+  backendStatus?: WarrantyBackendStatus;
+  revision?: number;
+  eligibilityStatus?: string;
   eligible: boolean;
   eligibilityWindowEnd: string;
   reason: string;
@@ -512,7 +549,7 @@ export interface WarrantyClaim {
 export interface CreateWarrantyPayload {
   dossierId: string;
   reason: string;
-  evidenceFileName?: string;
+  evidenceRef?: string;
 }
 
 export interface OutboxRecord {
@@ -721,6 +758,7 @@ export const OPENAPI_V1_ENDPOINTS = {
   warrantyResolutionAccept: (caseId: string, resolutionId: string) => `/v1/warranty-cases/${caseId}/resolutions/${resolutionId}/accept`,
   warrantyResolutionDecline: (caseId: string, resolutionId: string) => `/v1/warranty-cases/${caseId}/resolutions/${resolutionId}/decline`,
   staffWarrantyResolutions: (id: string) => `/v1/staff/warranty-cases/${id}/resolutions`,
+  staffWarrantyTransition: (id: string) => `/v1/staff/warranty-cases/${id}/transitions`,
   staffAccounts: '/v1/staff/accounts',
   staffAccount: (id: string) => `/v1/staff/accounts/${id}`,
   staffAttachments: (id: string) => `/v1/staff/attachments/${id}`,

@@ -13,6 +13,7 @@ import {
   normalizeSession,
   normalizeTechnician,
   normalizeWarranty,
+  normalizeWarrantyResolution,
 } from './normalizers';
 import {
   OPENAPI_V1_ENDPOINTS,
@@ -52,6 +53,7 @@ import {
   type ThreadMessage,
   type UserRole,
   type WarrantyClaim,
+  type WarrantyResolution,
 } from '@/lib/types/openapi-v1';
 
 /**
@@ -444,8 +446,30 @@ export const warrantiesApi = {
     if (shouldUseMocks()) return mockHandlers.createWarranty(payload);
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.warranties, {
       method: 'POST',
-      body: { serviceCaseId: payload.dossierId, title: 'Demande de garantie', description: payload.reason },
+      body: { serviceCaseId: payload.dossierId, title: 'Demande de garantie', description: payload.reason, evidenceRef: payload.evidenceRef },
     }).then(normalizeWarranty);
+  },
+  listResolutions(id: string): Promise<WarrantyResolution[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.warrantyResolutions(id)).then((items) => items.map(normalizeWarrantyResolution));
+  },
+  decideResolution(id: string, resolutionId: string, decision: 'ACCEPT' | 'DECLINE'): Promise<WarrantyClaim> {
+    if (shouldUseMocks()) return mockHandlers.resolveWarranty(id, decision === 'ACCEPT' ? 'APPROVED' : 'REJECTED', decision === 'ACCEPT' ? 'Résolution acceptée par le client.' : 'Résolution refusée par le client.');
+    const endpoint = decision === 'ACCEPT'
+      ? OPENAPI_V1_ENDPOINTS.warrantyResolutionAccept(id, resolutionId)
+      : OPENAPI_V1_ENDPOINTS.warrantyResolutionDecline(id, resolutionId);
+    return httpRequest(endpoint, { method: 'POST' }).then(() => httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.warrantyById(id))).then(normalizeWarranty);
+  },
+  transition(id: string, toState: string, payload: { reason?: string; evidenceRef?: string } = {}): Promise<WarrantyClaim> {
+    if (shouldUseMocks()) return mockHandlers.resolveWarranty(id, 'APPROVED', payload.reason ?? 'Dossier SAV mis à jour.');
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.staffWarrantyTransition(id), {
+      method: 'POST',
+      body: { toState, ...payload },
+    }).then(normalizeWarranty);
+  },
+  createResolution(id: string, payload: { resolutionType: WarrantyResolution['resolutionType']; description: string }): Promise<WarrantyResolution> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-resolution-${Date.now()}`, warrantyCaseId: id, revision: 1, resolutionType: payload.resolutionType, description: payload.description, status: 'OFFERED', createdBy: 'demo-staff', createdAt: new Date().toISOString() });
+    return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.staffWarrantyResolutions(id), { method: 'POST', body: payload }).then(normalizeWarrantyResolution);
   },
   resolve(
     id: string,
