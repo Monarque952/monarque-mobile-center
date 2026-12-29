@@ -130,6 +130,8 @@ jobs:
         run: pnpm frontend:f7:check
       - name: Validate frontend F8 accessibility responsive robustness
         run: pnpm frontend:f8:check
+      - name: Validate frontend F9 qualification report and release decision
+        run: pnpm frontend:f9:check
 
       - name: Lint frontend
         run: pnpm frontend:lint

@@ -77,5 +77,5 @@ foreach ($route in @('/', '/login', '/verify-email', '/reset-password', '/device
   Assert-WebRoute $route
 }
 
-Assert-Status (Invoke-Api 'DELETE' '/v1/me/account') 200 'close synthetic account'
+Assert-Status (Invoke-Api 'DELETE' '/v1/me/account' @{ confirmation = 'CLOTURER' }) 200 'close synthetic account'
 Write-Output 'Full-stack smoke passed without exposing credentials or sending a real notification.'

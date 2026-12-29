@@ -55,8 +55,10 @@ export class SecurityController {
   }
 
   @Delete('me/account')
-  async closeAccount(@CurrentActor() actor: Actor, @Body() body: CloseAccountDto) {
-    if (body.confirmation.trim().toUpperCase() !== 'CLOTURER') throw new BadRequestException('Account closure confirmation is required');
+  async closeAccount(@CurrentActor() actor: Actor, @Body() body?: CloseAccountDto) {
+    if (!body?.confirmation?.trim() || body.confirmation.trim().toUpperCase() !== 'CLOTURER') {
+      throw new BadRequestException('Account closure confirmation is required');
+    }
     const closed = await this.identity.closeAccount(actor.id);
     return { ...closed, historicalDataRetained: true };
   }
