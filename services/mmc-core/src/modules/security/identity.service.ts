@@ -4,9 +4,11 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../../platform/database/database.service.js';
 import {
   accountDelegations,
+  accountNotificationPreferences,
   accountKind,
   accountRoles,
   accountStatus,
+  authSessions,
   identityAccounts,
   identitySubjects,
   roles,
@@ -96,9 +98,9 @@ export class IdentityService {
     return row ? { ...row, status: this.assertValue(accountStatus, row.status, 'account status') } : null;
   }
 
-  async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string; email: string | null; phone: string | null } | null> {
+  async getAccount(accountId: string): Promise<{ id: string; kind: AccountKind; status: AccountStatus; displayName: string; email: string | null; phone: string | null; city: string | null; address: string | null; createdAt: Date } | null> {
     const rows = await this.database.db
-      .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone })
+      .select({ id: identityAccounts.id, kind: identityAccounts.kind, status: identityAccounts.status, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone, city: identityAccounts.city, address: identityAccounts.address, createdAt: identityAccounts.createdAt })
       .from(identityAccounts)
       .where(eq(identityAccounts.id, accountId))
       .limit(1);
@@ -122,8 +124,8 @@ export class IdentityService {
     }));
   }
 
-  async updateAccount(accountId: string, input: { displayName?: string; email?: string; phone?: string }) {
-    if (!input.displayName && !input.email && !input.phone) throw new BadRequestException('At least one profile field is required');
+  async updateAccount(accountId: string, input: { displayName?: string; email?: string; phone?: string; city?: string; address?: string }) {
+    if (!input.displayName && !input.email && !input.phone && !input.city && !input.address) throw new BadRequestException('At least one profile field is required');
     const result = await this.database.db.update(identityAccounts).set({ ...input, updatedAt: new Date() }).where(eq(identityAccounts.id, accountId)).returning({ id: identityAccounts.id, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone });
     if (result.length === 0) throw new NotFoundException('Account not found');
     return result[0];
@@ -138,6 +140,30 @@ export class IdentityService {
     const closed = result.at(0);
     if (!closed) throw new NotFoundException('Account not found');
     return { id: closed.id, status: this.assertValue(accountStatus, closed.status, 'account status') };
+  }
+
+  async getNotificationPreferences(accountId: string) {
+    const rows = await this.database.db.select().from(accountNotificationPreferences).where(eq(accountNotificationPreferences.accountId, accountId)).limit(1);
+    if (rows[0]) return rows[0];
+    const created = await this.database.db.insert(accountNotificationPreferences).values({ accountId }).returning();
+    return created[0];
+  }
+
+  async updateNotificationPreferences(accountId: string, input: { inAppEnabled?: boolean; emailEnabled?: boolean; whatsappEnabled?: boolean }) {
+    await this.getNotificationPreferences(accountId);
+    const updated = await this.database.db.update(accountNotificationPreferences).set({ ...input, updatedAt: new Date() }).where(eq(accountNotificationPreferences.accountId, accountId)).returning();
+    return updated[0];
+  }
+
+  async listSessions(accountId: string) {
+    return this.database.db.select({ id: authSessions.id, createdAt: authSessions.createdAt, lastSeenAt: authSessions.lastSeenAt, expiresAt: authSessions.expiresAt, revokedAt: authSessions.revokedAt })
+      .from(authSessions).where(and(eq(authSessions.accountId, accountId), isNull(authSessions.revokedAt), gt(authSessions.expiresAt, new Date()))).orderBy(authSessions.lastSeenAt);
+  }
+
+  async revokeSession(accountId: string, sessionId: string) {
+    const result = await this.database.db.update(authSessions).set({ revokedAt: new Date() }).where(and(eq(authSessions.id, sessionId), eq(authSessions.accountId, accountId), isNull(authSessions.revokedAt)));
+    if (result.rowCount !== 1) throw new NotFoundException('Session not found');
+    return { id: sessionId, revoked: true };
   }
 
   async createIdentityLink(input: IdentityLinkInput): Promise<{ id: string }> {

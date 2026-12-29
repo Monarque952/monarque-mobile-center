@@ -14,6 +14,7 @@ import {
   normalizeTechnician,
   normalizeWarranty,
   normalizeWarrantyResolution,
+  normalizeActiveSession,
 } from './normalizers';
 import {
   OPENAPI_V1_ENDPOINTS,
@@ -54,6 +55,9 @@ import {
   type UserRole,
   type WarrantyClaim,
   type WarrantyResolution,
+  type ActiveSession,
+  type NotificationPreferences,
+  type StaffAccountRecord,
 } from '@/lib/types/openapi-v1';
 
 /**
@@ -68,8 +72,9 @@ export const authApi = {
     if (shouldUseMocks()) return mockHandlers.getSession();
     return Promise.all([
       httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.authSession),
+      httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.profile),
       httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.permissions),
-    ]).then(([me, permissions]) => normalizeSession(me, undefined, permissions));
+    ]).then(([me, profile, permissions]) => normalizeSession(me, profile, permissions));
   },
   login(email: string, password: string, demoRole?: UserRole): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.login(email, demoRole);
@@ -118,11 +123,27 @@ export const authApi = {
 };
 
 export const profileApi = {
+  getPreferences(): Promise<NotificationPreferences> {
+    if (shouldUseMocks()) return mockHandlers.getNotificationPreferences();
+    return httpRequest<NotificationPreferences>(OPENAPI_V1_ENDPOINTS.preferences);
+  },
+  updatePreferences(payload: Partial<Omit<NotificationPreferences, 'accountId' | 'updatedAt'>>): Promise<NotificationPreferences> {
+    if (shouldUseMocks()) return mockHandlers.updateNotificationPreferences(payload);
+    return httpRequest<NotificationPreferences>(OPENAPI_V1_ENDPOINTS.preferences, { method: 'PATCH', body: payload });
+  },
+  listSessions(): Promise<ActiveSession[]> {
+    if (shouldUseMocks()) return mockHandlers.listSessions();
+    return httpRequest<unknown[]>(OPENAPI_V1_ENDPOINTS.sessions).then((items) => items.map(normalizeActiveSession));
+  },
+  revokeSession(id: string): Promise<{ id: string; revoked: true }> {
+    if (shouldUseMocks()) return mockHandlers.revokeSession(id);
+    return httpRequest<{ id: string; revoked: true }>(OPENAPI_V1_ENDPOINTS.sessionById(id), { method: 'DELETE' });
+  },
   update(payload: ProfileUpdatePayload): Promise<SessionUser> {
     if (shouldUseMocks()) return mockHandlers.updateProfile(payload);
     return httpRequest<unknown>(OPENAPI_V1_ENDPOINTS.profile, {
       method: 'PATCH',
-      body: { displayName: payload.fullName, phone: payload.phone },
+      body: { displayName: payload.fullName, phone: payload.phone, city: payload.city, address: payload.address },
     }).then(() => authApi.getSession());
   },
   closeAccount(confirmationText: string): Promise<{ closed: true }> {
@@ -130,6 +151,7 @@ export const profileApi = {
     void confirmationText;
     return httpRequest<{ id: string; status: string }>(OPENAPI_V1_ENDPOINTS.account, {
       method: 'DELETE',
+      body: { confirmation: confirmationText },
     }).then(() => ({ closed: true as const }));
   },
 };
@@ -492,6 +514,14 @@ export const warrantiesApi = {
 };
 
 export const adminApi = {
+  listAccounts(): Promise<StaffAccountRecord[]> {
+    if (shouldUseMocks()) return adminApi.listClients().then((clients) => clients.map((client) => ({ id: client.id, kind: 'CLIENT' as const, displayName: client.fullName, email: client.email, phone: client.phone, status: client.accountStatus === 'active' ? 'ACTIVE' as const : client.accountStatus === 'suspended' ? 'SUSPENDED' as const : 'CLOSED' as const, roles: ['CLIENT'] })));
+    return httpRequest<StaffAccountRecord[]>(OPENAPI_V1_ENDPOINTS.staffAccounts);
+  },
+  suspendAccount(id: string): Promise<{ id: string; status: 'SUSPENDED' }> {
+    if (shouldUseMocks()) return Promise.resolve({ id, status: 'SUSPENDED' as const });
+    return httpRequest<{ id: string; status: 'SUSPENDED' }>(OPENAPI_V1_ENDPOINTS.staffAccountSuspend(id), { method: 'POST' });
+  },
   getOverview(): Promise<{
     metrics: OperationalMetrics;
     recentDossiers: DossierRecord[];

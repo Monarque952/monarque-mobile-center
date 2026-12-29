@@ -1,5 +1,6 @@
 import {
   ApiClientError,
+  type ActiveSession,
   type CreateDossierPayload,
   type CreateWarrantyPayload,
   type DemoScenario,
@@ -8,6 +9,7 @@ import {
   type DossierRecord,
   type MessageAttachment,
   type NotificationItem,
+  type NotificationPreferences,
   type OutboxRecord,
   type PrivateThread,
   type ProfileUpdatePayload,
@@ -51,6 +53,8 @@ interface MockContextState {
   warranties: WarrantyClaim[];
   attachments: MessageAttachment[];
   outbox: OutboxRecord[];
+  notificationPreferences: NotificationPreferences;
+  sessions: ActiveSession[];
 }
 
 function clone<T>(value: T): T {
@@ -69,6 +73,8 @@ const state: MockContextState = {
   warranties: clone(INITIAL_WARRANTIES),
   attachments: clone(MOCK_ATTACHMENTS),
   outbox: clone(MOCK_OUTBOX),
+  notificationPreferences: { accountId: 'usr-cli-001', inAppEnabled: true, emailEnabled: true, whatsappEnabled: false, updatedAt: '2026-12-28T10:00:00Z' },
+  sessions: [{ id: 'mock-session-current', createdAt: '2026-12-28T08:00:00Z', lastSeenAt: '2026-12-28T10:00:00Z', expiresAt: '2026-12-28T20:00:00Z', revokedAt: null }],
 };
 
 export function setMockRuntime(scenario: DemoScenario, role: UserRole): void {
@@ -86,6 +92,8 @@ export function resetMockDatabase(): void {
   state.warranties = clone(INITIAL_WARRANTIES);
   state.attachments = clone(MOCK_ATTACHMENTS);
   state.outbox = clone(MOCK_OUTBOX);
+  state.notificationPreferences = { accountId: 'usr-cli-001', inAppEnabled: true, emailEnabled: true, whatsappEnabled: false, updatedAt: '2026-12-28T10:00:00Z' };
+  state.sessions = [{ id: 'mock-session-current', createdAt: '2026-12-28T08:00:00Z', lastSeenAt: '2026-12-28T10:00:00Z', expiresAt: '2026-12-28T20:00:00Z', revokedAt: null }];
 }
 
 function wait(ms: number): Promise<void> {
@@ -242,6 +250,30 @@ export const mockHandlers = {
     };
     state.userOverrides[state.role] = updated;
     return clone(updated);
+  },
+
+  async getNotificationPreferences(): Promise<NotificationPreferences> {
+    await gate({ skipEmpty: true });
+    return clone(state.notificationPreferences);
+  },
+
+  async updateNotificationPreferences(payload: Partial<Omit<NotificationPreferences, 'accountId' | 'updatedAt'>>): Promise<NotificationPreferences> {
+    await gate({ skipEmpty: true });
+    state.notificationPreferences = { ...state.notificationPreferences, ...payload, updatedAt: new Date().toISOString() };
+    return clone(state.notificationPreferences);
+  },
+
+  async listSessions(): Promise<ActiveSession[]> {
+    await gate({ skipEmpty: true });
+    return clone(state.sessions.filter((session) => !session.revokedAt));
+  },
+
+  async revokeSession(id: string): Promise<{ id: string; revoked: true }> {
+    await gate({ skipEmpty: true });
+    const session = state.sessions.find((item) => item.id === id && !item.revokedAt);
+    if (!session) throw new ApiClientError({ status: 404, code: 'NOT_FOUND', message: 'Session introuvable.' });
+    session.revokedAt = new Date().toISOString();
+    return { id, revoked: true };
   },
 
   async closeAccount(): Promise<{ closed: true }> {

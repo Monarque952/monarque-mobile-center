@@ -16,6 +16,8 @@ export const identityAccounts = mmcSchema.table('identity_accounts', {
   displayName: text('display_name').notNull(),
   email: text('email'),
   phone: text('phone'),
+  city: text('city'),
+  address: text('address'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
@@ -52,6 +54,14 @@ export const accountDelegations = mmcSchema.table('account_delegations', {
   expiresAt: timestamp('expires_at', { withTimezone: true }),
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const accountNotificationPreferences = mmcSchema.table('account_notification_preferences', {
+  accountId: text('account_id').primaryKey().references(() => identityAccounts.id),
+  inAppEnabled: boolean('in_app_enabled').notNull().default(true),
+  emailEnabled: boolean('email_enabled').notNull().default(true),
+  whatsappEnabled: boolean('whatsapp_enabled').notNull().default(false),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const identityCredentials = mmcSchema.table('identity_credentials', {
