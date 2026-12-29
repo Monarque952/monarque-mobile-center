@@ -115,6 +115,9 @@ jobs:
       - name: Validate frontend F1 design system
         run: pnpm frontend:f1:check
 
+      - name: Validate frontend F2 home service
+        run: pnpm frontend:f2:check
+
       - name: Lint frontend
         run: pnpm frontend:lint
 

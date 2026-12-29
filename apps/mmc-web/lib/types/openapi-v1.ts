@@ -180,8 +180,58 @@ export interface ServiceRequestRecord {
   referralCode?: string | null;
   state: string;
   revision: number;
+  serviceLocationId?: string | null;
+  appointmentId?: string | null;
   service?: { id: string; code: string; name: string; active: boolean } | null;
   clientStatus: { code: string; label: string; nextAction: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ServiceLocationSource = 'DEVICE_GPS' | 'MAP_PIN' | 'MANUAL';
+export type ServiceLocationCoverage = 'COVERED' | 'NEEDS_CONFIRMATION' | 'OUT_OF_ZONE';
+
+export interface ServiceLocationRecord {
+  id: string;
+  customerAccountId: string;
+  zoneId?: string | null;
+  label: string;
+  addressLine: string;
+  city: string;
+  landmark?: string | null;
+  latitude: number;
+  longitude: number;
+  accuracyMeters: number;
+  source: ServiceLocationSource;
+  capturedAt: string;
+  consentVersion: string;
+  coverageStatus: ServiceLocationCoverage;
+}
+
+export interface CreateServiceLocationPayload {
+  label: string;
+  addressLine: string;
+  city: string;
+  landmark?: string;
+  latitude: number;
+  longitude: number;
+  accuracyMeters: number;
+  source: ServiceLocationSource;
+  capturedAt: string;
+  consentVersion: string;
+  locationConfirmed: boolean;
+}
+
+export interface AppointmentRecord {
+  id: string;
+  serviceRequestId: string;
+  startsAt: string;
+  endsAt: string;
+  state: 'REQUESTED' | 'PROPOSED' | 'CONFIRMED' | 'RESCHEDULED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW';
+  requestedBy: string;
+  confirmedBy?: string | null;
+  reason?: string | null;
+  revision: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -561,6 +611,10 @@ export const OPENAPI_V1_ENDPOINTS = {
   publicServiceById: (id: string) => `/v1/public/services/${id}`,
   serviceRequests: '/v1/service-requests',
   serviceRequestById: (id: string) => `/v1/service-requests/${id}`,
+  serviceRequestLocation: (id: string) => `/v1/service-requests/${id}/location`,
+  serviceRequestAppointments: (id: string) => `/v1/service-requests/${id}/appointments`,
+  appointments: '/v1/appointments',
+  appointmentById: (id: string) => `/v1/appointments/${id}`,
   callbackRequests: '/v1/callback-requests',
   staffCallbackRequestStatus: (id: string) => `/v1/staff/callback-requests/${id}/status`,
   serviceCaseFeedback: (id: string) => `/v1/service-cases/${id}/feedback`,

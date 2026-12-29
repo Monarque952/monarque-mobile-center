@@ -24,6 +24,7 @@
     "frontend:contract:check": "node scripts/ci/validate-frontend-api.mjs",
     "frontend:f0:check": "node scripts/ci/validate-frontend-f0.mjs",
     "frontend:f1:check": "node scripts/ci/validate-frontend-f1.mjs",
+    "frontend:f2:check": "node scripts/ci/validate-frontend-f2.mjs",
     "ops:validate": "node scripts/ci/validate-ops-assets.mjs",
     "local:full-stack-smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/full-stack-smoke.ps1",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",

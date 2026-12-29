@@ -36,6 +36,9 @@ import {
   type QuoteRevision,
   type SessionUser,
   type ServiceCatalogItem,
+  type AppointmentRecord,
+  type CreateServiceLocationPayload,
+  type ServiceLocationRecord,
   type ServiceRequestChannel,
   type ServiceRequestRecord,
   type ServiceFeedbackRecord,
@@ -188,6 +191,29 @@ export const serviceRequestsApi = {
   create(payload: { serviceId: string; deviceId?: string; channel: ServiceRequestChannel; title: string; problemDescription: string; source?: 'DIRECT' | 'REFERRAL' | 'CAMPAIGN' | 'STAFF'; campaignCode?: string; referralCode?: string }): Promise<ServiceRequestRecord> {
     if (shouldUseMocks()) return Promise.resolve({ id: `demo-request-${Date.now()}`, customerAccountId: 'demo-client', serviceId: payload.serviceId, deviceId: payload.deviceId, channel: payload.channel, title: payload.title, problemDescription: payload.problemDescription, priority: 'NORMAL', source: payload.source ?? 'DIRECT', campaignCode: payload.campaignCode, referralCode: payload.referralCode, state: 'SUBMITTED', revision: 1, service: null, clientStatus: { code: 'RECEIVED', label: 'Demande reçue', nextAction: 'WAIT_FOR_MMC' }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
     return httpRequest<ServiceRequestRecord>(OPENAPI_V1_ENDPOINTS.serviceRequests, { method: 'POST', body: payload });
+  },
+  getLocation(requestId: string): Promise<ServiceLocationRecord> {
+    if (shouldUseMocks()) return Promise.reject(new Error('Aucun lieu domicile de démonstration pour cette demande.'));
+    return httpRequest<ServiceLocationRecord>(OPENAPI_V1_ENDPOINTS.serviceRequestLocation(requestId));
+  },
+  saveLocation(requestId: string, payload: CreateServiceLocationPayload): Promise<ServiceLocationRecord> {
+    return httpRequest<ServiceLocationRecord>(OPENAPI_V1_ENDPOINTS.serviceRequestLocation(requestId), { method: 'POST', body: payload });
+  },
+  archiveLocation(requestId: string): Promise<{ id: string; archived: true }> {
+    if (shouldUseMocks()) return Promise.resolve({ id: requestId, archived: true as const });
+    return httpRequest<{ id: string; archived: true }>(OPENAPI_V1_ENDPOINTS.serviceRequestLocation(requestId), { method: 'DELETE' });
+  },
+  requestAppointment(requestId: string, payload: { startsAt: string; endsAt: string }): Promise<AppointmentRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ id: `demo-appointment-${Date.now()}`, serviceRequestId: requestId, startsAt: payload.startsAt, endsAt: payload.endsAt, state: 'REQUESTED', requestedBy: 'demo-client', revision: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    return httpRequest<AppointmentRecord>(OPENAPI_V1_ENDPOINTS.serviceRequestAppointments(requestId), { method: 'POST', body: payload });
+  },
+  listAppointments(): Promise<AppointmentRecord[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<AppointmentRecord[]>(OPENAPI_V1_ENDPOINTS.appointments);
+  },
+  getAppointment(id: string): Promise<AppointmentRecord> {
+    if (shouldUseMocks()) return Promise.reject(new Error(`Rendez-vous ${id} introuvable dans la démonstration.`));
+    return httpRequest<AppointmentRecord>(OPENAPI_V1_ENDPOINTS.appointmentById(id));
   },
 };
 
