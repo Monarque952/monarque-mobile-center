@@ -1223,6 +1223,34 @@
         ]
       }
     },
+    "/v1/service-requests/{requestId}/progress": {
+      "get": {
+        "operationId": "FieldOperationsController_getClientProgress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
+    "/v1/service-requests/{requestId}/appointment-windows": {
+      "get": {
+        "operationId": "FieldOperationsController_listAppointmentWindows",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FieldOperations"
+        ]
+      }
+    },
     "/v1/service-requests/{requestId}/appointments": {
       "post": {
         "operationId": "FieldOperationsController_createAppointment",

@@ -236,6 +236,26 @@ export interface AppointmentRecord {
   updatedAt: string;
 }
 
+export interface ServiceProgressRecord {
+  serviceRequestId: string;
+  requestState: string;
+  appointment: AppointmentRecord | null;
+  assignment: {
+    id: string;
+    state: 'ASSIGNED' | 'EN_ROUTE' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+    assignedAt: string;
+    startedAt?: string | null;
+    arrivedAt?: string | null;
+    completedAt?: string | null;
+    completionReport?: string | null;
+  } | null;
+}
+
+export interface AppointmentWindow {
+  startsAt: string;
+  endsAt: string;
+}
+
 export type CallbackRequestChannel = 'PHONE' | 'EMAIL';
 export type CallbackRequestStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
@@ -613,6 +633,8 @@ export const OPENAPI_V1_ENDPOINTS = {
   serviceRequestById: (id: string) => `/v1/service-requests/${id}`,
   serviceRequestLocation: (id: string) => `/v1/service-requests/${id}/location`,
   serviceRequestAppointments: (id: string) => `/v1/service-requests/${id}/appointments`,
+  serviceRequestProgress: (id: string) => `/v1/service-requests/${id}/progress`,
+  serviceRequestAppointmentWindows: (id: string) => `/v1/service-requests/${id}/appointment-windows`,
   appointments: '/v1/appointments',
   appointmentById: (id: string) => `/v1/appointments/${id}`,
   callbackRequests: '/v1/callback-requests',

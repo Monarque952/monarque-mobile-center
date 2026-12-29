@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CheckCircle2, Crosshair, MapPin, ShieldCheck } from 'lucide-react';
 import { serviceRequestsApi } from '@/lib/api/client';
-import type { AppointmentRecord, ServiceLocationRecord, ServiceRequestRecord } from '@/lib/types/openapi-v1';
-import { Button, FieldLabel, StatusLabel, SurfaceCard, TextInput } from '@/components/ui/primitives';
+import type { AppointmentRecord, AppointmentWindow, ServiceLocationRecord, ServiceProgressRecord, ServiceRequestRecord } from '@/lib/types/openapi-v1';
+import { Button, FieldLabel, SelectInput, StatusLabel, SurfaceCard, TextInput } from '@/components/ui/primitives';
 
 type GeoState = 'idle' | 'capturing' | 'ready' | 'permission_denied' | 'unavailable' | 'timeout' | 'unsupported';
 const CONSENT_VERSION = 'location-v1';
@@ -27,9 +27,25 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
+function appointmentLabel(state: AppointmentRecord['state']) {
+  return ({ REQUESTED: 'Demandé', PROPOSED: 'Alternative proposée', CONFIRMED: 'Confirmé par MMC', RESCHEDULED: 'Replanifié par MMC', CANCELLED: 'Annulé', COMPLETED: 'Terminé', NO_SHOW: 'Non présenté' })[state];
+}
+
+function appointmentTone(state: AppointmentRecord['state']) {
+  if (state === 'CONFIRMED' || state === 'COMPLETED') return 'success' as const;
+  if (state === 'CANCELLED' || state === 'NO_SHOW') return 'danger' as const;
+  return state === 'PROPOSED' || state === 'RESCHEDULED' ? 'warning' as const : 'brand' as const;
+}
+
+function assignmentLabel(state: NonNullable<ServiceProgressRecord['assignment']>['state']) {
+  return ({ ASSIGNED: 'Technicien affecté', EN_ROUTE: 'Technicien en route', ARRIVED: 'Technicien arrivé', IN_PROGRESS: 'Intervention en cours', COMPLETED: 'Intervention terminée', CANCELLED: 'Mission annulée' })[state];
+}
+
 export function HomeServicePanel({ request }: { request: ServiceRequestRecord }) {
   const [location, setLocation] = useState<ServiceLocationRecord | null>(null);
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
+  const [progress, setProgress] = useState<ServiceProgressRecord | null>(null);
+  const [windows, setWindows] = useState<AppointmentWindow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [geoState, setGeoState] = useState<GeoState>('idle');
@@ -42,12 +58,16 @@ export function HomeServicePanel({ request }: { request: ServiceRequestRecord })
     setLoading(true);
     setError('');
     try {
-      const [savedLocation, allAppointments] = await Promise.all([
+      const [savedLocation, allAppointments, currentProgress] = await Promise.all([
         serviceRequestsApi.getLocation(request.id).catch(() => null),
         serviceRequestsApi.listAppointments(),
+        serviceRequestsApi.getProgress(request.id),
       ]);
+      const availableWindows = savedLocation?.coverageStatus === 'COVERED' ? await serviceRequestsApi.listAppointmentWindows(request.id) : [];
       setLocation(savedLocation);
       setAppointments(allAppointments.filter((item) => item.serviceRequestId === request.id));
+      setProgress(currentProgress);
+      setWindows(availableWindows);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Impossible de charger le suivi domicile.');
     } finally {
@@ -57,6 +77,7 @@ export function HomeServicePanel({ request }: { request: ServiceRequestRecord })
 
   useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
 
+  const latestAppointment = appointments.at(-1);
   const activeAppointment = useMemo(() => appointments.find((item) => !['CANCELLED', 'COMPLETED', 'NO_SHOW'].includes(item.state)), [appointments]);
   const captureLocation = () => {
     setError('');
@@ -113,7 +134,9 @@ export function HomeServicePanel({ request }: { request: ServiceRequestRecord })
     </SurfaceCard>
     <SurfaceCard>
       <div className="flex items-start gap-3"><div className="w-10 h-10 rounded-xl bg-[#F7ECFF] text-[#6D00D9] flex items-center justify-center shrink-0"><CalendarClock className="w-5 h-5" /></div><div><h2 className="font-bold text-[#25005B]">Demander un créneau</h2><p className="mt-1 text-sm text-[#5C5170]">Choisissez une plage de disponibilité. Elle devient effective après confirmation de l’équipe.</p></div></div>
-      {activeAppointment ? <div className="mt-5 rounded-xl border border-[#E8DEF2] bg-[#FBF9FE] p-4"><div className="flex items-center justify-between gap-3"><p className="font-semibold text-[#25005B]">{formatDate(activeAppointment.startsAt)} – {new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' }).format(new Date(activeAppointment.endsAt))}</p><StatusLabel label={activeAppointment.state === 'CONFIRMED' ? 'Confirmé' : 'En attente'} tone={activeAppointment.state === 'CONFIRMED' ? 'success' : 'brand'} /></div></div> : <div className="mt-5 grid gap-4 sm:grid-cols-2"><div><FieldLabel htmlFor="appointment-start" required>Début souhaité</FieldLabel><TextInput id="appointment-start" type="datetime-local" value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} /></div><div><FieldLabel htmlFor="appointment-end" required>Fin souhaitée</FieldLabel><TextInput id="appointment-end" type="datetime-local" value={form.endsAt} onChange={(event) => setForm((current) => ({ ...current, endsAt: event.target.value }))} /></div><Button className="sm:col-span-2" variant="primary" onClick={() => void requestAppointment()} loading={saving} disabled={!location || location.coverageStatus === 'OUT_OF_ZONE'} iconLeft={<CalendarClock className="w-4 h-4" />}>Demander ce créneau</Button></div>}
+      {latestAppointment ? <div className="mt-5 rounded-xl border border-[#E8DEF2] bg-[#FBF9FE] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold text-[#25005B]">{formatDate(latestAppointment.startsAt)} – {new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' }).format(new Date(latestAppointment.endsAt))}</p><p className="mt-1 text-xs text-[#5C5170]">La décision finale appartient à l’équipe MMC.</p></div><StatusLabel label={appointmentLabel(latestAppointment.state)} tone={appointmentTone(latestAppointment.state)} /></div><div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] text-[#7A6E8F]"><div className={latestAppointment.state !== 'CANCELLED' ? 'text-[#6D00D9] font-semibold' : ''}>Demande envoyée</div><div className={['CONFIRMED', 'RESCHEDULED', 'COMPLETED'].includes(latestAppointment.state) ? 'text-[#15803D] font-semibold' : ''}>Créneau décidé</div><div className={latestAppointment.state === 'COMPLETED' ? 'text-[#15803D] font-semibold' : ''}>Intervention terminée</div></div></div> : null}
+      {!activeAppointment ? <div className="mt-5 grid gap-4 sm:grid-cols-2">{windows.length ? <div className="sm:col-span-2"><FieldLabel htmlFor="appointment-window" required>Fenêtres disponibles</FieldLabel><SelectInput id="appointment-window" value={`${form.startsAt}|${form.endsAt}`} onChange={(event) => { const [startsAt, endsAt] = event.target.value.split('|'); setForm((current) => ({ ...current, startsAt: startsAt ?? current.startsAt, endsAt: endsAt ?? current.endsAt })); }}><option value="">Choisir une fenêtre proposée par MMC</option>{windows.map((window) => <option key={`${window.startsAt}|${window.endsAt}`} value={`${toLocalInputValue(new Date(window.startsAt))}|${toLocalInputValue(new Date(window.endsAt))}`}>{formatDate(window.startsAt)} → {new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' }).format(new Date(window.endsAt))}</option>)}</SelectInput></div> : null}<div><FieldLabel htmlFor="appointment-start" required>Début souhaité</FieldLabel><TextInput id="appointment-start" type="datetime-local" value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} /></div><div><FieldLabel htmlFor="appointment-end" required>Fin souhaitée</FieldLabel><TextInput id="appointment-end" type="datetime-local" value={form.endsAt} onChange={(event) => setForm((current) => ({ ...current, endsAt: event.target.value }))} /></div><Button className="sm:col-span-2" variant="primary" onClick={() => void requestAppointment()} loading={saving} disabled={!location || location.coverageStatus !== 'COVERED'} iconLeft={<CalendarClock className="w-4 h-4" />}>Demander ce créneau</Button></div> : null}
+      {progress?.assignment ? <div className="mt-4 rounded-xl border border-[#D9F2E0] bg-[#F5FFF7] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold text-[#14532D]">Suivi de la mission</p><StatusLabel label={assignmentLabel(progress.assignment.state)} tone={progress.assignment.state === 'CANCELLED' ? 'danger' : progress.assignment.state === 'COMPLETED' ? 'success' : 'cyan'} /></div>{progress.assignment.completionReport ? <p className="mt-2 text-sm text-[#36513C]">Compte rendu : {progress.assignment.completionReport}</p> : <p className="mt-2 text-xs text-[#5C5170]">Les prochaines étapes apparaîtront ici après chaque événement terrain.</p>}</div> : null}
       {error ? <p role="alert" className="mt-4 text-sm text-[#BE123C]">{error}</p> : null}{notice ? <p role="status" className="mt-4 text-sm text-[#15803D]">{notice}</p> : null}
     </SurfaceCard>
   </div>;

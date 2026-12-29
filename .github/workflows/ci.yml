@@ -118,6 +118,9 @@ jobs:
       - name: Validate frontend F2 home service
         run: pnpm frontend:f2:check
 
+      - name: Validate frontend F3 appointment and mission flow
+        run: pnpm frontend:f3:check
+
       - name: Lint frontend
         run: pnpm frontend:lint
 

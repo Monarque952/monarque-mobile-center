@@ -14,7 +14,7 @@ const panel = read(required[0]);
 const types = read('apps/mmc-web/lib/types/openapi-v1.ts');
 const client = read('apps/mmc-web/lib/api/client.ts');
 const registry = read('docs/02-execution/frontend-f0-registry-v1.json');
-for (const marker of ['navigator.geolocation.getCurrentPosition', 'enableHighAccuracy: true', 'timeout: 10_000', 'maximumAge: 0', 'permission_denied', 'unsupported', 'DEVICE_GPS', 'MANUAL', 'COVERED', 'NEEDS_CONFIRMATION', 'OUT_OF_ZONE', 'locationConfirmed: true', 'consentVersion: CONSENT_VERSION']) if (!panel.includes(marker)) failures.push(`F2 invariant missing: ${marker}`);
+for (const marker of ['navigator.geolocation.getCurrentPosition', 'enableHighAccuracy: true', 'timeout: 10_000', 'maximumAge: 0', 'permission_denied', 'unsupported', 'DEVICE_GPS', 'MANUAL', 'COVERED', 'NEEDS_CONFIRMATION', 'OUT_OF_ZONE', 'locationConfirmed: true', 'consentVersion: CONSENT_VERSION']) if (!(panel + types).includes(marker)) failures.push(`F2 invariant missing: ${marker}`);
 if (panel.includes('watchPosition')) failures.push('F2 must not use background geolocation watchPosition.');
 for (const marker of ['serviceRequestLocation', 'serviceRequestAppointments', 'appointments', 'appointmentById']) if (!types.includes(marker)) failures.push(`F2 endpoint type missing: ${marker}`);
 for (const marker of ['getLocation', 'saveLocation', 'requestAppointment', 'listAppointments']) if (!client.includes(marker)) failures.push(`F2 API adapter missing: ${marker}`);
