@@ -169,7 +169,7 @@ restent hors P6.
 
 ## P7 — Qualification production
 
-Préparer runbooks, monitoring, alertes outbox, sauvegarde/restauration, procédure d'incident, rollback, données synthétiques supprimables et validation manuelle des parcours domicile/boutique.
+P7 est livrée côté outillage et documentation dans [le dossier de qualification production](../03-operations/P7-qualification-production.md) et le [runbook VPS](../../deploy/mmc/OPERATIONS.md). Elle couvre le prévol de release, le smoke public, la surveillance de l'outbox, la preuve de sauvegarde/restauration, le rollback et le GO/NO-GO. La validation authentifiée, métier et humaine en production reste à exécuter au moment du lancement réel.
 
 ## 6. Matrice de tests obligatoires
 

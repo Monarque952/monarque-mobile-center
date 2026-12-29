@@ -20,6 +20,7 @@ services:
       - /opt/mmc/.env.production
     environment:
       DATABASE_URL: ${MMC_DATABASE_URL:?MMC_DATABASE_URL is required}
+      OUTBOX_WORKER_ENABLED: "true"
     ports:
       - "127.0.0.1:3801:3000"
     volumes:
