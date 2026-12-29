@@ -48,6 +48,18 @@ export const RADIUS_TOKENS = {
   sheet: '1.5rem',
 } as const;
 
+export const SHADOW_TOKENS = {
+  card: '0 1px 2px rgba(37, 0, 91, 0.04), 0 8px 24px -12px rgba(37, 0, 91, 0.08)',
+  cta: '0 8px 22px -8px rgba(109, 0, 217, 0.45)',
+  overlay: '0 20px 50px -24px rgba(13, 9, 32, 0.28)',
+} as const;
+
+export const FOCUS_TOKENS = {
+  color: COLOR_TOKENS.brandElectric,
+  width: '2px',
+  offset: '2px',
+} as const;
+
 export const SPACING_TOKENS = {
   sidebarWidth: '264px',
   mobileHeaderHeight: '56px',

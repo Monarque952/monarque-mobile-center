@@ -294,3 +294,25 @@ export function InlineFeedback({
     </div>
   );
 }
+
+export function OfflineStateView({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <SurfaceCard className="py-10 px-6 max-w-2xl mx-auto text-center">
+      <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4 bg-[#FFFBEB] text-[#B45309]">
+        <WifiOff className="w-6 h-6" aria-hidden="true" />
+      </div>
+      <h2 className="text-lg sm:text-xl font-bold text-[#25005B]">Connexion indisponible</h2>
+      <p className="mt-2 text-sm text-[#5C5170] leading-relaxed">Vérifiez votre connexion Internet puis relancez la demande. Aucune action métier n’a été confirmée hors ligne.</p>
+      {onRetry ? <Button className="mt-6" variant="primary" onClick={onRetry} iconLeft={<RefreshCw className="w-4 h-4" />}>Réessayer</Button> : null}
+    </SurfaceCard>
+  );
+}
+
+export function SavingState({ label = 'Enregistrement en cours…' }: { label?: string }) {
+  return (
+    <span role="status" aria-live="polite" className="inline-flex items-center gap-2 text-xs font-medium text-[#5C5170]">
+      <span className="w-3.5 h-3.5 rounded-full border-2 border-[#D4C2E8] border-t-[#6D00D9] animate-spin" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
