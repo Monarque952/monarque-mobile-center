@@ -4,6 +4,8 @@
 
 **État du projet : phases B0 à B9 livrées, frontend MMC intégré sur le contrat API, qualification live à réaliser avant le premier lancement en production contrôlée.** Le frontend n'est pas la source de vérité métier : il consomme l'API publique MMC et reste soumis aux contrôles live, sécurité et responsive. Une préproduction séparée sera ajoutée après l'ouverture publique pour les mises à jour ultérieures.
 
+La transformation orientée acquisition client et service à domicile est détaillée dans le [plan d'évolution V2 — services techniques à domicile](plan-evolution-services-domicile-v2.md), qui devient la référence des prochaines mises à jour fonctionnelles.
+
 ## Ordre de livraison validé
 
 1. Socle MMC Core et sécurité.
@@ -127,4 +129,5 @@ Elle couvrira notamment :
 - Phase 3 : **frontend intégré ; qualification live, responsive et accessibilité restantes**.
 - Phase 4 : **premier lancement direct non réalisé : infrastructure, secrets, sauvegardes/alertes, smoke live et validations humaines restantes**.
 - Phase 5 vente : **reportée**.
+- Évolution V2 domicile : **plan documenté, implémentation non démarrée**.
 - Backend exécutable et tests automatisés présents ; les tests d'intégration nécessitent PostgreSQL et sont exécutés par la CI.
