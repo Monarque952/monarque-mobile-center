@@ -7,10 +7,10 @@ const rolePermissions: Record<Role, string[]> = {
   CLIENT: ['profile:read:self'],
   SUPER_ADMIN: ['profile:read:any', 'identity:manage', 'account:suspend', 'role:grant'],
   ADMIN: ['profile:read:any', 'identity:manage', 'account:suspend', 'role:grant'],
-  SUPPORT: ['profile:read:any'],
-  SALES: ['profile:read:any'],
+  SUPPORT: ['profile:read:any', 'operations:read'],
+  SALES: ['profile:read:any', 'operations:read'],
   TECHNICIAN: [],
-  FIELD_COORDINATOR: [],
+  FIELD_COORDINATOR: ['operations:read'],
   DRIVER: [],
 };
 
@@ -88,6 +88,12 @@ export class AuthorizationService {
 
   requireServiceRequestStaff(actor: Actor): void {
     if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'].includes(role))) throw new ForbiddenException('Service request staff role required');
+  }
+
+  requireOperationsConsoleRead(actor: Actor): void {
+    if (!actor.roles.some((role) => ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES', 'FIELD_COORDINATOR'].includes(role))) {
+      throw new ForbiddenException('Operations console access denied');
+    }
   }
 
   requireFieldOperations(actor: Actor): void {
