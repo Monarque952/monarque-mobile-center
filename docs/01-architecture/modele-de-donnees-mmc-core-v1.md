@@ -1,6 +1,6 @@
 # Modèle de données conceptuel — MMC Core V1
 
-**Statut : modèle fonctionnel normalisé pour conception, PAS migration SQL exécutée.**  
+**Statut : modèle fonctionnel normalisé ; le socle et le slice P1 sont migrés dans MMC Core.**
 Medusa conserve les tables commerciales. Les noms de tables qui suivent appartiennent à MMC Core.
 
 ## Limites d'autorité
@@ -10,7 +10,7 @@ MMC Identity (account)
    ├─ 1:1 ↔ Medusa Customer (association stable)
    ├─ 1:1 → MMC Conversation
    │             └─ 1:N → Message ── 0:N → Attachment
-   ├─ 1:N → Service Case (Repair/Unlock/Maintenance)
+   ├─ 1:N → Service Request → 0:1 → Service Case (Repair/Unlock/Maintenance)
    ├─ 1:N → Commercial Request ── 1:N → Offer Revision
    ├─ 1:N → Trade-in Case
    ├─ 1:N → Warranty/SAV Case
@@ -30,6 +30,8 @@ MMC Core Event Outbox → notifications / reconciliation / audit
 | `medusa_customer_links` | account_id, medusa_customer_id | uniques, intégrité référentielle logique et réconciliation |
 | `staff_members` | id, account_id, status, location | pas de rôle auto-attribué |
 | `staff_role_assignments` | staff_id, role, scope, assigned_by | contraintes d'escalade |
+| `service_catalog` | id, code, category, name, active, requires_device | code unique, publication active uniquement |
+| `service_requests` | id, customer_id, service_id, channel, title, state, revision, service_case_id? | propriétaire obligatoire, service actif, conversion unique et transactionnelle |
 | `variant_policies` | medusa_variant_id, sale_status, sale_mode, revision, modified_by, modified_at | variante unique, jamais quantité disponible |
 | `commercial_requests` | id, customer_id, status, sale_mode, created_at | propriétaire immuable |
 | `request_lines` | request_id, medusa_variant_id, **purchase_quantity**, title_snapshot, amount_snapshot | quantité achetée ≠ stock |

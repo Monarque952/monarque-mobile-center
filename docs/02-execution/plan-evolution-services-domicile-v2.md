@@ -59,9 +59,9 @@ Statuts : **EXISTANT**, **PARTIEL**, **À CONSTRUIRE**, **REPORTÉ**, **BLOQUANT
 | ID | Domaine | Mise à jour | État | Phase | Preuve de sortie |
 |---|---|---|---|---|---|
 | V2-01 | Positionnement | Domicile prioritaire, boutique secondaire | EXISTANT | P0 | [décisions P0](../00-cadrage/P0-decisions-services-domicile.md) |
-| V2-02 | Catalogue services | Services, besoins et règles d'éligibilité | À CONSTRUIRE | P1 | CRUD API + tests |
-| V2-03 | Demande | Demande simple avant dossier technique | À CONSTRUIRE | P1 | API + parcours |
-| V2-04 | Compte | Rattachement obligatoire au client | EXISTANT/PARTIEL | P1 | tests ownership |
+| V2-02 | Catalogue services | Services, besoins et règles d'éligibilité | EXISTANT | P1 | CRUD API + tests |
+| V2-03 | Demande | Demande simple avant dossier technique | EXISTANT | P1 | API + parcours |
+| V2-04 | Compte | Rattachement obligatoire au client | EXISTANT | P1 | tests ownership |
 | V2-05 | Canal | Domicile, boutique, dépôt | À CONSTRUIRE | P1 | transitions testées |
 | V2-06 | Lieu | Adresse, zone, repère, consentement | À CONSTRUIRE | P1 | ACL + rétention |
 | V2-07 | Zone | Zones couvertes et desserte | À CONSTRUIRE | P1 | qualification zone |
@@ -96,7 +96,7 @@ sont plus implicites. Les paramètres qui dépendent d'une validation externe
 (barème, quartiers exacts, politique SAV, rétention et consentements) restent
 explicitement bloquants pour l'ouverture publique.
 
-## P1 — Catalogue de services et demandes
+## P1 — Catalogue de services et demandes — livré côté backend
 
 Créer les modules `service-catalog` et `service-requests` : services actifs, catégories de problèmes, qualification, symptômes, pièces initiales, priorité et source d'acquisition.
 
@@ -111,9 +111,9 @@ API indicative :
 - `POST /v1/staff/service-requests/:id/qualify` ;
 - `POST /v1/staff/service-requests/:id/reject`.
 
-Une demande peut précéder la qualification, mais aucun dossier technique ne peut exister sans `customerAccountId` valide.
+Une demande peut précéder la qualification, mais aucun dossier technique ne peut exister sans `customerAccountId` valide. La livraison détaillée est documentée dans [P1 — catalogue et demandes](P1-catalogue-et-demandes.md).
 
-Tests : ownership, accès croisé, service inactif, demande incomplète, idempotence et transformation demande → dossier.
+Tests livrés : ownership, accès croisé, service inactif, appareil obligatoire, refus motivé, idempotence de conversion et transformation demande → dossier.
 
 ## P2 — Lieux, créneaux, dispatch et visites
 

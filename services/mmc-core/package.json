@@ -10,7 +10,7 @@
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --import ./test/setup.ts --test test/health.spec.ts test/configuration.spec.ts test/notification-adapters.spec.ts test/auth-rate-limit.guard.spec.ts",
-    "test:integration": "tsx --import ./test/setup.ts --test test/health.integration.spec.ts test/security.integration.spec.ts test/internal-auth.integration.spec.ts test/service-cases.integration.spec.ts test/diagnostics-quotes.integration.spec.ts test/messaging.integration.spec.ts test/outbox.integration.spec.ts test/warranty.integration.spec.ts",
+    "test:integration": "tsx --import ./test/setup.ts --test test/health.integration.spec.ts test/security.integration.spec.ts test/internal-auth.integration.spec.ts test/service-cases.integration.spec.ts test/service-requests.integration.spec.ts test/diagnostics-quotes.integration.spec.ts test/messaging.integration.spec.ts test/outbox.integration.spec.ts test/warranty.integration.spec.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "tsx src/platform/database/migrate.ts",
     "identity:bootstrap": "tsx src/platform/identity/bootstrap-admin.ts",

@@ -8,6 +8,7 @@ import { QuoteModule } from './modules/quotes/quote.module.js';
 import { MessagingModule } from './modules/messaging/messaging.module.js';
 import { OutboxModule } from './modules/outbox/outbox.module.js';
 import { WarrantyModule } from './modules/warranty/warranty.module.js';
+import { ServiceRequestsModule } from './modules/service-requests/service-requests.module.js';
 import { validateConfiguration } from './configuration.js';
 
 @Module({
@@ -25,6 +26,7 @@ import { validateConfiguration } from './configuration.js';
     MessagingModule,
     OutboxModule,
     WarrantyModule,
+    ServiceRequestsModule,
   ],
 })
 export class AppModule {}
