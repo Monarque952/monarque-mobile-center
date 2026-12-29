@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../security/auth.guard.js';
 import { CurrentActor } from '../security/current-actor.decorator.js';
 import type { Actor } from '../security/security.types.js';
@@ -19,6 +19,8 @@ export class FieldOperationsController {
   @Post('service-requests/:requestId/location') createLocation(@CurrentActor() actor: Actor, @Param('requestId') requestId: string, @Body() body: CreateServiceLocationDto) { return this.operations.createLocation(actor, requestId, body); }
   @Get('service-requests/:requestId/location') getLocation(@CurrentActor() actor: Actor, @Param('requestId') requestId: string) { return this.operations.getLocation(actor, requestId); }
   @Delete('service-requests/:requestId/location') archiveLocation(@CurrentActor() actor: Actor, @Param('requestId') requestId: string) { return this.operations.archiveLocation(actor, requestId); }
+  @Get('service-requests/:requestId/progress') getClientProgress(@CurrentActor() actor: Actor, @Param('requestId') requestId: string) { return this.operations.getClientProgress(actor, requestId); }
+  @Get('service-requests/:requestId/appointment-windows') listAppointmentWindows(@CurrentActor() actor: Actor, @Param('requestId') requestId: string, @Query('from') from?: string, @Query('to') to?: string) { return this.operations.listAppointmentWindows(actor, requestId, from, to); }
 
   @Post('service-requests/:requestId/appointments') createAppointment(@CurrentActor() actor: Actor, @Param('requestId') requestId: string, @Body() body: CreateAppointmentDto) { return this.operations.createAppointment(actor, requestId, body); }
   @Get('appointments') listAppointments(@CurrentActor() actor: Actor) { return this.operations.listAppointments(actor); }

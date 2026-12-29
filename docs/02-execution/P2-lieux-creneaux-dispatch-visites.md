@@ -90,8 +90,9 @@ compte rendu et la référence de preuve éventuelle.
 - le consentement est versionné techniquement, mais la formulation juridique,
   la durée de rétention et les quartiers de couverture restent à valider avant
   ouverture publique ;
-- le client web/mobile doit encore brancher l'API de permission géolocalisation
-  et ses états refus/timeout/précision insuffisante ;
+- le frontend web client branche désormais la capture ponctuelle et ses états
+  refus/timeout/précision insuffisante dans F2 ; les clients natifs réutiliseront
+  le même contrat sans changer la logique serveur ;
 - aucun envoi WhatsApp ni géocodeur externe n'est introduit dans P2.
 
 ## Sources de décision

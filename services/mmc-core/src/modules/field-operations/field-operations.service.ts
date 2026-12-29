@@ -102,6 +102,31 @@ export class FieldOperationsService {
     return { id: request.serviceLocationId, archived: true };
   }
 
+  async getClientProgress(actor: Actor, requestId: string) {
+    this.authorization.requireClient(actor);
+    const request = await this.requireOwnedRequest(actor, requestId);
+    const appointmentRows = await this.database.db.select().from(appointments).where(eq(appointments.serviceRequestId, requestId)).orderBy(asc(appointments.startsAt));
+    const assignmentRows = await this.database.db.select({ id: fieldAssignments.id, state: fieldAssignments.state, assignedAt: fieldAssignments.assignedAt, startedAt: fieldAssignments.startedAt, arrivedAt: fieldAssignments.arrivedAt, completedAt: fieldAssignments.completedAt, completionReport: fieldAssignments.completionReport }).from(fieldAssignments).where(eq(fieldAssignments.serviceRequestId, requestId)).orderBy(asc(fieldAssignments.assignedAt));
+    return { serviceRequestId: request.id, requestState: request.state, appointment: appointmentRows.at(-1) ?? null, assignment: assignmentRows.at(-1) ?? null };
+  }
+
+  async listAppointmentWindows(actor: Actor, requestId: string, fromInput?: string, toInput?: string) {
+    this.authorization.requireClient(actor);
+    const request = await this.requireOwnedRequest(actor, requestId);
+    if (request.channel === 'HOME') {
+      if (!request.serviceLocationId) throw new BadRequestException('A confirmed location is required before listing home appointment windows');
+      const locationRows = await this.database.db.select({ coverageStatus: serviceLocations.coverageStatus }).from(serviceLocations).where(and(eq(serviceLocations.id, request.serviceLocationId), isNull(serviceLocations.archivedAt))).limit(1);
+      if (!locationRows[0] || locationRows[0].coverageStatus !== 'COVERED') throw new BadRequestException('Appointment windows require a covered service location');
+    }
+    const from = fromInput ? this.parseDate(fromInput, 'from') : new Date();
+    const to = toInput ? this.parseDate(toInput, 'to') : new Date(from.getTime() + 14 * 24 * 60 * 60 * 1000);
+    if (to <= from || to.getTime() - from.getTime() > 31 * 24 * 60 * 60 * 1000) throw new BadRequestException('Invalid appointment window range');
+    const rows = await this.database.db.select({ startsAt: technicianAvailability.startsAt, endsAt: technicianAvailability.endsAt }).from(technicianAvailability).where(and(eq(technicianAvailability.state, 'AVAILABLE'), gt(technicianAvailability.endsAt, from), lt(technicianAvailability.startsAt, to))).orderBy(asc(technicianAvailability.startsAt));
+    const unique = new Map<string, { startsAt: string; endsAt: string }>();
+    for (const row of rows) { const startsAt = new Date(Math.max(row.startsAt.getTime(), from.getTime())); const endsAt = new Date(Math.min(row.endsAt.getTime(), to.getTime())); if (endsAt.getTime() - startsAt.getTime() >= 15 * 60 * 1000) unique.set(`${startsAt.toISOString()}|${endsAt.toISOString()}`, { startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() }); }
+    return [...unique.values()];
+  }
+
   async createAppointment(actor: Actor, requestId: string, input: CreateAppointmentDto) {
     this.authorization.requireClient(actor);
     const request = await this.requireOwnedRequest(actor, requestId);

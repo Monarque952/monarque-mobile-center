@@ -37,8 +37,10 @@ import {
   type SessionUser,
   type ServiceCatalogItem,
   type AppointmentRecord,
+  type AppointmentWindow,
   type CreateServiceLocationPayload,
   type ServiceLocationRecord,
+  type ServiceProgressRecord,
   type ServiceRequestChannel,
   type ServiceRequestRecord,
   type ServiceFeedbackRecord,
@@ -214,6 +216,14 @@ export const serviceRequestsApi = {
   getAppointment(id: string): Promise<AppointmentRecord> {
     if (shouldUseMocks()) return Promise.reject(new Error(`Rendez-vous ${id} introuvable dans la démonstration.`));
     return httpRequest<AppointmentRecord>(OPENAPI_V1_ENDPOINTS.appointmentById(id));
+  },
+  getProgress(requestId: string): Promise<ServiceProgressRecord> {
+    if (shouldUseMocks()) return Promise.resolve({ serviceRequestId: requestId, requestState: 'SUBMITTED', appointment: null, assignment: null });
+    return httpRequest<ServiceProgressRecord>(OPENAPI_V1_ENDPOINTS.serviceRequestProgress(requestId));
+  },
+  listAppointmentWindows(requestId: string): Promise<AppointmentWindow[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<AppointmentWindow[]>(OPENAPI_V1_ENDPOINTS.serviceRequestAppointmentWindows(requestId));
   },
 };
 
@@ -542,6 +552,10 @@ export const operationsApi = {
   cancelAppointment(id: string, reason?: string): Promise<unknown> {
     if (shouldUseMocks()) return Promise.resolve({});
     return httpRequest(OPENAPI_V1_ENDPOINTS.staffAppointmentCancel(id), { method: 'POST', body: { reason } });
+  },
+  rescheduleAppointment(id: string, payload: { startsAt: string; endsAt: string; reason: string }): Promise<unknown> {
+    if (shouldUseMocks()) return Promise.resolve({});
+    return httpRequest(OPENAPI_V1_ENDPOINTS.staffAppointmentReschedule(id), { method: 'POST', body: payload });
   },
   assignTechnician(serviceRequestId: string, appointmentId: string, technicianAccountId: string): Promise<unknown> {
     if (shouldUseMocks()) return Promise.resolve({});

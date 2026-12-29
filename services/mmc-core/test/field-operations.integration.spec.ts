@@ -92,6 +92,18 @@ describe('field operations, location and scheduling integration', () => {
     currentActor = coordinator;
     const availability = await app.inject({ method: 'POST', url: '/v1/staff/technician-availability', body: { technicianAccountId: technician.id, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() } });
     assert.equal(availability.statusCode, 201);
+    currentActor = client;
+    const windows = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}/appointment-windows` });
+    assert.equal(windows.statusCode, 200);
+    assert.ok(windows.json().some((window: { startsAt: string; endsAt: string }) => window.startsAt === startsAt.toISOString() && window.endsAt === endsAt.toISOString()));
+    assert.equal(JSON.stringify(windows.json()).includes(technician.id), false);
+
+    currentActor = client;
+    const progressBeforeAssignment = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}/progress` });
+    assert.equal(progressBeforeAssignment.statusCode, 200);
+    assert.equal(progressBeforeAssignment.json().assignment, null);
+
+    currentActor = coordinator;
     const assignment = await app.inject({ method: 'POST', url: '/v1/staff/field-assignments', body: { serviceRequestId: requestId, appointmentId, technicianAccountId: technician.id } });
     assert.equal(assignment.statusCode, 201);
     assignmentId = assignment.json().id;
@@ -126,6 +138,12 @@ describe('field operations, location and scheduling integration', () => {
     assert.equal(requestAfter.statusCode, 200);
     assert.equal(requestAfter.json().state, 'COMPLETED');
     assert.equal(requestAfter.json().clientStatus.code, 'COMPLETED');
+    const progress = await app.inject({ method: 'GET', url: `/v1/service-requests/${requestId}/progress` });
+    assert.equal(progress.statusCode, 200);
+    assert.equal(progress.json().assignment.state, 'COMPLETED');
+    assert.equal(progress.json().assignment.location, undefined);
+    assert.equal(JSON.stringify(progress.json()).includes('latitude'), false);
+    assert.equal(JSON.stringify(progress.json()).includes(technician.id), false);
     await app.get(OutboxWorker).processOnce(100);
     const notifications = await app.inject({ method: 'GET', url: '/v1/notifications' });
     assert.equal(notifications.statusCode, 200);
