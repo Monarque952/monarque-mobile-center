@@ -25,17 +25,18 @@ HTTPS explicite, `MMC_RATE_LIMIT_ENABLED=true`, `HTTP_JSON_BODY_LIMIT=16mb`,
 ## 2. Prévol et démarrage
 
 ```bash
-cd /opt/mmc
+release="$(sed -n 's/^MMC_RELEASE_SHA=//p' /opt/mmc/.env.production | head -n 1)"
+cd "/opt/mmc/releases/${release}"
 ENV_FILE=/opt/mmc/.env.production \
-COMPOSE_FILE=/opt/mmc/deploy/mmc/docker-compose.production.yml \
+COMPOSE_FILE="/opt/mmc/releases/${release}/deploy/mmc/docker-compose.production.yml" \
 bash scripts/ops/production-preflight.sh
 
-docker compose --env-file /opt/mmc/.env.production \
+docker compose --project-name mmc --env-file /opt/mmc/.env.production \
   -f deploy/mmc/docker-compose.production.yml run --rm api node dist/platform/database/migrate.js
 
-docker compose --env-file /opt/mmc/.env.production \
+docker compose --project-name mmc --env-file /opt/mmc/.env.production \
   -f deploy/mmc/docker-compose.production.yml up -d
-docker compose --env-file /opt/mmc/.env.production \
+docker compose --project-name mmc --env-file /opt/mmc/.env.production \
   -f deploy/mmc/docker-compose.production.yml ps
 ```
 
@@ -47,7 +48,7 @@ faire de downgrade automatique de schéma.
 
 ```bash
 bash scripts/ops/public-smoke.sh https://mmc.monarquegrp.com
-DATABASE_URL='<secret injecté hors shell history>' bash scripts/ops/outbox-health.sh
+MMC_DB_CONTAINER=mmc-db-1 bash scripts/ops/outbox-health.sh
 DATABASE_URL='<secret injecté hors shell history>' \
 RESTORE_DATABASE_URL='<base isolée>' \
 bash scripts/ops/backup-restore-drill.sh
