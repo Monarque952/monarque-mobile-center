@@ -94,6 +94,7 @@ export function AppShell({
     { href: '/admin/attachments', label: 'Pièces jointes & scan', icon: Paperclip },
     { href: '/admin/warranty', label: 'Garanties / SAV', icon: ShieldCheck },
     { href: '/admin/notifications', label: 'Outbox notifications', icon: Send },
+    { href: '/admin/security', label: 'Sécurité des comptes', icon: ShieldCheck },
   ];
 
   const navItems = mode === 'admin' ? adminNav : clientNav;

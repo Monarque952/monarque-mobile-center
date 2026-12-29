@@ -58,13 +58,20 @@ describe('identity and authorization API integration', () => {
     assert.equal(me.statusCode, 200);
     assert.equal(me.json().id, clientA.id);
 
-    const updated = await app.inject({ method: 'PATCH', url: '/v1/me/profile', body: { displayName: 'Client A Updated', phone: '+243812345678' } });
+    const updated = await app.inject({ method: 'PATCH', url: '/v1/me/profile', body: { displayName: 'Client A Updated', phone: '+243812345678', city: 'Lubumbashi', address: 'Avenue Synthétique 1' } });
     assert.equal(updated.statusCode, 200);
     assert.equal(updated.json().displayName, 'Client A Updated');
 
     const permissions = await app.inject({ method: 'GET', url: '/v1/me/permissions' });
     assert.equal(permissions.statusCode, 200);
     assert.deepEqual(permissions.json(), { permissions: ['profile:read:self'] });
+
+    const profile = await app.inject({ method: 'GET', url: '/v1/me/profile' });
+    assert.equal(profile.json().city, 'Lubumbashi');
+    const preferences = await app.inject({ method: 'GET', url: '/v1/me/preferences' });
+    assert.equal(preferences.json().emailEnabled, true);
+    const changed = await app.inject({ method: 'PATCH', url: '/v1/me/preferences', body: { emailEnabled: false } });
+    assert.equal(changed.json().emailEnabled, false);
   });
 
   it('allows a client to read only its own profile', async () => {
@@ -110,7 +117,9 @@ describe('identity and authorization API integration', () => {
 
   it('closes a client account without destroying historical identity data', async () => {
     currentActor = clientC;
-    const closed = await app.inject({ method: 'DELETE', url: '/v1/me/account' });
+    const rejected = await app.inject({ method: 'DELETE', url: '/v1/me/account', body: { confirmation: 'NON' } });
+    assert.equal(rejected.statusCode, 400);
+    const closed = await app.inject({ method: 'DELETE', url: '/v1/me/account', body: { confirmation: 'CLOTURER' } });
     assert.equal(closed.statusCode, 200);
     assert.deepEqual(closed.json(), { id: clientC.id, status: 'CLOSED', historicalDataRetained: true });
 

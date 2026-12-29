@@ -77,6 +77,20 @@ describe('internal MMC authentication', () => {
     assert.equal(afterLogout.statusCode, 401);
   });
 
+  it('exposes active sessions and allows an authenticated user to revoke one', async () => {
+    const login = await app.inject({ method: 'POST', url: '/v1/auth/login', body: { email, password } });
+    const setCookie = login.headers['set-cookie'];
+    const cookieHeader = Array.isArray(setCookie) ? setCookie[0] : setCookie;
+    assert.ok(cookieHeader);
+    const cookie = cookieHeader.split(';')[0];
+    const sessions = await app.inject({ method: 'GET', url: '/v1/me/sessions', headers: { cookie } });
+    assert.equal(sessions.statusCode, 200);
+    assert.ok(sessions.json().length >= 1);
+    const revoked = await app.inject({ method: 'DELETE', url: `/v1/me/sessions/${sessions.json()[0].id}`, headers: { cookie } });
+    assert.equal(revoked.statusCode, 200);
+    assert.equal(revoked.json().revoked, true);
+  });
+
   it('does not reveal whether a password or account is wrong', async () => {
     const wrong = await app.inject({ method: 'POST', url: '/v1/auth/login', body: { email, password: 'incorrect-password' } });
     const missing = await app.inject({ method: 'POST', url: '/v1/auth/login', body: { email: 'missing@example.test', password: 'incorrect-password' } });

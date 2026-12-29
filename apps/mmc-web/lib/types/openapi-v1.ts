@@ -114,6 +114,22 @@ export interface SessionUser {
   sessionExpiresAt?: string;
 }
 
+export interface NotificationPreferences {
+  accountId: string;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  whatsappEnabled: boolean;
+  updatedAt: string;
+}
+
+export interface ActiveSession {
+  id: string;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  revokedAt?: string | null;
+}
+
 export interface ClientSummary {
   id: string;
   fullName: string;
@@ -125,6 +141,16 @@ export interface ClientSummary {
   activeDossierCount: number;
   totalSpentUsd: number;
   createdAt: string;
+}
+
+export interface StaffAccountRecord {
+  id: string;
+  kind: 'CLIENT' | 'STAFF';
+  displayName: string;
+  email?: string | null;
+  phone?: string | null;
+  status: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
+  roles: string[];
 }
 
 export interface DeviceRecord {
@@ -717,6 +743,9 @@ export const OPENAPI_V1_ENDPOINTS = {
   authSession: '/v1/me',
   permissions: '/v1/me/permissions',
   profile: '/v1/me/profile',
+  preferences: '/v1/me/preferences',
+  sessions: '/v1/me/sessions',
+  sessionById: (id: string) => `/v1/me/sessions/${id}`,
   account: '/v1/me/account',
   devices: '/v1/devices',
   publicServices: '/v1/public/services',
@@ -761,6 +790,7 @@ export const OPENAPI_V1_ENDPOINTS = {
   staffWarrantyTransition: (id: string) => `/v1/staff/warranty-cases/${id}/transitions`,
   staffAccounts: '/v1/staff/accounts',
   staffAccount: (id: string) => `/v1/staff/accounts/${id}`,
+  staffAccountSuspend: (id: string) => `/v1/staff/accounts/${id}/suspend`,
   staffAttachments: (id: string) => `/v1/staff/attachments/${id}`,
   staffAttachmentsList: '/v1/staff/attachments',
   staffAttachmentScan: (id: string) => `/v1/staff/attachments/${id}/scan`,

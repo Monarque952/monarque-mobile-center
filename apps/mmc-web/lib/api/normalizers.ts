@@ -1,5 +1,6 @@
 import type {
   AccountStatus,
+  ActiveSession,
   AttachmentScanStatus,
   ClientSummary,
   DiagnosticRevision,
@@ -53,7 +54,8 @@ export function normalizeSession(raw: unknown, profile?: unknown, permissions?: 
     fullName: text(source.displayName, 'Compte MMC'),
     email: text(source.email),
     phone: text(source.phone),
-    city: '',
+    city: text(source.city),
+    address: text(source.address) || undefined,
     role: role(roles[0]),
     accountStatus: accountStatus(source.status),
     preferredLanguage: 'fr',
@@ -61,6 +63,17 @@ export function normalizeSession(raw: unknown, profile?: unknown, permissions?: 
     permissions: Array.isArray((permissions as Raw)?.permissions)
       ? ((permissions as Raw).permissions as PermissionKey[])
       : [],
+  };
+}
+
+export function normalizeActiveSession(raw: unknown): ActiveSession {
+  const source = raw as Raw;
+  return {
+    id: text(source.id),
+    createdAt: date(source.createdAt),
+    lastSeenAt: date(source.lastSeenAt),
+    expiresAt: date(source.expiresAt),
+    revokedAt: source.revokedAt == null ? null : date(source.revokedAt),
   };
 }
 

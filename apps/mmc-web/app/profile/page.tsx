@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import { Bell, ShieldCheck, Trash2 } from 'lucide-react';
 import { authApi, profileApi } from '@/lib/api/client';
 import { useApp } from '@/lib/state/app-provider';
 import { ROLE_LABELS } from '@/lib/labels';
 import { formatDateFr } from '@/lib/design-tokens';
-import type { SessionUser } from '@/lib/types/openapi-v1';
+import type { ActiveSession, NotificationPreferences, SessionUser } from '@/lib/types/openapi-v1';
 import { AppShell } from '@/components/shell/app-shell';
 import {
   AvatarMonogram,
@@ -20,7 +20,7 @@ import {
 import { ApiErrorView, InlineFeedback, LoadingGrid } from '@/components/ui/state-views';
 
 export default function ProfilePage() {
-  const { scenarioTick, updateSessionUser, announce } = useApp();
+  const { scenarioTick, updateSessionUser, announce, signOut } = useApp();
   const [profile, setProfile] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -39,21 +39,32 @@ export default function ProfilePage() {
   const [closeOpen, setCloseOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [closing, setClosing] = useState(false);
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
+  const [sessions, setSessions] = useState<ActiveSession[]>([]);
+  const [securityLoading, setSecurityLoading] = useState(true);
+  const [securityBusy, setSecurityBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const session = await authApi.getSession();
+      const [session, nextPreferences, nextSessions] = await Promise.all([
+        authApi.getSession(),
+        profileApi.getPreferences(),
+        profileApi.listSessions(),
+      ]);
       setProfile(session);
       setFullName(session.fullName);
       setPhone(session.phone);
       setCity(session.city);
       setAddress(session.address ?? '');
+      setPreferences(nextPreferences);
+      setSessions(nextSessions);
     } catch (err) {
       setError(err);
     } finally {
       setLoading(false);
+      setSecurityLoading(false);
     }
   }, []);
 
@@ -63,6 +74,33 @@ export default function ProfilePage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load, scenarioTick]);
+
+  const updatePreference = async (key: 'inAppEnabled' | 'emailEnabled' | 'whatsappEnabled', value: boolean) => {
+    if (!preferences) return;
+    setSecurityBusy(`preference-${key}`);
+    try {
+      const updated = await profileApi.updatePreferences({ [key]: value });
+      setPreferences(updated);
+      announce({ tone: 'success', title: 'Préférence enregistrée' });
+    } catch (err) {
+      announce({ tone: 'error', title: 'Préférence non enregistrée', description: err instanceof Error ? err.message : 'Erreur serveur.' });
+    } finally {
+      setSecurityBusy(null);
+    }
+  };
+
+  const revokeSession = async (sessionId: string) => {
+    setSecurityBusy(`session-${sessionId}`);
+    try {
+      await profileApi.revokeSession(sessionId);
+      setSessions((current) => current.filter((session) => session.id !== sessionId));
+      announce({ tone: 'success', title: 'Session révoquée' });
+    } catch (err) {
+      announce({ tone: 'error', title: 'Session non révoquée', description: err instanceof Error ? err.message : 'Erreur serveur.' });
+    } finally {
+      setSecurityBusy(null);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,6 +286,42 @@ export default function ProfilePage() {
           </div>
 
           <div className="space-y-4">
+            {preferences ? (
+              <SurfaceCard tinted>
+                <div className="flex items-center gap-2 text-[#25005B] mb-2">
+                  <Bell className="w-4 h-4 text-[#008A96]" aria-hidden="true" />
+                  <h3 className="text-sm font-bold">Préférences de notification</h3>
+                </div>
+                <p className="text-xs text-[#5C5170] leading-relaxed mb-3">Ces choix sont enregistrés par l’API et ne contiennent aucun secret dans le navigateur.</p>
+                <div className="space-y-2.5 text-sm text-[#4B405E]">
+                  {([
+                    ['inAppEnabled', 'Notifications dans l’application'],
+                    ['emailEnabled', 'Notifications par email'],
+                    ['whatsappEnabled', 'Notifications WhatsApp'],
+                  ] as const).map(([key, label]) => (
+                    <label key={key} className="flex items-center gap-3 rounded-xl border border-[#E8DEF2] bg-white px-3 py-2.5">
+                      <input type="checkbox" checked={preferences[key]} disabled={key === 'whatsappEnabled' || securityBusy !== null} onChange={(event) => void updatePreference(key, event.target.checked)} />
+                      <span>{label}{key === 'whatsappEnabled' ? <span className="block text-[11px] text-[#7A6E8F]">Activable lorsque le canal WhatsApp sera officiellement ouvert.</span> : null}</span>
+                    </label>
+                  ))}
+                </div>
+              </SurfaceCard>
+            ) : null}
+            <SurfaceCard>
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <div><h3 className="text-sm font-bold text-[#25005B]">Sessions actives</h3><p className="text-xs text-[#5C5170] mt-1">Révoquez une session depuis le serveur. Les mots de passe et cookies restent hors de cette page.</p></div>
+                {securityLoading ? <span className="text-xs text-[#7A6E8F]">Chargement…</span> : null}
+              </div>
+              {!securityLoading && sessions.length === 0 ? <p className="text-xs text-[#7A6E8F]">Aucune autre session active n’est retournée.</p> : null}
+              <div className="space-y-2">
+                {sessions.map((session) => <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8DEF2] bg-[#FBF8FE] px-3 py-2.5"><div className="text-xs text-[#5C5170]"><p className="font-semibold text-[#25005B]">Session ouverte le {formatDateFr(session.createdAt, true)}</p><p>Dernière activité : {formatDateFr(session.lastSeenAt, true)} · expire le {formatDateFr(session.expiresAt, true)}</p></div><Button size="sm" variant="danger" loading={securityBusy === `session-${session.id}`} onClick={() => void revokeSession(session.id)}>Révoquer</Button></div>)}
+              </div>
+              <Button className="mt-3" size="sm" variant="outline" onClick={() => void signOut()}>Se déconnecter de cet appareil</Button>
+            </SurfaceCard>
+            <SurfaceCard>
+              <h3 className="text-sm font-bold text-[#25005B]">Aide et informations</h3>
+              <div className="mt-3 flex flex-wrap gap-3 text-sm"><a className="text-[#6D00D9] underline" href="/help">Centre d’aide</a><a className="text-[#6D00D9] underline" href="/privacy">Confidentialité</a><a className="text-[#6D00D9] underline" href="/terms">Conditions d’utilisation</a></div>
+            </SurfaceCard>
             {profile.permissions && profile.permissions.length > 0 ? (
               <SurfaceCard tinted>
                 <div className="flex items-center gap-2 text-[#25005B] mb-2">
