@@ -34,6 +34,7 @@
     "frontend:f9:check": "node scripts/ci/validate-frontend-f9.mjs",
     "ops:validate": "node scripts/ci/validate-ops-assets.mjs",
     "local:full-stack-smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/full-stack-smoke.ps1",
+    "local:reset-test-db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/reset-test-database.ps1 -ConfirmReset",
     "local:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1",
     "local:verify:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/verify.ps1 -StopDatabase"
   },
