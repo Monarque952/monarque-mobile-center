@@ -1,6 +1,6 @@
 # P7 — Qualification production
 
-**Statut : qualification technique de production contrôlée exécutée sur `34089d5b03541211e9850476c9f0290b69e3c990` ; ouverture commerciale générale conditionnée**
+**Statut : qualification technique de production contrôlée exécutée sur `eea6353858fcdd778c7950ea49a28d8b82383264` ; ouverture commerciale générale conditionnée**
 
 P7 prépare le premier cycle de production contrôlée de MMC à Lubumbashi. Elle
 ne remplace pas une validation humaine du métier, des consentements, des tarifs,
@@ -27,13 +27,14 @@ de la politique SAV ou de la délivrabilité SMTP.
 
 ### Preuves de la production contrôlée exécutée
 
-- CI PR et CI post-merge vertes pour le SHA `34089d5b03541211e9850476c9f0290b69e3c990`.
+- CI PR et CI post-merge vertes pour le SHA `eea6353858fcdd778c7950ea49a28d8b82383264`.
 - Prévol VPS passé ; API et Web construits et épinglés à ce SHA.
 - Migration appliquée avant redémarrage ; PostgreSQL reste privé ; les trois conteneurs sont healthy.
 - Smoke public passé : live/ready 200, OpenAPI et métriques 404, en-têtes HSTS, `nosniff` et `DENY` présents.
 - Sauvegarde pré-release et restauration isolée passées ; 35 tables et `outbox_events` restaurées.
 - Outbox saine : `dead=0`, `pending_old=0`, `processing_stale=0`.
 - Smoke authentifié passé avec deux clients synthétiques : SMTP `DELIVERED`, ownership inter-client refusé en 403 et deux comptes clôturés.
+- Messagerie support vérifiée dans Edge après rechargement : un client sans message ouvre désormais un fil unique vide, sans erreur 404.
 
 Ces éléments valident la **mise en ligne technique contrôlée**. Ils ne valent
 pas à eux seuls ouverture commerciale générale.

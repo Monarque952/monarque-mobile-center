@@ -6,8 +6,8 @@
 
 F9 consolide les preuves du frontend sur l’API MMC réelle, les contrôles ACL,
 les transitions métier, le rendu responsive et la capacité de reprise. Ce
-Le premier lancement contrôlé a été effectué sur le SHA
-`34089d5b03541211e9850476c9f0290b69e3c990`. L’ouverture commerciale générale
+Le dernier lancement contrôlé a été effectué sur le SHA
+`eea6353858fcdd778c7950ea49a28d8b82383264`. L’ouverture commerciale générale
 reste une décision séparée, notamment pour la validation humaine des parcours
 métier et des critères d’accessibilité.
 
@@ -46,7 +46,7 @@ est conservé comme preuve d’un défaut découvert puis corrigé.
 | Visite | Équipe — mission et événements | Contrat backend couvert ; parcours navigateur complet restant | Partiellement vérifié |
 | Dossier | Client/équipe — `/interventions` | création, mise à jour, archivage et lecture historique dans le smoke | Vérifié local sur le scénario smoke |
 | Devis | Client/équipe — `/quotes` | contrat de devis ; écran client contrôlé | Partiellement vérifié local |
-| Messagerie | Client/équipe — `/messages` | thread, ACL et intégration backend ; média à reprendre en navigateur | Partiellement vérifié local |
+| Messagerie | Client/équipe — `/messages` | thread, ACL, initialisation idempotente et vérification Edge du fil vide | Vérifié sur le scénario de régression |
 | Notifications | Client/équipe — `/notifications` | outbox et liste contrôlés par intégration ; livraison externe non activée | Partiellement vérifié local |
 | SAV | Client/équipe — `/warranty` | intégration SAV ; parcours navigateur complet restant | Partiellement vérifié |
 | Compte | Client — `/profile` | profil, sessions et clôture confirmée | Vérifié local sur le scénario smoke |
@@ -57,7 +57,7 @@ est conservé comme preuve d’un défaut découvert puis corrigé.
 ## Limites et décision
 
 La qualification technique de production contrôlée est **GO** pour le SHA
-`34089d5b03541211e9850476c9f0290b69e3c990`. L’ouverture commerciale générale
+`eea6353858fcdd778c7950ea49a28d8b82383264`. L’ouverture commerciale générale
 reste **conditionnée** tant que les éléments suivants ne sont pas prouvés :
 
 - traitement équipe complet avec un compte staff synthétique isolé ;
@@ -93,7 +93,7 @@ reste une décision opérationnelle après preuves manquantes.
 
 ## Qualification production contrôlée la plus récente
 
-Le déploiement du SHA `34089d5b03541211e9850476c9f0290b69e3c990` a été réalisé
+Le déploiement du SHA `eea6353858fcdd778c7950ea49a28d8b82383264` a été réalisé
 après CI post-merge verte. Les images API et Web sont épinglées à ce SHA, les
 migrations ont été appliquées avant le trafic et les trois conteneurs sont
 healthy. `public-smoke.sh` a confirmé les healthchecks, l’absence publique de
