@@ -1,14 +1,20 @@
-import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, Sse, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../security/auth.guard.js';
 import { CurrentActor } from '../security/current-actor.decorator.js';
 import type { Actor } from '../security/security.types.js';
 import { AssignConversationDto, AttachmentScanResultDto, CreateConversationNoteDto, SendMessageDto, SetConversationStatusDto, UploadAttachmentDto } from './messaging.dto.js';
 import { MessagingService } from './messaging.service.js';
+import { MessagingEventsService } from './messaging-events.service.js';
 
 @Controller('v1/staff')
 @UseGuards(AuthGuard)
 export class MessagingStaffController {
-  constructor(@Inject(MessagingService) private readonly messaging: MessagingService) {}
+  constructor(@Inject(MessagingService) private readonly messaging: MessagingService, @Inject(MessagingEventsService) private readonly events: MessagingEventsService) {}
+
+  @Sse('conversations/events')
+  eventsStream(@CurrentActor() actor: Actor) {
+    return this.events.staffStream(actor);
+  }
 
   @Get('attachments')
   listAttachments(@CurrentActor() actor: Actor) {

@@ -775,6 +775,20 @@
         ]
       }
     },
+    "/v1/me/conversation/events": {
+      "get": {
+        "operationId": "MessagingController_eventsStream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Messaging"
+        ]
+      }
+    },
     "/v1/me/conversation": {
       "get": {
         "operationId": "MessagingController_getConversation",
@@ -840,6 +854,20 @@
         },
         "tags": [
           "Messaging"
+        ]
+      }
+    },
+    "/v1/staff/conversations/events": {
+      "get": {
+        "operationId": "MessagingStaffController_eventsStream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
         ]
       }
     },

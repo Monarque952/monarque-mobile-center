@@ -169,7 +169,7 @@ le navigateur comme autorité.
 
 ## Mise en œuvre F10 — état vérifié
 
-F10 est désormais implémenté sur la branche de travail `feat/f10-team-inbox`.
+F10 est désormais implémenté sur la branche de travail `feat/messaging-realtime-context-security`.
 
 ### Backend livré
 
@@ -181,21 +181,26 @@ F10 est désormais implémenté sur la branche de travail `feat/f10-team-inbox`.
 
 ### Frontend livré
 
-`/admin/messages` est devenu une inbox responsive en trois zones : liste des conversations, fil client et contexte opérationnel. Elle comprend recherche, filtres, non-lus, attribution, statuts, notes internes séparées et actualisation de secours toutes les 15 secondes. Le composant de fil reste partagé avec l'espace client et les pièces jointes conservent leur ACL et leur quarantaine.
+`/admin/messages` est devenu une inbox responsive en trois zones : liste des conversations, fil client et contexte opérationnel. Elle comprend recherche, filtres, non-lus, attribution, statuts, notes internes séparées et actualisation temps réel SSE. Le polling de 15 secondes reste un filet de sécurité. Le composant de fil reste partagé avec l'espace client et les pièces jointes conservent leur ACL et leur quarantaine.
+
+### Durcissement complémentaire
+
+- `tar` est verrouillé en version corrigée `8.2.1` et `minimatch` en version corrigée `11.0.25` pour la chaîne TypeScript/ESLint ; les versions vulnérables signalées par Dependabot ne sont plus présentes dans le graphe installé.
+- `pnpm audit --prod --audit-level=low` ne signale aucune vulnérabilité connue.
 
 ### Preuves exécutées
 
 - typecheck, lint et build backend ;
-- test d'intégration messagerie : **6 tests passés**, dont les scénarios d'isolation, d'attribution refusée, de note interne et de compteur non lu ;
+- suite d'intégration backend : **48 tests passés**, dont les scénarios d'isolation, d'attribution refusée, de note interne, de compteur non lu, de localisation et de workflow métier ;
 - typecheck, lint et build frontend ;
 - validation du contrat API et gates frontend F0 à F9 : passées.
 
 ### Limites restantes explicitement conservées
 
-- le contexte de la troisième zone expose l'identité client dans F10 ; les dossiers, rendez-vous, devis et SAV seront branchés par leurs identifiants métier dans une évolution dédiée, sans dupliquer leur source de vérité ;
-- le temps réel WebSocket/SSE n'est pas encore livré : le polling de 15 secondes est un fallback opérationnel temporaire ;
+- les dossiers, rendez-vous, devis et SAV associés sont maintenant exposés comme liens contextuels issus des tables métier, sans duplication de leur source de vérité ;
+- le temps réel SSE est livré sur `/v1/me/conversation/events` et `/v1/staff/conversations/events`, propagé entre instances par PostgreSQL `LISTEN/NOTIFY` ; le polling de 15 secondes reste le fallback en cas de reconnexion ;
 - la vérification navigateur multi-écrans et l'accessibilité avec lecteur d'écran restent à exécuter sur la version déployée après fusion.
 
 ## Décision
 
-La messagerie F10 est maintenant adaptée à une première exploitation par une équipe : elle conserve exactement une conversation privée par client tout en offrant une vraie boîte de traitement, une attribution, des statuts et une collaboration interne. Elle ne doit être déclarée totalement finalisée qu'après CI de la PR, fusion contrôlée, vérification post-fusion et validation navigateur sur la version déployée. Le temps réel et les liens vers les objets métier restent les prochaines optimisations explicites.
+La messagerie F10 est maintenant adaptée à une première exploitation par une équipe : elle conserve exactement une conversation privée par client tout en offrant une vraie boîte de traitement, une attribution, des statuts, une collaboration interne, un contexte métier et une propagation temps réel distribuée. Elle ne doit être déclarée totalement finalisée qu'après CI de la PR, fusion contrôlée, vérification post-fusion et validation navigateur sur la version déployée.

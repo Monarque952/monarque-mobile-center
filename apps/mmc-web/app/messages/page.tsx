@@ -35,6 +35,8 @@ export default function MessagesPage() {
     return () => window.clearTimeout(timer);
   }, [load, scenarioTick]);
 
+  useEffect(() => messagesApi.subscribeEvents('client', () => { void load(); }), [load]);
+
   return (
     <AppShell
       mode="client"

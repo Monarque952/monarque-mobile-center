@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import * as schema from './schema.js';
 
 export type MmcDatabase = NodePgDatabase<typeof schema>;
@@ -24,6 +24,14 @@ export class DatabaseService implements OnModuleDestroy {
     } catch {
       return false;
     }
+  }
+
+  async notify(channel: string, payload: string): Promise<void> {
+    await this.pool.query('SELECT pg_notify($1, $2)', [channel, payload]);
+  }
+
+  async connectListener(): Promise<PoolClient> {
+    return this.pool.connect();
   }
 
   async onModuleDestroy(): Promise<void> {

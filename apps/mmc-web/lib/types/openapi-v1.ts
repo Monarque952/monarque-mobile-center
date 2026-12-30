@@ -501,6 +501,12 @@ export interface ConversationClientSummary {
   status: string;
   city: string | null;
   address?: string | null;
+  context?: {
+    cases: Array<{ id: string; label: string; status: string; href: string }>;
+    appointments: Array<{ id: string; label: string; status: string; href: string }>;
+    quotes: Array<{ id: string; label: string; status: string; href: string }>;
+    warranties: Array<{ id: string; label: string; status: string; href: string }>;
+  };
 }
 
 export interface ConversationInboxItem {
@@ -821,11 +827,13 @@ export const OPENAPI_V1_ENDPOINTS = {
   serviceCaseQuoteDecline: (caseId: string, quoteId: string) => `/v1/service-cases/${caseId}/quotes/${quoteId}/decline`,
   staffServiceCaseQuotes: (id: string) => `/v1/staff/service-cases/${id}/quotes`,
   messagesThread: '/v1/me/conversation',
+  conversationEvents: '/v1/me/conversation/events',
   messages: '/v1/me/conversation/messages',
   messageAttachments: '/v1/me/conversation/attachments',
   messageAttachment: (id: string) => `/v1/me/conversation/attachments/${id}`,
   staffMessagesThread: (accountId: string) => `/v1/staff/customers/${accountId}/conversation`,
   staffConversations: '/v1/staff/conversations',
+  staffConversationEvents: '/v1/staff/conversations/events',
   staffConversation: (id: string) => `/v1/staff/conversations/${id}`,
   staffConversationRead: (id: string) => `/v1/staff/conversations/${id}/read`,
   staffConversationAssign: (id: string) => `/v1/staff/conversations/${id}/assign`,
