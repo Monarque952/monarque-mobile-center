@@ -35,7 +35,7 @@ Copiez `.env.example` vers `.env.local` pour configurer l'accès à l'API `/v1` 
 | Variable | Défaut | Description |
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_API_BASE_URL` | `""` | Base URL de l'API REST `/v1` (ex. `https://api.monarque.cd`). Si vide, les mocks isolés sont actifs. |
-| `NEXT_PUBLIC_USE_MOCKS` | `"true"` | `"false"` pour désactiver les mocks dès que `NEXT_PUBLIC_API_BASE_URL` est renseigné. |
+| `NEXT_PUBLIC_USE_MOCKS` | `"true"` | `"false"` pour désactiver les mocks. Une base vide utilise alors les routes relatives `/v1` de la même origine. |
 | `NEXT_PUBLIC_API_TIMEOUT_MS` | `12000` | Délai maximal avant affichage de l'état connexion lente + retry. |
 
 Aucun token, mot de passe ou clé API ne doit être placé côté navigateur. MMC émet désormais une session serveur opaque dans un cookie `HttpOnly`; le frontend utilise exclusivement `credentials: 'include'`.

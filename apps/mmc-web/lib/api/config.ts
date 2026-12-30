@@ -14,7 +14,11 @@ export function isApiConfigured(): boolean {
 }
 
 export function shouldUseMocks(): boolean {
-  if (API_CONFIG.useMocksExplicit === 'false' && isApiConfigured()) {
+  // An empty base URL is valid in production: the web app and MMC API share
+  // the same origin and Nginx exposes the API below /v1. The explicit false
+  // flag must therefore disable mocks even when the base URL is relative or
+  // intentionally empty.
+  if (API_CONFIG.useMocksExplicit === 'false') {
     return false;
   }
   return true;
@@ -31,6 +35,8 @@ export function getApiModeLabel(): { mode: 'mock' | 'live'; label: string } {
   }
   return {
     mode: 'live',
-    label: `API REST /v1 configurée (${API_CONFIG.baseUrl})`,
+    label: API_CONFIG.baseUrl
+      ? `API REST /v1 configurée (${API_CONFIG.baseUrl})`
+      : 'API REST /v1 configurée sur la même origine',
   };
 }
