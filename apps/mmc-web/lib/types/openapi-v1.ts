@@ -491,6 +491,54 @@ export interface PrivateThread {
   messages: ThreadMessage[];
 }
 
+export type ConversationStatus = 'OPEN' | 'WAITING_CUSTOMER' | 'WAITING_MMC' | 'RESOLVED' | 'ARCHIVED';
+
+export interface ConversationClientSummary {
+  id: string;
+  displayName: string;
+  email: string | null;
+  phone: string | null;
+  status: string;
+  city: string | null;
+  address?: string | null;
+}
+
+export interface ConversationInboxItem {
+  id: string;
+  clientAccountId: string;
+  assignedAgentId: string | null;
+  status: ConversationStatus;
+  createdAt: string;
+  updatedAt: string;
+  client: ConversationClientSummary;
+  unreadCount: number;
+  lastMessage: { id: string; body: string | null; kind: string; createdAt: string; authorName: string } | null;
+}
+
+export interface ConversationAgent {
+  id: string;
+  displayName: string;
+  email: string | null;
+  roles: string[];
+}
+
+export interface ConversationNote {
+  id: string;
+  conversationId: string;
+  authorAccountId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface StaffConversationDetail {
+  conversation: { id: string; clientAccountId: string; assignedAgentId: string | null; status: ConversationStatus; createdAt: string; updatedAt: string };
+  client: ConversationClientSummary;
+  messages: ThreadMessage[];
+  notes: ConversationNote[];
+  unreadCount: number;
+}
+
 export type NotificationCategory =
   | 'DOSSIER'
   | 'QUOTE'
@@ -777,6 +825,13 @@ export const OPENAPI_V1_ENDPOINTS = {
   messageAttachments: '/v1/me/conversation/attachments',
   messageAttachment: (id: string) => `/v1/me/conversation/attachments/${id}`,
   staffMessagesThread: (accountId: string) => `/v1/staff/customers/${accountId}/conversation`,
+  staffConversations: '/v1/staff/conversations',
+  staffConversation: (id: string) => `/v1/staff/conversations/${id}`,
+  staffConversationRead: (id: string) => `/v1/staff/conversations/${id}/read`,
+  staffConversationAssign: (id: string) => `/v1/staff/conversations/${id}/assign`,
+  staffConversationStatus: (id: string) => `/v1/staff/conversations/${id}/status`,
+  staffConversationNotes: (id: string) => `/v1/staff/conversations/${id}/notes`,
+  staffConversationAgents: '/v1/staff/conversation-agents',
   staffMessages: (accountId: string) => `/v1/staff/customers/${accountId}/conversation/messages`,
   staffMessageAttachments: (accountId: string) => `/v1/staff/customers/${accountId}/conversation/attachments`,
   notifications: '/v1/notifications',

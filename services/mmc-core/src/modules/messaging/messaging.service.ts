@@ -1,11 +1,15 @@
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
+import { and, asc, desc, eq, gt, ilike, inArray, isNull, lt, or, type SQL } from 'drizzle-orm';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   attachmentScanStatuses,
   attachments,
+  accountRoles,
   conversationStatuses,
+  conversationNotes,
+  conversationReads,
   conversations,
+  identityAccounts,
   messageKinds,
   messages,
   type AttachmentScanStatus,
@@ -17,7 +21,7 @@ import { AuthorizationService } from '../security/authorization.service.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import type { Actor } from '../security/security.types.js';
 import { PrivateObjectStorageService } from './private-object-storage.service.js';
-import type { AttachmentView, ConversationView, MessageView } from './messaging.types.js';
+import type { AttachmentView, ConversationNoteView, ConversationView, MessageView } from './messaging.types.js';
 
 const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'application/pdf', 'audio/mpeg', 'audio/wav']);
 const maxAttachmentBytes = 10 * 1024 * 1024;
@@ -44,6 +48,123 @@ export class MessagingService {
     // the first message. Creation remains idempotent on clientAccountId.
     const conversation = await this.getOrCreateConversation(clientAccountId);
     return { conversation: this.conversationView(conversation), messages: await this.listMessages(actor, conversation.id) };
+  }
+
+  async listStaffConversations(actor: Actor, filters: { status?: string; assignedTo?: string; unread?: boolean; query?: string; cursor?: string; limit?: string }) {
+    this.authorization.requireMessagingStaff(actor);
+    const parsedLimit = Math.min(Math.max(Number(filters.limit ?? 30) || 30, 1), 100);
+    const conditions: SQL[] = [eq(identityAccounts.kind, 'CLIENT')];
+    if (filters.status && conversationStatuses.includes(filters.status as typeof conversationStatuses[number])) conditions.push(eq(conversations.status, filters.status));
+    if (filters.assignedTo === 'unassigned') conditions.push(isNull(conversations.assignedAgentId));
+    else if (filters.assignedTo && filters.assignedTo !== 'mine') conditions.push(eq(conversations.assignedAgentId, filters.assignedTo));
+    else if (filters.assignedTo === 'mine') conditions.push(eq(conversations.assignedAgentId, actor.id));
+    if (filters.query?.trim()) {
+      const q = `%${filters.query.trim()}%`;
+      conditions.push(or(ilike(identityAccounts.displayName, q), ilike(identityAccounts.email, q), ilike(identityAccounts.phone, q))!);
+    }
+    if (filters.cursor) {
+      const cursorDate = new Date(filters.cursor);
+      if (!Number.isNaN(cursorDate.getTime())) conditions.push(lt(conversations.updatedAt, cursorDate));
+    }
+    const rows = await this.database.db.select({ conversation: conversations, client: identityAccounts })
+      .from(conversations)
+      .innerJoin(identityAccounts, eq(identityAccounts.id, conversations.clientAccountId))
+      .where(and(...conditions))
+      .orderBy(desc(conversations.updatedAt), desc(conversations.id))
+      .limit(parsedLimit + 1);
+    const hasMore = rows.length > parsedLimit;
+    const page = rows.slice(0, parsedLimit);
+    const items = await Promise.all(page.map(async ({ conversation, client }) => {
+      const [latest, unreadCount] = await Promise.all([
+        this.database.db.select({ message: messages, authorName: identityAccounts.displayName }).from(messages).innerJoin(identityAccounts, eq(identityAccounts.id, messages.authorAccountId)).where(eq(messages.conversationId, conversation.id)).orderBy(desc(messages.createdAt)).limit(1),
+        this.unreadCount(actor.id, conversation.id, conversation.clientAccountId),
+      ]);
+      if (filters.unread && unreadCount === 0) return null;
+      const last = latest[0];
+      return {
+        ...this.conversationView(conversation),
+        client: { id: client.id, displayName: client.displayName, email: client.email, phone: client.phone, status: client.status, city: client.city },
+        unreadCount,
+        lastMessage: last ? { id: last.message.id, body: last.message.body, kind: this.value(messageKinds, last.message.kind, 'message kind'), createdAt: last.message.createdAt, authorName: last.authorName } : null,
+      };
+    }));
+    const filtered = items.filter((item): item is NonNullable<typeof item> => item !== null);
+    return { items: filtered, nextCursor: hasMore && filtered.length > 0 ? filtered.at(-1)?.updatedAt.toISOString() : null };
+  }
+
+  async listConversationAgents(actor: Actor) {
+    this.authorization.requireMessagingStaff(actor);
+    const rows = await this.database.db.select({ id: identityAccounts.id, displayName: identityAccounts.displayName, email: identityAccounts.email, role: accountRoles.role })
+      .from(identityAccounts)
+      .innerJoin(accountRoles, and(eq(accountRoles.accountId, identityAccounts.id), isNull(accountRoles.revokedAt)))
+      .where(and(eq(identityAccounts.kind, 'STAFF'), eq(identityAccounts.status, 'ACTIVE'), inArray(accountRoles.role, ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES'])))
+      .orderBy(asc(identityAccounts.displayName));
+    const agents = new Map<string, { id: string; displayName: string; email: string | null; roles: string[] }>();
+    for (const row of rows) {
+      const current = agents.get(row.id) ?? { id: row.id, displayName: row.displayName, email: row.email, roles: [] };
+      current.roles.push(row.role);
+      agents.set(row.id, current);
+    }
+    return [...agents.values()];
+  }
+
+  async getStaffConversationDetail(actor: Actor, conversationId: string) {
+    this.authorization.requireMessagingStaff(actor);
+    const conversation = await this.getConversation(conversationId);
+    const client = await this.getClientSummary(conversation.clientAccountId);
+    const [messagesView, notes, unreadCount] = await Promise.all([
+      this.listMessages(actor, conversation.id),
+      this.listConversationNotes(actor, conversation.id),
+      this.unreadCount(actor.id, conversation.id, conversation.clientAccountId),
+    ]);
+    return { conversation: this.conversationView(conversation), client, messages: messagesView, notes, unreadCount };
+  }
+
+  async markStaffConversationRead(actor: Actor, conversationId: string) {
+    this.authorization.requireMessagingStaff(actor);
+    const conversation = await this.getConversation(conversationId);
+    const readAt = new Date();
+    await this.database.db.insert(conversationReads).values({ conversationId, accountId: actor.id, lastReadAt: readAt })
+      .onConflictDoUpdate({ target: [conversationReads.conversationId, conversationReads.accountId], set: { lastReadAt: readAt } });
+    return { conversationId: conversation.id, readAt: readAt.toISOString() };
+  }
+
+  async assignConversation(actor: Actor, conversationId: string, assignedAgentId: string | null) {
+    this.authorization.requireMessagingStaff(actor);
+    const conversation = await this.getConversation(conversationId);
+    if (assignedAgentId) {
+      const agent = await this.database.db.select({ id: identityAccounts.id }).from(identityAccounts).innerJoin(accountRoles, and(eq(accountRoles.accountId, identityAccounts.id), isNull(accountRoles.revokedAt))).where(and(eq(identityAccounts.id, assignedAgentId), eq(identityAccounts.kind, 'STAFF'), eq(identityAccounts.status, 'ACTIVE'), inArray(accountRoles.role, ['SUPER_ADMIN', 'ADMIN', 'SUPPORT', 'SALES']))).limit(1);
+      if (!agent[0]) throw new BadRequestException('An active messaging staff account is required');
+    }
+    const updated = await this.database.db.update(conversations).set({ assignedAgentId, updatedAt: new Date() }).where(eq(conversations.id, conversation.id)).returning();
+    if (!updated[0]) throw new NotFoundException('Conversation not found');
+    await this.audit.record({ actorAccountId: actor.id, action: assignedAgentId ? 'CONVERSATION_ASSIGNED' : 'CONVERSATION_UNASSIGNED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS', metadata: { assignedAgentId } });
+    return this.conversationView(updated[0]);
+  }
+
+  async setConversationStatus(actor: Actor, conversationId: string, status: typeof conversationStatuses[number]) {
+    this.authorization.requireMessagingStaff(actor);
+    if (!conversationStatuses.includes(status)) throw new BadRequestException('Unknown conversation status');
+    const conversation = await this.getConversation(conversationId);
+    const updated = await this.database.db.update(conversations).set({ status, updatedAt: new Date() }).where(eq(conversations.id, conversation.id)).returning();
+    if (!updated[0]) throw new NotFoundException('Conversation not found');
+    await this.audit.record({ actorAccountId: actor.id, action: 'CONVERSATION_STATUS_CHANGED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS', metadata: { from: conversation.status, to: status } });
+    return this.conversationView(updated[0]);
+  }
+
+  async listConversationNotes(actor: Actor, conversationId: string): Promise<ConversationNoteView[]> {
+    this.authorization.requireMessagingStaff(actor);
+    await this.getConversation(conversationId);
+    const rows = await this.database.db.select({ note: conversationNotes, authorName: identityAccounts.displayName }).from(conversationNotes).innerJoin(identityAccounts, eq(identityAccounts.id, conversationNotes.authorAccountId)).where(eq(conversationNotes.conversationId, conversationId)).orderBy(asc(conversationNotes.createdAt));
+    return rows.map((row) => ({ ...row.note, authorName: row.authorName }));
+  }
+
+  async addConversationNote(actor: Actor, conversationId: string, body: string) {
+    this.authorization.requireMessagingStaff(actor);
+    await this.getConversation(conversationId);
+    const note = await this.database.db.insert(conversationNotes).values({ id: randomUUID(), conversationId, authorAccountId: actor.id, body: body.trim() }).returning();
+    await this.audit.record({ actorAccountId: actor.id, action: 'CONVERSATION_INTERNAL_NOTE_CREATED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS' });
+    return { ...note[0], authorName: actor.displayName };
   }
 
   async sendOwnMessage(actor: Actor, input: { kind: MessageKind; clientMessageId: string; body?: string; attachmentIds?: string[] }) {
@@ -113,6 +234,27 @@ export class MessagingService {
   private async findConversation(clientAccountId: string) {
     const rows = await this.database.db.select().from(conversations).where(eq(conversations.clientAccountId, clientAccountId)).limit(1);
     return rows[0] ?? null;
+  }
+
+  private async getClientSummary(accountId: string) {
+    const rows = await this.database.db.select({ id: identityAccounts.id, displayName: identityAccounts.displayName, email: identityAccounts.email, phone: identityAccounts.phone, status: identityAccounts.status, city: identityAccounts.city, address: identityAccounts.address })
+      .from(identityAccounts)
+      .where(and(eq(identityAccounts.id, accountId), eq(identityAccounts.kind, 'CLIENT')))
+      .limit(1);
+    if (!rows[0]) throw new NotFoundException('Client not found');
+    return rows[0];
+  }
+
+  private async unreadCount(actorId: string, conversationId: string, clientAccountId: string) {
+    const reads = await this.database.db.select({ lastReadAt: conversationReads.lastReadAt })
+      .from(conversationReads)
+      .where(and(eq(conversationReads.conversationId, conversationId), eq(conversationReads.accountId, actorId)))
+      .limit(1);
+    const cutoff = reads[0]?.lastReadAt ?? new Date(0);
+    const rows = await this.database.db.select({ id: messages.id })
+      .from(messages)
+      .where(and(eq(messages.conversationId, conversationId), eq(messages.authorAccountId, clientAccountId), gt(messages.createdAt, cutoff)));
+    return rows.length;
   }
 
   private async getConversation(conversationId: string) {

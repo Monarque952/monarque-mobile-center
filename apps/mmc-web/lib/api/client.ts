@@ -31,6 +31,11 @@ import {
   type OperationsOverview,
   type OutboxRecord,
   type PrivateThread,
+  type ConversationInboxItem,
+  type ConversationAgent,
+  type StaffConversationDetail,
+  type ConversationNote,
+  type ConversationStatus,
   type ProfileUpdatePayload,
   type RegistrationPayload,
   type AuthActionResult,
@@ -373,6 +378,47 @@ export const quotesApi = {
 };
 
 export const messagesApi = {
+  listStaffConversations(filters: { status?: ConversationStatus; assignedTo?: string; unread?: boolean; q?: string } = {}): Promise<{ items: ConversationInboxItem[]; nextCursor: string | null }> {
+    if (shouldUseMocks()) return Promise.resolve({ items: [], nextCursor: null });
+    const params = new URLSearchParams();
+    if (filters.status) params.set('status', filters.status);
+    if (filters.assignedTo) params.set('assignedTo', filters.assignedTo);
+    if (filters.unread) params.set('unread', 'true');
+    if (filters.q?.trim()) params.set('q', filters.q.trim());
+    const query = params.toString();
+    return httpRequest<{ items: ConversationInboxItem[]; nextCursor: string | null }>(`${OPENAPI_V1_ENDPOINTS.staffConversations}${query ? `?${query}` : ''}`);
+  },
+  listConversationAgents(): Promise<ConversationAgent[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<ConversationAgent[]>(OPENAPI_V1_ENDPOINTS.staffConversationAgents);
+  },
+  getStaffConversation(id: string): Promise<StaffConversationDetail> {
+    if (shouldUseMocks()) return Promise.reject(new Error('La conversation équipe nécessite l’API configurée.'));
+    return httpRequest<StaffConversationDetail>(OPENAPI_V1_ENDPOINTS.staffConversation(id)).then((detail) => ({
+      ...detail,
+      messages: detail.messages.map((message) => normalizeConversation({ conversation: detail.conversation, messages: [message] }).messages[0]),
+    }));
+  },
+  markStaffConversationRead(id: string): Promise<void> {
+    if (shouldUseMocks()) return Promise.resolve();
+    return httpRequest<void>(OPENAPI_V1_ENDPOINTS.staffConversationRead(id), { method: 'POST' });
+  },
+  assignStaffConversation(id: string, assignedAgentId: string | null): Promise<void> {
+    if (shouldUseMocks()) return Promise.resolve();
+    return httpRequest<void>(OPENAPI_V1_ENDPOINTS.staffConversationAssign(id), { method: 'POST', body: { assignedAgentId } });
+  },
+  setStaffConversationStatus(id: string, status: ConversationStatus): Promise<void> {
+    if (shouldUseMocks()) return Promise.resolve();
+    return httpRequest<void>(OPENAPI_V1_ENDPOINTS.staffConversationStatus(id), { method: 'POST', body: { status } });
+  },
+  listConversationNotes(id: string): Promise<ConversationNote[]> {
+    if (shouldUseMocks()) return Promise.resolve([]);
+    return httpRequest<ConversationNote[]>(OPENAPI_V1_ENDPOINTS.staffConversationNotes(id));
+  },
+  addConversationNote(id: string, body: string): Promise<ConversationNote> {
+    if (shouldUseMocks()) return Promise.reject(new Error('Les notes internes nécessitent l’API configurée.'));
+    return httpRequest<ConversationNote>(OPENAPI_V1_ENDPOINTS.staffConversationNotes(id), { method: 'POST', body: { body } });
+  },
   getThread(scope: 'client' | 'support' = 'client', accountId?: string): Promise<PrivateThread> {
     if (shouldUseMocks()) return mockHandlers.getThread(scope);
     if (scope === 'support' && !accountId) {

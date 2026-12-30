@@ -413,6 +413,25 @@ export const attachments = mmcSchema.table('attachments', {
   scannedAt: timestamp('scanned_at', { withTimezone: true }),
 });
 
+export const conversationReads = mmcSchema.table('conversation_reads', {
+  conversationId: text('conversation_id').notNull().references(() => conversations.id),
+  accountId: text('account_id').notNull().references(() => identityAccounts.id),
+  lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull(),
+}, (table) => ({
+  readKey: primaryKey({ columns: [table.conversationId, table.accountId] }),
+  accountIndex: index('conversation_reads_account_idx').on(table.accountId),
+}));
+
+export const conversationNotes = mmcSchema.table('conversation_notes', {
+  id: text('id').primaryKey(),
+  conversationId: text('conversation_id').notNull().references(() => conversations.id),
+  authorAccountId: text('author_account_id').notNull().references(() => identityAccounts.id),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  conversationCreatedIndex: index('conversation_notes_conversation_created_idx').on(table.conversationId, table.createdAt),
+}));
+
 export const outboxEvents = mmcSchema.table('outbox_events', {
   id: text('id').primaryKey(),
   eventType: text('event_type').notNull(),
@@ -531,7 +550,7 @@ export const ownershipProofStatuses = ['NOT_REQUIRED', 'PENDING', 'VERIFIED', 'R
 export const deviceCategories = ['SMARTPHONE', 'TABLET', 'COMPUTER', 'CONSOLE', 'CAMERA', 'OTHER'] as const;
 export const currencies = ['USD', 'CDF'] as const;
 export const quoteStatuses = ['ISSUED', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'SUPERSEDED'] as const;
-export const conversationStatuses = ['OPEN', 'ARCHIVED'] as const;
+export const conversationStatuses = ['OPEN', 'WAITING_CUSTOMER', 'WAITING_MMC', 'RESOLVED', 'ARCHIVED'] as const;
 export const messageKinds = ['TEXT', 'IMAGE', 'DOCUMENT', 'VOICE'] as const;
 export const attachmentScanStatuses = ['QUARANTINED', 'SAFE', 'REJECTED'] as const;
 export const outboxStatuses = ['PENDING', 'PROCESSING', 'DELIVERED', 'DEAD'] as const;

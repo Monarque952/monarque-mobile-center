@@ -103,6 +103,49 @@ describe('private messaging and attachments integration', () => {
     assert.notEqual(own.json().conversation.id, conversationId);
   });
 
+  it('provides a team inbox with unread tracking, assignment, status and private notes', async () => {
+    currentActor = clientA;
+    const incoming = await app.inject({ method: 'POST', url: '/v1/me/conversation/messages', body: { kind: 'TEXT', clientMessageId: 'client-a-inbox-1', body: 'Need a home visit' } });
+    assert.equal(incoming.statusCode, 201);
+
+    currentActor = support;
+    const inbox = await app.inject({ method: 'GET', url: '/v1/staff/conversations?unread=true&q=Client%20A' });
+    assert.equal(inbox.statusCode, 200);
+    assert.ok(inbox.json().items.some((item: { id: string; unreadCount: number; client: { id: string } }) => item.id === conversationId && item.unreadCount >= 1 && item.client.id === clientA.id));
+
+    const agents = await app.inject({ method: 'GET', url: '/v1/staff/conversation-agents' });
+    assert.equal(agents.statusCode, 200);
+    assert.ok(agents.json().some((agent: { id: string }) => agent.id === support.id));
+
+    const assigned = await app.inject({ method: 'POST', url: `/v1/staff/conversations/${conversationId}/assign`, body: { assignedAgentId: support.id } });
+    assert.equal(assigned.statusCode, 201);
+    assert.equal(assigned.json().assignedAgentId, support.id);
+
+    const invalidAssignment = await app.inject({ method: 'POST', url: `/v1/staff/conversations/${conversationId}/assign`, body: { assignedAgentId: technician.id } });
+    assert.equal(invalidAssignment.statusCode, 400);
+
+    const status = await app.inject({ method: 'POST', url: `/v1/staff/conversations/${conversationId}/status`, body: { status: 'WAITING_CUSTOMER' } });
+    assert.equal(status.statusCode, 201);
+    assert.equal(status.json().status, 'WAITING_CUSTOMER');
+
+    const note = await app.inject({ method: 'POST', url: `/v1/staff/conversations/${conversationId}/notes`, body: { body: 'Client priorise une intervention à domicile.' } });
+    assert.equal(note.statusCode, 201);
+    const detail = await app.inject({ method: 'GET', url: `/v1/staff/conversations/${conversationId}` });
+    assert.equal(detail.statusCode, 200);
+    assert.equal(detail.json().notes.length, 1);
+    assert.equal(detail.json().notes[0].body, 'Client priorise une intervention à domicile.');
+
+    const marked = await app.inject({ method: 'POST', url: `/v1/staff/conversations/${conversationId}/read` });
+    assert.equal(marked.statusCode, 201);
+    const readInbox = await app.inject({ method: 'GET', url: `/v1/staff/conversations?q=Client%20A` });
+    assert.equal(readInbox.statusCode, 200);
+    assert.equal(readInbox.json().items.find((item: { id: string }) => item.id === conversationId)?.unreadCount, 0);
+
+    currentActor = technician;
+    const denied = await app.inject({ method: 'GET', url: '/v1/staff/conversations' });
+    assert.equal(denied.statusCode, 403);
+  });
+
   it('keeps attachments private, quarantined until scan, and rejects unsafe results', async () => {
     const pdf = Buffer.from('%PDF-1.4\n').toString('base64');
     currentActor = clientA;

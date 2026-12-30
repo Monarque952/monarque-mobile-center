@@ -20,6 +20,15 @@ export interface MessageView {
   attachments: AttachmentView[];
 }
 
+export interface ConversationNoteView {
+  id: string;
+  conversationId: string;
+  authorAccountId: string;
+  authorName: string;
+  body: string;
+  createdAt: Date;
+}
+
 export interface AttachmentView {
   id: string;
   messageId: string | null;

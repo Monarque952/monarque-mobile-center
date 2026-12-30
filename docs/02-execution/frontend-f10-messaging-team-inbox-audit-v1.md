@@ -167,10 +167,35 @@ le navigateur comme autorité.
   contraste ;
 - smoke multi-clients avec plusieurs membres synthétiques de l'équipe.
 
+## Mise en œuvre F10 — état vérifié
+
+F10 est désormais implémenté sur la branche de travail `feat/f10-team-inbox`.
+
+### Backend livré
+
+- `GET /v1/staff/conversations` fournit la collection paginée par curseur avec recherche, statut, attribution et filtre non lu.
+- `GET /v1/staff/conversations/{conversationId}` fournit le fil, l'identité client, les notes internes et le compteur non lu.
+- `GET /v1/staff/conversation-agents` ne retourne que les comptes staff actifs autorisés à traiter la messagerie.
+- lecture, attribution, changement de statut et notes internes ont des routes dédiées et sont audités ; un technicien ou un compte inéligible ne peut pas être choisi comme responsable.
+- `conversation_reads` et `conversation_notes` sont persistées par migration.
+
+### Frontend livré
+
+`/admin/messages` est devenu une inbox responsive en trois zones : liste des conversations, fil client et contexte opérationnel. Elle comprend recherche, filtres, non-lus, attribution, statuts, notes internes séparées et actualisation de secours toutes les 15 secondes. Le composant de fil reste partagé avec l'espace client et les pièces jointes conservent leur ACL et leur quarantaine.
+
+### Preuves exécutées
+
+- typecheck, lint et build backend ;
+- test d'intégration messagerie : **6 tests passés**, dont les scénarios d'isolation, d'attribution refusée, de note interne et de compteur non lu ;
+- typecheck, lint et build frontend ;
+- validation du contrat API et gates frontend F0 à F9 : passées.
+
+### Limites restantes explicitement conservées
+
+- le contexte de la troisième zone expose l'identité client dans F10 ; les dossiers, rendez-vous, devis et SAV seront branchés par leurs identifiants métier dans une évolution dédiée, sans dupliquer leur source de vérité ;
+- le temps réel WebSocket/SSE n'est pas encore livré : le polling de 15 secondes est un fallback opérationnel temporaire ;
+- la vérification navigateur multi-écrans et l'accessibilité avec lecteur d'écran restent à exécuter sur la version déployée après fusion.
+
 ## Décision
 
-La messagerie actuelle est **correcte pour un MVP de consultation d'un fil
-client**, mais **non optimale et insuffisante pour l'exploitation quotidienne
-par une équipe**. La prochaine évolution prioritaire doit être F10 :
-boîte de réception d'équipe, attribution, statuts, contexte opérationnel et
-temps réel, tout en conservant exactement une conversation privée par client.
+La messagerie F10 est maintenant adaptée à une première exploitation par une équipe : elle conserve exactement une conversation privée par client tout en offrant une vraie boîte de traitement, une attribution, des statuts et une collaboration interne. Elle ne doit être déclarée totalement finalisée qu'après CI de la PR, fusion contrôlée, vérification post-fusion et validation navigateur sur la version déployée. Le temps réel et les liens vers les objets métier restent les prochaines optimisations explicites.

@@ -32,6 +32,7 @@
     "frontend:f7:check": "node scripts/ci/validate-frontend-f7.mjs",
     "frontend:f8:check": "node scripts/ci/validate-frontend-f8.mjs",
     "frontend:f9:check": "node scripts/ci/validate-frontend-f9.mjs",
+    "frontend:f10:check": "node scripts/ci/validate-frontend-f10.mjs",
     "ops:validate": "node scripts/ci/validate-ops-assets.mjs",
     "local:full-stack-smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/full-stack-smoke.ps1",
     "local:reset-test-db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/reset-test-database.ps1 -ConfirmReset",
