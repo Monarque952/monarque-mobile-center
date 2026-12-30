@@ -10,6 +10,18 @@ Utiliser uniquement un SHA complet déjà fusionné sur `main`, avec CI de PR et
 CI post-merge vertes. Construire ou charger les deux images portant exactement
 ce SHA :
 
+Pour l’image web, le build de production doit obligatoirement utiliser le mode
+API réel. Une base vide est volontaire : Nginx route les appels relatifs `/v1`
+vers le conteneur API de la même origine.
+
+```bash
+docker build --file apps/mmc-web/Dockerfile \
+  --tag "mmc-web:${mmc_sha}" \
+  --build-arg NEXT_PUBLIC_USE_MOCKS=false .
+```
+
+Ne jamais publier une image web construite avec `NEXT_PUBLIC_USE_MOCKS=true`.
+
 ```bash
 mmc_sha='<SHA_COMPLET_VALIDE_PAR_CI>'
 docker image inspect "mmc-core:${mmc_sha}" >/dev/null
