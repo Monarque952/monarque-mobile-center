@@ -12,10 +12,12 @@ export function MessageThread({
   thread,
   onSendMessage,
   onDownloadAttachment,
+  isStaff = false,
 }: {
   thread: PrivateThread;
     onSendMessage: (body: string, idempotencyKey: string, attachment?: File, simulateFail?: boolean) => Promise<ThreadMessage>;
   onDownloadAttachment?: (id: string, fileName: string) => Promise<void>;
+  isStaff?: boolean;
 }) {
   const [messages, setMessages] = useState<ThreadMessage[]>(thread.messages);
   const [draft, setDraft] = useState('');
@@ -41,8 +43,8 @@ export function MessageThread({
           threadId: thread.id,
           clientId: thread.clientId,
           senderId: 'me',
-          senderName: 'Vous',
-          senderRole: 'client',
+          senderName: isStaff ? 'Vous — équipe MMC' : 'Vous',
+          senderRole: isStaff ? 'support' : 'client',
           body,
           createdAt: new Date().toISOString(),
           deliveryStatus: 'SENDING',
@@ -56,7 +58,7 @@ export function MessageThread({
                   mimeType: file.type,
                   scanStatus: 'QUARANTINED',
                   uploadedAt: new Date().toISOString(),
-                  senderName: 'Vous',
+                  senderName: isStaff ? 'Vous — équipe MMC' : 'Vous',
                 },
               ]
             : [],
@@ -122,7 +124,7 @@ export function MessageThread({
       <div className="p-5 space-y-5 max-h-[520px] overflow-y-auto" aria-live="polite">
         {messages.length === 0 ? (
           <p className="text-sm text-[#5C5170] text-center py-8">
-            Aucun message échangé pour le moment. Écrivez à l’équipe MonarQue Mobile Center ci-dessous.
+            Aucun message échangé pour le moment. {isStaff ? 'Répondez au client ci-dessous.' : 'Écrivez à l’équipe MonarQue Mobile Center ci-dessous.'}
           </p>
         ) : (
           messages.map((msg) => {

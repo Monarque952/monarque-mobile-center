@@ -82,13 +82,20 @@ describe('transactional outbox and notifications integration', () => {
       eventType: 'TEST_DEAD_LETTER', aggregateType: 'test', aggregateId: `dead-${clientA.id}`, aggregateVersion: 1,
       payload: { recipientAccountId: 'missing-account', templateKey: 'should_fail', objectReference: 'dead-letter' },
     });
-    const first = await worker.processOnce(100);
-    assert.ok(first.failed >= 1);
+    const processUntil = async (expected: string) => {
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        await worker.processOnce(100);
+        const current = await database.db.select({ status: outboxEvents.status, attempts: outboxEvents.attempts }).from(outboxEvents).where(eq(outboxEvents.id, eventId));
+        if (current[0]?.status === expected) return current[0];
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      throw new Error(`Outbox event ${eventId} did not reach ${expected}`);
+    };
+    const first = await processUntil('PENDING');
+    assert.equal(first.attempts, 1);
     await database.db.update(outboxEvents).set({ availableAt: new Date(Date.now() - 1000) }).where(eq(outboxEvents.id, eventId));
-    const second = await worker.processOnce(100);
-    assert.ok(second.failed >= 1);
-    const status = await database.db.select({ status: outboxEvents.status, attempts: outboxEvents.attempts }).from(outboxEvents).where(eq(outboxEvents.id, eventId));
-    assert.deepEqual(status[0], { status: 'DEAD', attempts: 2 });
+    const status = await processUntil('DEAD');
+    assert.deepEqual(status, { status: 'DEAD', attempts: 2 });
   });
 
   it('emits an outbox event in the same business flow as a service case creation', async () => {

@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../security/auth.guard.js';
 import { CurrentActor } from '../security/current-actor.decorator.js';
 import type { Actor } from '../security/security.types.js';
-import { AttachmentScanResultDto, SendMessageDto, UploadAttachmentDto } from './messaging.dto.js';
+import { AssignConversationDto, AttachmentScanResultDto, CreateConversationNoteDto, SendMessageDto, SetConversationStatusDto, UploadAttachmentDto } from './messaging.dto.js';
 import { MessagingService } from './messaging.service.js';
 
 @Controller('v1/staff')
@@ -13,6 +13,53 @@ export class MessagingStaffController {
   @Get('attachments')
   listAttachments(@CurrentActor() actor: Actor) {
     return this.messaging.listStaffAttachments(actor);
+  }
+
+  @Get('conversations')
+  listConversations(@CurrentActor() actor: Actor, @Query('status') status?: string, @Query('assignedTo') assignedTo?: string, @Query('unread') unread?: string, @Query('q') query?: string, @Query('cursor') cursor?: string, @Query('limit') limit?: string) {
+    return this.messaging.listStaffConversations(actor, {
+      ...(status ? { status } : {}),
+      ...(assignedTo ? { assignedTo } : {}),
+      unread: unread === 'true',
+      ...(query ? { query } : {}),
+      ...(cursor ? { cursor } : {}),
+      ...(limit ? { limit } : {}),
+    });
+  }
+
+  @Get('conversation-agents')
+  listConversationAgents(@CurrentActor() actor: Actor) {
+    return this.messaging.listConversationAgents(actor);
+  }
+
+  @Get('conversations/:conversationId')
+  getConversationById(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string) {
+    return this.messaging.getStaffConversationDetail(actor, conversationId);
+  }
+
+  @Post('conversations/:conversationId/read')
+  markConversationRead(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string) {
+    return this.messaging.markStaffConversationRead(actor, conversationId);
+  }
+
+  @Post('conversations/:conversationId/assign')
+  assignConversation(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string, @Body() body: AssignConversationDto) {
+    return this.messaging.assignConversation(actor, conversationId, body.assignedAgentId ?? null);
+  }
+
+  @Post('conversations/:conversationId/status')
+  setConversationStatus(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string, @Body() body: SetConversationStatusDto) {
+    return this.messaging.setConversationStatus(actor, conversationId, body.status);
+  }
+
+  @Get('conversations/:conversationId/notes')
+  listConversationNotes(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string) {
+    return this.messaging.listConversationNotes(actor, conversationId);
+  }
+
+  @Post('conversations/:conversationId/notes')
+  addConversationNote(@CurrentActor() actor: Actor, @Param('conversationId') conversationId: string, @Body() body: CreateConversationNoteDto) {
+    return this.messaging.addConversationNote(actor, conversationId, body.body);
   }
 
   @Get('customers/:accountId/conversation')

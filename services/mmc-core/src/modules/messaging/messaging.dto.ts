@@ -1,5 +1,6 @@
 import { ArrayMaxSize, IsArray, IsBase64, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { attachmentScanStatuses, messageKinds } from '../../platform/database/schema.js';
+import { conversationStatuses } from '../../platform/database/schema.js';
 
 export class SendMessageDto {
   @IsIn(messageKinds) kind!: (typeof messageKinds)[number];
@@ -16,4 +17,16 @@ export class UploadAttachmentDto {
 
 export class AttachmentScanResultDto {
   @IsIn(attachmentScanStatuses) scanStatus!: (typeof attachmentScanStatuses)[number];
+}
+
+export class AssignConversationDto {
+  @IsOptional() @IsString() @MaxLength(128) assignedAgentId?: string | null;
+}
+
+export class SetConversationStatusDto {
+  @IsIn(conversationStatuses) status!: (typeof conversationStatuses)[number];
+}
+
+export class CreateConversationNoteDto {
+  @IsString() @MinLength(1) @MaxLength(4000) body!: string;
 }

@@ -857,6 +857,116 @@
         ]
       }
     },
+    "/v1/staff/conversations": {
+      "get": {
+        "operationId": "MessagingStaffController_listConversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversation-agents": {
+      "get": {
+        "operationId": "MessagingStaffController_listConversationAgents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversationId}": {
+      "get": {
+        "operationId": "MessagingStaffController_getConversationById",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversationId}/read": {
+      "post": {
+        "operationId": "MessagingStaffController_markConversationRead",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversationId}/assign": {
+      "post": {
+        "operationId": "MessagingStaffController_assignConversation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversationId}/status": {
+      "post": {
+        "operationId": "MessagingStaffController_setConversationStatus",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
+    "/v1/staff/conversations/{conversationId}/notes": {
+      "get": {
+        "operationId": "MessagingStaffController_listConversationNotes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      },
+      "post": {
+        "operationId": "MessagingStaffController_addConversationNote",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MessagingStaff"
+        ]
+      }
+    },
     "/v1/staff/customers/{accountId}/conversation": {
       "get": {
         "operationId": "MessagingStaffController_getConversation",
