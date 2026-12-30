@@ -1,6 +1,6 @@
 # P7 — Qualification production
 
-**Statut : qualification technique de production contrôlée exécutée sur `eea6353858fcdd778c7950ea49a28d8b82383264` ; ouverture commerciale générale conditionnée**
+**Statut : qualification technique de production contrôlée exécutée sur `766e098de21d244c16adbde98240f654671ff955` ; ouverture commerciale générale conditionnée**
 
 P7 prépare le premier cycle de production contrôlée de MMC à Lubumbashi. Elle
 ne remplace pas une validation humaine du métier, des consentements, des tarifs,
@@ -27,14 +27,16 @@ de la politique SAV ou de la délivrabilité SMTP.
 
 ### Preuves de la production contrôlée exécutée
 
-- CI PR et CI post-merge vertes pour le SHA `eea6353858fcdd778c7950ea49a28d8b82383264`.
+- CI PR et CI post-merge vertes pour le SHA `766e098de21d244c16adbde98240f654671ff955`.
 - Prévol VPS passé ; API et Web construits et épinglés à ce SHA.
 - Migration appliquée avant redémarrage ; PostgreSQL reste privé ; les trois conteneurs sont healthy.
 - Smoke public passé : live/ready 200, OpenAPI et métriques 404, en-têtes HSTS, `nosniff` et `DENY` présents.
 - Sauvegarde pré-release et restauration isolée passées ; 35 tables et `outbox_events` restaurées.
 - Outbox saine : `dead=0`, `pending_old=0`, `processing_stale=0`.
 - Smoke authentifié passé avec deux clients synthétiques : SMTP `DELIVERED`, ownership inter-client refusé en 403 et deux comptes clôturés.
-- Messagerie support vérifiée dans Edge après rechargement : un client sans message ouvre désormais un fil unique vide, sans erreur 404.
+- Messagerie support vérifiée dans Edge : boîte équipe à deux conversations, recherche, filtres, statut, attribution, fil client et notes internes visibles sans erreur ; aucun log navigateur d'erreur ou d'avertissement.
+- SSE de messagerie livré sur les routes client et équipe, avec PostgreSQL `LISTEN/NOTIFY` et fallback polling.
+- Smoke authentifié final exécuté avec `ameno.aton4+mmc-final-e2e` : inscription, vérification, connexion, dossier, refus inter-client, SMTP `DELIVERED` et clôture automatique des deux comptes.
 
 Ces éléments valident la **mise en ligne technique contrôlée**. Ils ne valent
 pas à eux seuls ouverture commerciale générale.
@@ -86,3 +88,7 @@ contraste exhaustif et la matrice complète des pannes réseau doivent encore
 être validés avant de considérer l’ouverture commerciale générale comme
 complète. Après ouverture publique, toute évolution devra passer par une
 préproduction persistante avant production.
+
+La qualification technique automatisée et la vérification Edge de la messagerie
+sont terminées ; ces éléments restants relèvent d'une validation métier,
+opérationnelle ou humaine, et non d'un défaut bloquant identifié dans la release.
