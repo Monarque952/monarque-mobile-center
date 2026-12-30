@@ -12,6 +12,10 @@ import {
   identityAccounts,
   messageKinds,
   messages,
+  serviceCases,
+  serviceQuotes,
+  appointments,
+  warrantyCases,
   type AttachmentScanStatus,
   type MessageKind,
 } from '../../platform/database/schema.js';
@@ -22,6 +26,7 @@ import { OutboxService } from '../outbox/outbox.service.js';
 import type { Actor } from '../security/security.types.js';
 import { PrivateObjectStorageService } from './private-object-storage.service.js';
 import type { AttachmentView, ConversationNoteView, ConversationView, MessageView } from './messaging.types.js';
+import { MessagingEventsService } from './messaging-events.service.js';
 
 const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'application/pdf', 'audio/mpeg', 'audio/wav']);
 const maxAttachmentBytes = 10 * 1024 * 1024;
@@ -34,6 +39,7 @@ export class MessagingService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PrivateObjectStorageService) private readonly storage: PrivateObjectStorageService,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(MessagingEventsService) private readonly events: MessagingEventsService,
   ) {}
 
   async getOwnConversation(actor: Actor): Promise<{ conversation: ConversationView; messages: MessageView[] }> {
@@ -139,6 +145,7 @@ export class MessagingService {
     const updated = await this.database.db.update(conversations).set({ assignedAgentId, updatedAt: new Date() }).where(eq(conversations.id, conversation.id)).returning();
     if (!updated[0]) throw new NotFoundException('Conversation not found');
     await this.audit.record({ actorAccountId: actor.id, action: assignedAgentId ? 'CONVERSATION_ASSIGNED' : 'CONVERSATION_UNASSIGNED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS', metadata: { assignedAgentId } });
+    await this.events.publish({ type: 'conversation.updated', conversationId, clientAccountId: conversation.clientAccountId, at: new Date().toISOString() });
     return this.conversationView(updated[0]);
   }
 
@@ -149,6 +156,7 @@ export class MessagingService {
     const updated = await this.database.db.update(conversations).set({ status, updatedAt: new Date() }).where(eq(conversations.id, conversation.id)).returning();
     if (!updated[0]) throw new NotFoundException('Conversation not found');
     await this.audit.record({ actorAccountId: actor.id, action: 'CONVERSATION_STATUS_CHANGED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS', metadata: { from: conversation.status, to: status } });
+    await this.events.publish({ type: 'conversation.updated', conversationId, clientAccountId: conversation.clientAccountId, at: new Date().toISOString() });
     return this.conversationView(updated[0]);
   }
 
@@ -164,6 +172,8 @@ export class MessagingService {
     await this.getConversation(conversationId);
     const note = await this.database.db.insert(conversationNotes).values({ id: randomUUID(), conversationId, authorAccountId: actor.id, body: body.trim() }).returning();
     await this.audit.record({ actorAccountId: actor.id, action: 'CONVERSATION_INTERNAL_NOTE_CREATED', subjectType: 'conversation', subjectId: conversationId, outcome: 'SUCCESS' });
+    const conversation = await this.getConversation(conversationId);
+    await this.events.publish({ type: 'conversation.updated', conversationId, clientAccountId: conversation.clientAccountId, at: new Date().toISOString() });
     return { ...note[0], authorName: actor.displayName };
   }
 
@@ -242,7 +252,25 @@ export class MessagingService {
       .where(and(eq(identityAccounts.id, accountId), eq(identityAccounts.kind, 'CLIENT')))
       .limit(1);
     if (!rows[0]) throw new NotFoundException('Client not found');
-    return rows[0];
+    const cases = await this.database.db.select({ id: serviceCases.id, title: serviceCases.title, state: serviceCases.state, appointmentId: serviceCases.appointmentId })
+      .from(serviceCases).where(eq(serviceCases.customerAccountId, accountId)).orderBy(desc(serviceCases.updatedAt));
+    const caseIds = cases.map((item) => item.id);
+    const quotes = caseIds.length === 0 ? [] : await this.database.db.select({ id: serviceQuotes.id, serviceCaseId: serviceQuotes.serviceCaseId, revision: serviceQuotes.revision, status: serviceQuotes.status })
+      .from(serviceQuotes).where(inArray(serviceQuotes.serviceCaseId, caseIds)).orderBy(desc(serviceQuotes.issuedAt));
+    const appointmentIds = cases.flatMap((item) => item.appointmentId ? [item.appointmentId] : []);
+    const appointmentRows = appointmentIds.length === 0 ? [] : await this.database.db.select({ id: appointments.id, state: appointments.state })
+      .from(appointments).where(inArray(appointments.id, appointmentIds));
+    const warranties = await this.database.db.select({ id: warrantyCases.id, title: warrantyCases.title, status: warrantyCases.status })
+      .from(warrantyCases).where(eq(warrantyCases.clientAccountId, accountId)).orderBy(desc(warrantyCases.updatedAt));
+    return {
+      ...rows[0],
+      context: {
+        cases: cases.map((item) => ({ id: item.id, label: item.title, status: item.state, href: `/interventions/${item.id}` })),
+        appointments: cases.filter((item) => item.appointmentId).map((item) => ({ id: item.appointmentId!, label: item.title, status: appointmentRows.find((appointment) => appointment.id === item.appointmentId)?.state ?? 'INCONNU', href: `/interventions/${item.id}?tab=appointment` })),
+        quotes: quotes.map((item) => ({ id: item.id, label: `Devis v${item.revision}`, status: item.status, href: `/interventions/${item.serviceCaseId}?tab=quotes` })),
+        warranties: warranties.map((item) => ({ id: item.id, label: item.title, status: item.status, href: '/warranty' })),
+      },
+    };
   }
 
   private async unreadCount(actorId: string, conversationId: string, clientAccountId: string) {
@@ -299,6 +327,7 @@ export class MessagingService {
       return inserted[0];
     });
     if (!created) throw new ConflictException('Message could not be created');
+    await this.events.publish({ type: 'conversation.updated', conversationId, clientAccountId: conversation.clientAccountId, at: new Date().toISOString() });
     return this.messageWithAttachments(created);
   }
 

@@ -1,4 +1,4 @@
-import { shouldUseMocks } from './config';
+import { API_CONFIG, shouldUseMocks } from './config';
 import { httpDownload, httpRequest } from './http-client';
 import { mockHandlers } from '@/lib/mocks/mock-adapter';
 import {
@@ -378,6 +378,18 @@ export const quotesApi = {
 };
 
 export const messagesApi = {
+  subscribeEvents(audience: 'client' | 'staff', onUpdate: () => void): () => void {
+    if (shouldUseMocks() || typeof window === 'undefined' || typeof EventSource === 'undefined') return () => undefined;
+    const path = audience === 'staff' ? OPENAPI_V1_ENDPOINTS.staffConversationEvents : OPENAPI_V1_ENDPOINTS.conversationEvents;
+    const source = new EventSource(`${API_CONFIG.baseUrl}${path}`, { withCredentials: true });
+    const handleUpdate = () => onUpdate();
+    source.addEventListener('conversation.updated', handleUpdate);
+    source.onerror = () => undefined;
+    return () => {
+      source.removeEventListener('conversation.updated', handleUpdate);
+      source.close();
+    };
+  },
   listStaffConversations(filters: { status?: ConversationStatus; assignedTo?: string; unread?: boolean; q?: string } = {}): Promise<{ items: ConversationInboxItem[]; nextCursor: string | null }> {
     if (shouldUseMocks()) return Promise.resolve({ items: [], nextCursor: null });
     const params = new URLSearchParams();
